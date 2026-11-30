@@ -151,9 +151,9 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
       </Link>
       {!c.tipi.length && (
         <p className="text-amber-600">
-          Prima crea le{" "}
+          Prima aggiungi{" "}
           <Link className="underline" href={`/agenda/${slug}/impostazioni`}>
-            risorse
+            persone e cose
           </Link>
           .
         </p>

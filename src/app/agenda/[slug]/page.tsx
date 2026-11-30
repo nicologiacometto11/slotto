@@ -102,7 +102,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
       <header className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="flex-1 text-2xl font-bold">{c.attivita.nome}</h1>
         <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/impostazioni`}>
-          Risorse
+          Persone e cose
         </Link>
         <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/orari`}>
           Orari
@@ -121,7 +121,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
           <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>
           <ol className="list-decimal pl-5">
             {[
-              ["impostazioni", "Risorse", c.tipi.some((t) => t.risorse.length)],
+              ["impostazioni", "Persone e cose", c.tipi.some((t) => t.risorse.length)],
               ["orari", "Orari di apertura", c.orari.length > 0],
               ["servizi", "Servizi", c.servizi.length > 0],
             ].map(([pagina, nome, fatto]) => (

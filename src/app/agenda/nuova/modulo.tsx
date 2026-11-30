@@ -28,7 +28,7 @@ export function Modulo() {
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Indirizzo della tua pagina
+        Link della tua pagina
         <input
           name="slug"
           required

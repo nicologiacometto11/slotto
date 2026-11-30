@@ -64,7 +64,7 @@ export async function eliminaTipo(db: Db, attivitaId: string, id: string): Promi
     )
     .limit(1);
   if (risorsa || requisito)
-    return errore("Questa categoria contiene risorse o serve a un servizio: non si può eliminare.");
+    return errore("Questo gruppo contiene dei nomi o serve a un servizio: non si può eliminare.");
   const righe = await db
     .delete(s.tipiRisorsa)
     .where(tipo(attivitaId, id))

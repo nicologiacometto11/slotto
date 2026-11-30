@@ -43,7 +43,7 @@ function controlla(d: DatiServizio) {
   const ore = decimale(d.anticipoOre || "0", 720);
   if (ore === null) return errore("L'anticipo va indicato in ore (0 se non serve).");
   if (!d.requisiti.length)
-    return errore("Indica almeno una risorsa necessaria, altrimenti non ci sono orari.");
+    return errore("Indica almeno chi o cosa serve, altrimenti non ci sono orari.");
   if (
     d.requisiti.some(
       (r) =>

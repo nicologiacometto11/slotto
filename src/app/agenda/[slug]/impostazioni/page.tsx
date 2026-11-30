@@ -1,4 +1,4 @@
-// Impostazioni dell'attività: categorie di risorse e risorse.
+// "Persone e cose": i gruppi (tipi di risorsa) e i loro nomi (risorse).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -14,6 +14,24 @@ const campo =
   "min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700";
 const aggiungi = "rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white";
 
+const riquadro = "flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
+
+function NuovoGruppo({ slug }: { slug: string }) {
+  return (
+    <Modulo slug={slug} operazione="nuovo-tipo" classe="flex flex-col gap-3 text-sm">
+      <label className="flex flex-col gap-1">
+        Come si chiama uno?
+        <input name="singolare" placeholder="Istruttore" required maxLength={60} className={campo} />
+      </label>
+      <label className="flex flex-col gap-1">
+        E quando sono più di uno?
+        <input name="plurale" placeholder="Istruttori" required maxLength={60} className={campo} />
+      </label>
+      <button className={`${aggiungi} self-start`}>Crea gruppo</button>
+    </Modulo>
+  );
+}
+
 async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
   const utente = await utenteCollegato();
   const { slug } = await params;
@@ -27,18 +45,30 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
       <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}`}>
         ← Agenda
       </Link>
-      <h1 className="text-2xl font-bold">Risorse di {c.attivita.nome}</h1>
-      <p className="text-sm text-zinc-500">
-        Le persone e le cose che i clienti prenotano: istruttori, operatori, campi,
-        poltrone…
-      </p>
+      <h1 className="text-2xl font-bold">Persone e cose di {c.attivita.nome}</h1>
+      <div className="flex flex-col gap-1">
+        <p className="font-medium">Chi o cosa serve per fare una prenotazione?</p>
+        <p className="text-sm text-zinc-500">
+          Per esempio, un maneggio ha istruttori e cavalli; un parrucchiere operatori e
+          poltrone. Creane un gruppo per ciascuno, poi scrivi i nomi.
+        </p>
+      </div>
+
+      {!c.tipi.length && (
+        <section className={riquadro}>
+          <h2 className="font-semibold">1. Crea il primo gruppo</h2>
+          <NuovoGruppo slug={slug} />
+        </section>
+      )}
 
       {c.tipi.map((tipo) => (
-        <section
-          key={tipo.id}
-          className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800"
-        >
+        <section key={tipo.id} className={riquadro}>
           <h2 className="font-semibold">{tipo.nomePlurale}</h2>
+          {!tipo.risorse.length && (
+            <p className="text-sm text-teal-600">
+              2. Ora scrivi i nomi, uno alla volta, e premi Aggiungi.
+            </p>
+          )}
 
           {tipo.risorse.map((r) => {
             const quanti = impegni.get(r.id) ?? 0;
@@ -96,7 +126,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
             <input
               name="nome"
               aria-label={`Nuovo: ${tipo.nomeSingolare}`}
-              placeholder={`Aggiungi ${tipo.nomeSingolare.toLowerCase()}…`}
+              placeholder={`Nome (${tipo.nomeSingolare.toLowerCase()})`}
               required
               maxLength={60}
               className={campo}
@@ -105,19 +135,19 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
           </Modulo>
 
           <details className="text-sm">
-            <summary className="cursor-pointer text-zinc-500">Modifica categoria</summary>
+            <summary className="cursor-pointer text-zinc-500">Rinomina o elimina il gruppo</summary>
             <div className="mt-2 flex flex-col gap-2">
               <Modulo slug={slug} operazione="modifica-tipo" id={tipo.id}>
-                <input key={`s-${tipo.nomeSingolare}`} name="singolare" aria-label="Singolare" defaultValue={tipo.nomeSingolare} required maxLength={60} className={campo} />
-                <input key={`p-${tipo.nomePlurale}`} name="plurale" aria-label="Plurale" defaultValue={tipo.nomePlurale} required maxLength={60} className={campo} />
+                <input key={`s-${tipo.nomeSingolare}`} name="singolare" aria-label="Nome per uno" defaultValue={tipo.nomeSingolare} required maxLength={60} className={campo} />
+                <input key={`p-${tipo.nomePlurale}`} name="plurale" aria-label="Nome per più di uno" defaultValue={tipo.nomePlurale} required maxLength={60} className={campo} />
                 <Pulsante testo="Salva" classe="text-teal-600" />
               </Modulo>
               {!tipo.risorse.length && (
                 <Modulo slug={slug} operazione="elimina-tipo" id={tipo.id}>
                   <Pulsante
-                    testo="Elimina categoria"
+                    testo="Elimina gruppo"
                     classe="text-red-600"
-                    conferma={`Eliminare la categoria ${tipo.nomePlurale}?`}
+                    conferma={`Eliminare il gruppo ${tipo.nomePlurale}?`}
                   />
                 </Modulo>
               )}
@@ -126,14 +156,22 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
         </section>
       ))}
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Nuova categoria</h2>
-        <Modulo slug={slug} operazione="nuovo-tipo">
-          <input name="singolare" aria-label="Singolare" placeholder="Singolare (es. Campo)" required maxLength={60} className={campo} />
-          <input name="plurale" aria-label="Plurale" placeholder="Plurale (es. Campi)" required maxLength={60} className={campo} />
-          <button className={aggiungi}>Crea</button>
-        </Modulo>
-      </section>
+      {c.tipi.length > 0 && (
+        <>
+          <details className={`${riquadro} text-sm`}>
+            <summary className="cursor-pointer font-semibold">+ Altro gruppo</summary>
+            <NuovoGruppo slug={slug} />
+          </details>
+          {c.tipi.some((t) => t.risorse.length) && (
+            <Link
+              className="self-end rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
+              href={`/agenda/${slug}/orari`}
+            >
+              Avanti: orari di apertura →
+            </Link>
+          )}
+        </>
+      )}
     </>
   );
 }

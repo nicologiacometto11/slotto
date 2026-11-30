@@ -116,6 +116,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Servizi nel pannello** (`/agenda/[slug]/servizi`): si disattivano, non si cancellano; serve almeno una risorsa richiesta; un servizio con prenotazioni non passa da individuale a gruppo. Modificare un servizio non tocca le prenotazioni esistenti. I gruppi si possono definire ma non sono ancora prenotabili: manca il calendario dei gruppi (passo da pianificare).
 - 30/11/2026 — **Registrazione** (`/registrati` → `/agenda/nuova`): prima l'account (Supabase Auth), poi l'attività con indirizzo scelto; una sola attività da titolare per account. Pagine riservate di Slotto escluse dagli indirizzi. Abbonamenti gestiti in `/abbonamenti` (solo super admin): +1 o +12 mesi dalla scadenza più lontana, prova compresa. Le attività demo non scadono.
 - 30/11/2026 — **Conferma email**: in sviluppo disattivata in Supabase (l'invio incluso nel piano gratuito è molto limitato). **Prima di andare online**: SMTP con Resend, conferma email attiva, protezione antispam sulla registrazione, recupero password.
+- 30/11/2026 — **Facilità d'uso**: requisito esplicito. Nell'interfaccia «risorse/categorie» si chiamano «Persone e cose» e «gruppi», con spiegazione, passi guidati ed esempi (nel codice e nel database restano risorse e tipi).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
