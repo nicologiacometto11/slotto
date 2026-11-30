@@ -154,7 +154,6 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
 - [x] 13. Grafica: pagina del cliente e temi, agenda con barra in basso, pagine interne, accesso e home
-- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [x] privacy e cookie (bozze), [ ] chiave nuova, [ ] online, [ ] promemoria automatici
-  - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
+- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [x] privacy e cookie (bozze), [x] chiave nuova, [ ] online, [ ] promemoria automatici
 
 Prima di ogni passo: piano breve e conferma di Nicolò.
