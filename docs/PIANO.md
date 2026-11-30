@@ -66,7 +66,7 @@ semplicità, supporto diretto (lo configuro io per i clienti) e pacchetto sito +
 Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esigenze, poi allargare.
 
 ## Decisioni aperte
-- Verificare dominio (slotto.it / .com), marchio e social per "Slotto"
+- Verificare marchio e social per "Slotto" (dominio scelto: slotto.eu)
 - Modello di prezzo (abbonamento mensile? per numero di staff? + quota di configurazione iniziale?)
 
 ## Metodo di lavoro
@@ -124,6 +124,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Calendario dei gruppi**: chi gestisce programma le date (`/agenda/[slug]/gruppi`), anche ripetute ogni settimana (max 26); le date impossibili si saltano e si segnalano. Le date non sono limitate dall'orario di apertura; contano chiusure, occupazioni e, per le risorse a partecipante, i loro orari propri. Chi tiene la data è impegnato da subito; le risorse a partecipante si assegnano in automatico all'iscrizione (blocco `FOR UPDATE` sulla data). Annullare una data senza iscritti la toglie; con iscritti li annulla e li lascia in agenda per avvisarli. I posti per partecipante non sono riservati in anticipo: una lezione singola può usare un cavallo non ancora assegnato al gruppo.
 - 30/11/2026 — **Priorità**: completare tutte le funzioni prima della messa online: gruppi, disdetta/spostamento dal link, dati dell'attività, email, accessi (collaboratori e recupero password), grafica, protezioni e online.
 - 30/11/2026 — **Disdetta e spostamento** (`/prenotazione/[token]`): link personale mostrato alla conferma e copiabile dall'agenda; consentiti fino a N ore prima (predefinito 24, modificabile dall'attività). Lo spostamento mantiene link e, se libere, le stesse risorse, in un'unica transazione; solo stesso servizio. Con abbonamento scaduto si può solo disdire.
+- 30/11/2026 — **Dominio**: acquistato `slotto.eu` su Aruba (dominio con email, 5 caselle). `slotto.it` e `slotto.com` risultano di altri. I DNS si configurano con la messa online e le email (Resend).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
