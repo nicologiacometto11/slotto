@@ -29,6 +29,7 @@ const RISERVATI = [
   "api",
   "interno",
   "nuova",
+  "prenotazione",
   "registrati",
   "stato",
 ];

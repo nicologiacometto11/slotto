@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
 import { calcolaSlot, type Slot } from "../lib/slot";
 import type { leggiConfigurazione } from "./configurazione";
 import * as s from "./schema";
@@ -11,7 +11,13 @@ const GIORNO_MS = 86_400_000;
 const secondi = (valore: unknown) => new Date(Number(valore) * 1000);
 
 /** Chiusure e occupazioni attive di un'attività tra due istanti. */
-export async function leggiImpegni(db: Db, attivitaId: string, da: Date, a: Date) {
+export async function leggiImpegni(
+  db: Db,
+  attivitaId: string,
+  da: Date,
+  a: Date,
+  escludiAppuntamento?: string,
+) {
   const chiusure = await db
     .select()
     .from(s.chiusure)
@@ -33,6 +39,9 @@ export async function leggiImpegni(db: Db, attivitaId: string, da: Date, a: Date
       and(
         eq(s.occupazioni.attivitaId, attivitaId),
         eq(s.occupazioni.attiva, true),
+        escludiAppuntamento
+          ? ne(s.occupazioni.appuntamentoId, escludiAppuntamento)
+          : undefined,
         sql`${s.occupazioni.durante} && tstzrange(${da.toISOString()}, ${a.toISOString()})`,
       ),
     );
@@ -46,6 +55,8 @@ export async function leggiSlot(
   servizioId: string,
   giorno: string,
   adesso: Date,
+  /** Chi sta spostando: il proprio appuntamento non conta come occupato. */
+  escludiAppuntamento?: string,
 ): Promise<Slot[]> {
   // i gruppi sono a calendario fisso: non si generano dagli slot liberi
   const servizio = c.servizi.find(
@@ -59,7 +70,7 @@ export async function leggiSlot(
   const da = new Date(mezzanotte - GIORNO_MS);
   const a = new Date(mezzanotte + 3 * GIORNO_MS);
 
-  const impegni = await leggiImpegni(db, attivitaId, da, a);
+  const impegni = await leggiImpegni(db, attivitaId, da, a, escludiAppuntamento);
   const ammesse = (await leggiAmmesse(db, attivitaId)).get(servizio.id) ?? [];
 
   return calcolaSlot({

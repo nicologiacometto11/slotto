@@ -18,8 +18,10 @@ import {
   romaInUtc,
   validaGiorno,
 } from "@/lib/tempo";
+import { CopiaLink } from "../../copia-link";
 import { esci } from "../../accedi/azioni";
 import { annullaData, cambia } from "./azioni";
+import { Modulo } from "./impostazioni/modulo";
 import { LinkPubblico } from "./link-pubblico";
 import { Pulsante } from "./pulsante";
 
@@ -33,6 +35,8 @@ const dataLunga = new Intl.DateTimeFormat("it-IT", {
   month: "long",
 });
 const nomeGiorno = (g: string) => dataLunga.format(new Date(`${g}T12:00:00Z`));
+
+const quandoFu = (d: Date) => `${nomeGiorno(oggiRoma(d))} alle ${oraRoma(d)}`;
 
 const linguetta = (attiva: boolean) =>
   `rounded-lg border px-3 py-1 text-sm ${
@@ -89,9 +93,25 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
         </p>
         {v.note && <p className="text-sm italic">“{v.note}”</p>}
       </div>
-      {v.stato === "annullata" && <p className="text-sm text-red-600">Annullata</p>}
+      {v.stato === "annullata" && (
+        <p className="text-sm text-red-600">
+          {v.disdettaClienteIl ? `Disdetta dal cliente il ${quandoFu(v.disdettaClienteIl)}` : "Annullata"}
+        </p>
+      )}
+      {v.stato === "confermata" && v.spostataClienteIl && (
+        <p className="text-sm text-amber-600">
+          Spostata dal cliente il {quandoFu(v.spostataClienteIl)}
+        </p>
+      )}
       {v.stato === "no_show" && <p className="text-sm text-amber-600">Non si è presentato</p>}
       <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
+      {v.stato === "confermata" && v.inizio > props.adesso && (
+        <CopiaLink
+          percorso={`/prenotazione/${v.token}`}
+          testo="Copia link del cliente"
+          classe="self-start text-sm text-teal-600 underline"
+        />
+      )}
     </div>
   );
 }
@@ -239,6 +259,35 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
 
       <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
       <LinkPubblico indirizzo={`${origine}/${slug}`} nome={c.attivita.nome} />
+      <details className="text-sm">
+        <summary className="cursor-pointer text-zinc-500">
+          I clienti possono disdire o spostare fino a {c.attivita.preavvisoOre} ore prima ·
+          Modifica
+        </summary>
+        <Modulo
+          slug={slug}
+          operazione="preavviso"
+          conserva="sempre"
+          classe="mt-2 flex flex-wrap items-center gap-2"
+        >
+          <label className="flex items-center gap-2">
+            Ore di preavviso (0 = fino all&apos;inizio)
+            <input
+              key={c.attivita.preavvisoOre}
+              type="number"
+              name="ore"
+              min={0}
+              max={720}
+              required
+              defaultValue={c.attivita.preavvisoOre}
+              className="w-24 rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700"
+            />
+          </label>
+          <button className="rounded-lg bg-teal-600 px-3 py-1.5 font-medium text-white">
+            Salva
+          </button>
+        </Modulo>
+      </details>
       {(!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
         <div className="rounded-2xl border border-teal-600 p-4 text-sm">
           <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>

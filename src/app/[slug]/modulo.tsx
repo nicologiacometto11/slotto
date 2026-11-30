@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { CopiaLink } from "../copia-link";
 import { prenota, type Stato } from "./azioni";
 
 const INIZIALE: Stato = {
@@ -43,6 +44,13 @@ export function Modulo(props: {
           A nome di {valori.nome}
           {persone > 1 && `, per ${persone} persone`}.
         </p>
+        <div className="mt-4 flex flex-col items-start gap-1 border-t border-teal-600/40 pt-3 text-sm">
+          <p>Per spostare o disdire usa il tuo link personale. Conservalo:</p>
+          <Link className="font-medium text-teal-600 underline" href={`/prenotazione/${esito.token}`}>
+            Gestisci la prenotazione
+          </Link>
+          <CopiaLink percorso={`/prenotazione/${esito.token}`} testo="Copia il link" />
+        </div>
         <Link className="mt-4 inline-block text-teal-600 underline" href={`/${props.slug}`}>
           Torna all&apos;inizio
         </Link>

@@ -1,5 +1,6 @@
 import { statoAbbonamento } from "../lib/abbonamento";
 import { controllaCliente, type DatiCliente, type Errori } from "../lib/prenotazione";
+import type { Slot } from "../lib/slot";
 import { oggiRoma } from "../lib/tempo";
 import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
@@ -16,11 +17,48 @@ export type Richiesta = {
 };
 
 export type Esito =
-  | { ok: true; inizio: Date }
+  // `token` è il segreto del link con cui il cliente disdice o sposta
+  | { ok: true; inizio: Date; token: string }
   | { ok: false; motivo: "occupato" }
   | { ok: false; motivo: "dati"; errori: Errori };
 
 const OCCUPATO = { ok: false, motivo: "occupato" } as const;
+
+/** Impegna le risorse di uno slot: prima quelle preferite, se libere. */
+export async function occupaSlot(
+  db: Db,
+  d: {
+    attivitaId: string;
+    appuntamentoId: string;
+    prenotazioneId: string;
+    servizio: {
+      bufferMinuti: number;
+      requisiti: { tipoId: string; quantita: number; per: "sessione" | "partecipante" }[];
+    };
+    slot: Slot;
+    preferite: string[];
+  },
+) {
+  const { inizio, fine, libere } = d.slot;
+  const preferita = (id: string) => Number(d.preferite.includes(id));
+  // l'occupazione comprende la pausa dopo il servizio
+  const fineImpegno = new Date(fine.getTime() + d.servizio.bufferMinuti * 60_000);
+  const durante = `[${inizio.toISOString()},${fineImpegno.toISOString()})`;
+  await db.insert(s.occupazioni).values(
+    d.servizio.requisiti.flatMap((r) =>
+      [...libere[r.tipoId]]
+        .sort((a, b) => preferita(b) - preferita(a))
+        .slice(0, r.quantita)
+        .map((risorsaId) => ({
+          attivitaId: d.attivitaId,
+          appuntamentoId: d.appuntamentoId,
+          prenotazioneId: r.per === "partecipante" ? d.prenotazioneId : null,
+          risorsaId,
+          durante,
+        })),
+    ),
+  );
+}
 
 /** Solo per chi gestisce l'attività: mai da richieste della pagina pubblica. */
 export type Manuale = {
@@ -78,27 +116,17 @@ export async function creaPrenotazione(
             clienteId,
             note,
           })
-          .returning({ id: s.prenotazioni.id });
+          .returning({ id: s.prenotazioni.id, token: s.prenotazioni.tokenDisdetta });
 
-        // l'occupazione comprende la pausa dopo il servizio
-        const fineImpegno = new Date(slot.fine.getTime() + servizio.bufferMinuti * 60_000);
-        const durante = `[${inizio.toISOString()},${fineImpegno.toISOString()})`;
-        await tx.insert(s.occupazioni).values(
-          servizio.requisiti.flatMap((r) =>
-            // prima le scelte a mano, poi le altre libere
-            [...slot.libere[r.tipoId]]
-              .sort((a, b) => Number(preferite.includes(b)) - Number(preferite.includes(a)))
-              .slice(0, r.quantita)
-              .map((risorsaId) => ({
-              attivitaId,
-              appuntamentoId: appuntamento.id,
-              prenotazioneId: r.per === "partecipante" ? prenotazione.id : null,
-              risorsaId,
-              durante,
-            })),
-          ),
-        );
-        return { ok: true, inizio };
+        await occupaSlot(tx, {
+          attivitaId,
+          appuntamentoId: appuntamento.id,
+          prenotazioneId: prenotazione.id,
+          servizio,
+          slot,
+          preferite,
+        });
+        return { ok: true, inizio, token: prenotazione.token };
       }),
   );
 }

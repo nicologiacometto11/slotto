@@ -234,6 +234,36 @@ export async function leggiSessioni(db: Db, c: Configurazione, da: Date, a: Date
   });
 }
 
+type Sessione = Awaited<ReturnType<typeof leggiSessioni>>[number];
+
+/** Assegna le risorse "per partecipante" di una data, prima quelle preferite. */
+export async function occupaPartecipanti(
+  db: Db,
+  attivitaId: string,
+  prenotazioneId: string,
+  data: Sessione,
+  partecipanti: number,
+  preferite: string[] = [],
+) {
+  const preferita = (id: string) => Number(preferite.includes(id));
+  const fineImpegno = new Date(data.fine.getTime() + data.servizio.bufferMinuti * MINUTO);
+  const righe = data.servizio.requisiti
+    .filter((r) => r.per === "partecipante")
+    .flatMap((r) =>
+      [...data.libere[r.tipoId]]
+        .sort((a, b) => preferita(b) - preferita(a))
+        .slice(0, r.quantita * partecipanti)
+        .map((risorsaId) => ({
+          attivitaId,
+          appuntamentoId: data.id,
+          prenotazioneId,
+          risorsaId,
+          durante: `[${data.inizio.toISOString()},${fineImpegno.toISOString()})`,
+        })),
+    );
+  if (righe.length) await db.insert(s.occupazioni).values(righe);
+}
+
 export type Iscrizione = {
   slug: string;
   appuntamentoId: string;
@@ -289,24 +319,10 @@ export async function prenotaGruppo(
           nPartecipanti: partecipanti,
           note: controllo.cliente.note,
         })
-        .returning({ id: s.prenotazioni.id });
+        .returning({ id: s.prenotazioni.id, token: s.prenotazioni.tokenDisdetta });
 
-      const fineImpegno = new Date(
-        data.fine.getTime() + data.servizio.bufferMinuti * MINUTO,
-      );
-      const occupa = data.servizio.requisiti
-        .filter((r) => r.per === "partecipante")
-        .flatMap((r) =>
-          data.libere[r.tipoId].slice(0, r.quantita * partecipanti).map((risorsaId) => ({
-            attivitaId,
-            appuntamentoId,
-            prenotazioneId: prenotazione.id,
-            risorsaId,
-            durante: `[${data.inizio.toISOString()},${fineImpegno.toISOString()})`,
-          })),
-        );
-      if (occupa.length) await tx.insert(s.occupazioni).values(occupa);
-      return { ok: true, inizio: data.inizio };
+      await occupaPartecipanti(tx, attivitaId, prenotazione.id, data, partecipanti);
+      return { ok: true, inizio: data.inizio, token: prenotazione.token };
     }),
   );
 }

@@ -56,6 +56,8 @@ export const attivita = pgTable("attivita", {
   provaFinoAl: istante("prova_fino_al")
     .notNull()
     .default(sql`now() + interval '14 days'`),
+  // fino a quante ore prima il cliente può disdire o spostare
+  preavvisoOre: integer("preavviso_ore").notNull().default(24),
   // vuoto = mai attivato un abbonamento a pagamento
   abbonamentoFinoAl: istante("abbonamento_fino_al"),
   creatoIl: istante("creato_il").notNull().defaultNow(),
@@ -274,6 +276,8 @@ export const prenotazioni = pgTable(
     note: text("note"),
     tokenDisdetta: uuid("token_disdetta").notNull().unique().defaultRandom(),
     creataIl: istante("creata_il").notNull().defaultNow(),
+    disdettaClienteIl: istante("disdetta_cliente_il"),
+    spostataClienteIl: istante("spostata_cliente_il"),
   },
   (t) => [
     unique().on(t.attivitaId, t.id),

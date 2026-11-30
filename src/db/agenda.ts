@@ -13,6 +13,9 @@ export async function leggiAgenda(db: Db, c: Configurazione, da: string, a: stri
   const voci = await db
     .select({
       id: s.prenotazioni.id,
+      token: s.prenotazioni.tokenDisdetta,
+      disdettaClienteIl: s.prenotazioni.disdettaClienteIl,
+      spostataClienteIl: s.prenotazioni.spostataClienteIl,
       appuntamentoId: s.appuntamenti.id,
       inizio: s.appuntamenti.inizio,
       fine: s.appuntamenti.fine,
