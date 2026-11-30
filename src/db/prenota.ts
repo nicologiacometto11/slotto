@@ -30,6 +30,12 @@ function conflitto(errore: unknown): boolean {
   return CONFLITTI.includes(e.code ?? "") || conflitto(e.cause);
 }
 
+/** Solo per chi gestisce l'attività: mai da richieste della pagina pubblica. */
+export type Manuale = {
+  /** Risorse scelte a mano; quelle non indicate si assegnano in automatico. */
+  preferite: string[];
+};
+
 /**
  * Crea una prenotazione di un servizio individuale. La disponibilità si
  * ricontrolla nella transazione; se qualcun altro prende la stessa risorsa nel
@@ -39,6 +45,7 @@ export async function creaPrenotazione(
   db: Db,
   richiesta: Richiesta,
   adesso: Date,
+  manuale?: Manuale,
 ): Promise<Esito> {
   const controllo = controllaCliente(richiesta.cliente);
   if (!controllo.ok) return { ok: false, motivo: "dati", errori: controllo.errori };
@@ -49,15 +56,22 @@ export async function creaPrenotazione(
   for (let tentativo = 1; tentativo <= TENTATIVI; tentativo++) {
     try {
       return await db.transaction(async (tx): Promise<Esito> => {
-        const c = await leggiConfigurazione(tx, slug);
+        let c = await leggiConfigurazione(tx, slug);
         // senza prova né abbonamento la pagina pubblica non accetta prenotazioni
         if (!c || !statoAbbonamento(c.attivita, adesso).attivo) return OCCUPATO;
+        // il titolare può inserire anche all'ultimo momento
+        if (manuale)
+          c = { ...c, servizi: c.servizi.map((x) => ({ ...x, anticipoMinimoMinuti: 0 })) };
         const slot = (await leggiSlot(tx, c, servizioId, oggiRoma(inizio), adesso)).find(
           (x) => x.inizio.getTime() === inizio.getTime(),
         );
         if (!slot) return OCCUPATO;
         const servizio = c.servizi.find((x) => x.id === servizioId)!;
         const attivitaId = c.attivita.id;
+        // una scelta non libera blocca tutto: niente sostituzioni di nascosto
+        const preferite = manuale?.preferite ?? [];
+        const libere = Object.values(slot.libere).flat();
+        if (!preferite.every((id) => libere.includes(id))) return OCCUPATO;
 
         // stessa persona (nome, telefono, email uguali) = stessa scheda cliente
         let [cliente] = await tx
@@ -98,7 +112,11 @@ export async function creaPrenotazione(
         const durante = `[${inizio.toISOString()},${fineImpegno.toISOString()})`;
         await tx.insert(s.occupazioni).values(
           servizio.requisiti.flatMap((r) =>
-            slot.libere[r.tipoId].slice(0, r.quantita).map((risorsaId) => ({
+            // prima le scelte a mano, poi le altre libere
+            [...slot.libere[r.tipoId]]
+              .sort((a, b) => Number(preferite.includes(b)) - Number(preferite.includes(a)))
+              .slice(0, r.quantita)
+              .map((risorsaId) => ({
               attivitaId,
               appuntamentoId: appuntamento.id,
               prenotazioneId: r.per === "partecipante" ? prenotazione.id : null,

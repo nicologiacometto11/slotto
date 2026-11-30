@@ -136,6 +136,13 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
         </div>
       )}
 
+      <Link
+        href={`/agenda/${slug}/prenota?giorno=${giorno}`}
+        className="self-start rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
+      >
+        + Nuova prenotazione
+      </Link>
+
       <nav className="flex flex-wrap gap-2">
         <Link href={link(giorno, false)} className={linguetta(!settimana)}>
           Giorno

@@ -108,6 +108,55 @@ describe("prenotazione", () => {
       expect(nessuna).toHaveLength(0);
     }), 60_000);
 
+  it("a mano: niente anticipo minimo e risorse scelte dal titolare", () =>
+    inProva(async (tx) => {
+      const { slug, c, servizio } = await prepara(tx, maneggio);
+      const id = c.attivita.id;
+      await tx
+        .update(s.servizi)
+        .set({ anticipoMinimoMinuti: 48 * 60 })
+        .where(eq(s.servizi.attivitaId, id));
+      const risorsa = (nome: string) =>
+        c.tipi.flatMap((t) => t.risorse).find((r) => r.nome === nome)!.id;
+      const richiesta = { slug, servizioId: servizio("Lezione singola"), inizio: alle10, cliente };
+      const unOraPrima = new Date(alle10.getTime() - 3_600_000);
+
+      // il cliente online è troppo a ridosso, il titolare no
+      expect(await creaPrenotazione(tx, richiesta, unOraPrima)).toMatchObject({ ok: false });
+      const scelte = [risorsa("Marco"), risorsa("Toffee")];
+      expect(
+        await creaPrenotazione(tx, richiesta, unOraPrima, { preferite: scelte }),
+      ).toMatchObject({ ok: true });
+      const occ = await tx.select().from(s.occupazioni).where(eq(s.occupazioni.attivitaId, id));
+      expect(occ.map((o) => o.risorsaId).sort()).toEqual([...scelte].sort());
+
+      // Toffee è già occupato: non si assegna un altro cavallo di nascosto
+      expect(
+        await creaPrenotazione(tx, richiesta, unOraPrima, { preferite: [risorsa("Toffee")] }),
+      ).toEqual({ ok: false, motivo: "occupato" });
+      expect(
+        await creaPrenotazione(tx, richiesta, unOraPrima, { preferite: [crypto.randomUUID()] }),
+      ).toEqual({ ok: false, motivo: "occupato" });
+      // senza preferenze completa in automatico
+      expect(
+        await creaPrenotazione(tx, richiesta, unOraPrima, { preferite: [] }),
+      ).toMatchObject({ ok: true });
+    }), 60_000);
+
+  it("a mano: rifiuta orari passati e attività senza abbonamento", () =>
+    inProva(async (tx) => {
+      const { slug, c, servizio } = await prepara(tx, salone);
+      const richiesta = { slug, servizioId: servizio("Taglio"), inizio: alle10, cliente };
+      const manuale = { preferite: [] };
+      const dopo = new Date(alle10.getTime() + 60_000);
+      expect(await creaPrenotazione(tx, richiesta, dopo, manuale)).toMatchObject({ ok: false });
+      await tx
+        .update(s.attivita)
+        .set({ abbonamentoFinoAl: null, provaFinoAl: new Date("2029-01-01T00:00:00Z") })
+        .where(eq(s.attivita.id, c.attivita.id));
+      expect(await creaPrenotazione(tx, richiesta, adesso, manuale)).toMatchObject({ ok: false });
+    }), 60_000);
+
   // Qui servono transazioni vere in parallelo: attività temporanea, cancellata alla fine.
   it("con richieste simultanee non crea doppie prenotazioni", async () => {
     const { slug, c, servizio } = await prepara(db, salone);

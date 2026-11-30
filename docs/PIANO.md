@@ -119,6 +119,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Facilità d'uso**: requisito esplicito. Nell'interfaccia «risorse/categorie» si chiamano «Persone e cose» e «gruppi», con spiegazione, passi guidati ed esempi (nel codice e nel database restano risorse e tipi).
 - 30/11/2026 — **Modulo servizi semplificato**: in vista solo nome, durata, prezzo e «cosa serve» a spunte (quantità 1); pausa, posti, anticipo, quantità, conteggio per partecipante e risorse ammesse in «Opzioni avanzate».
 - 30/11/2026 — **Eliminare persone e cose**: con conferma, solo se non hanno occupazioni attive (anche passate) e non sono le uniche ammesse da un servizio; altrimenti si disattivano. Sostituisce «le risorse non si cancellano».
+- 30/11/2026 — **Prenotazioni inserite a mano** (`/agenda/[slug]/prenota`): solo servizi individuali, in orario e non nel passato, senza anticipo minimo; risorse automatiche o scelte tra quelle libere. Non disponibili con abbonamento scaduto.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -128,7 +129,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 4. Calcolo slot (test prima) + pagina di prova `/interno/[slug]/orari`
 - [x] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale (solo servizi individuali)
 - [x] 6. Login titolare + agenda (giorno/settimana, annulla, assente)
-- [ ] 6b. Inserimento manuale delle prenotazioni telefoniche (il blocco orari è nelle chiusure del passo 7)
+- [x] 6b. Inserimento manuale delle prenotazioni telefoniche (il blocco orari è nelle chiusure del passo 7)
 - [x] 7. Pannello di configurazione: risorse e categorie, orari e chiusure, servizi
 - [x] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
 - [ ] 8. Email di conferma e promemoria 24h

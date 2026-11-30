@@ -21,7 +21,17 @@ export function statoAbbonamento(
 }
 
 // indirizzi usati dalle pagine di Slotto
-const RISERVATI = ["abbonamenti", "accedi", "admin", "agenda", "api", "interno", "registrati", "stato"];
+const RISERVATI = [
+  "abbonamenti",
+  "accedi",
+  "admin",
+  "agenda",
+  "api",
+  "interno",
+  "nuova",
+  "registrati",
+  "stato",
+];
 
 export function slugValido(slug: string) {
   return (
