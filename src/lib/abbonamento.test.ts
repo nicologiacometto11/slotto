@@ -41,7 +41,7 @@ describe("indirizzo della pagina", () => {
     expect(slugValido("maneggio-rossi-2")).toBe(true);
     for (const s of ["ab", "Rossi", "a--b", "-abc", "abc-", "a b c", "x".repeat(41)])
       expect(slugValido(s)).toBe(false);
-    for (const s of ["accedi", "agenda", "interno", "stato", "registrati", "abbonamenti", "api", "nuova", "prenotazione", "invito", "password", "privacy", "cookie", "trattamento-dati"])
+    for (const s of ["accedi", "agenda", "interno", "stato", "registrati", "abbonamenti", "api", "nuova", "prenotazione", "invito", "password", "privacy", "cookie", "trattamento-dati", "demo"])
       expect(slugValido(s)).toBe(false);
   });
 });

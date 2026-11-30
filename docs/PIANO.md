@@ -138,6 +138,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Attività di prova**: `ladearanch`, `salone-demo` e `provagiaco` stanno nello stesso database che andrà online: si cancellano subito prima della pubblicazione (avvisando). La Dea Ranch si registrerà con i dati veri.
 - 30/11/2026 — **Pubblicazione**: Vercel (preferito a Hetzner e Aruba Cloud perché gestito), funzioni in `fra1` (`vercel.json`); dominio e posta restano su Aruba. Online `DATABASE_URL` usa il transaction pooler (6543, query preparate disattivate); migrazioni e test col session pooler dal Mac. Piano Hobby solo per le prove, Pro prima dei clienti paganti.
 - 30/11/2026 — **Logo**: la S a due frecce blu e arancione (`public/logo-slotto.png`, icone in `src/app/`), su riquadro bianco nei banner blu. Anteprime di condivisione: una di Slotto e una per attività.
+- 30/11/2026 — **Demo** (`/demo`, pulsante in home): nel browser, senza account né database; due esempi (maneggio, parrucchiere), vista cliente e attività collegate. Calcolo orari vero (`src/lib/slot.ts`), dati in `src/lib/demo.ts`. Mostra solo funzioni esistenti: da aggiornare quando cambia l'app.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento

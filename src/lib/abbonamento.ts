@@ -28,6 +28,7 @@ const RISERVATI = [
   "agenda",
   "api",
   "cookie",
+  "demo",
   "interno",
   "invito",
   "nuova",

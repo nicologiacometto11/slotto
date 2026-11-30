@@ -17,12 +17,20 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pt-5 pb-10">
           <div className="flex items-center justify-between gap-4">
             <Marchio />
-            <Link
-              href="/accedi"
-              className="flex min-h-11 items-center rounded-xl border-[1.5px] border-white/60 px-4 font-semibold"
-            >
-              Accedi
-            </Link>
+            <div className="flex gap-2">
+              <Link
+                href="/demo"
+                className="flex min-h-11 items-center rounded-xl bg-white px-4 font-bold text-[#1e40af]"
+              >
+                Demo
+              </Link>
+              <Link
+                href="/accedi"
+                className="flex min-h-11 items-center rounded-xl border-[1.5px] border-white/60 px-4 font-semibold"
+              >
+                Accedi
+              </Link>
+            </div>
           </div>
           <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
             Le prenotazioni online per la tua attività, semplici e senza doppioni.
