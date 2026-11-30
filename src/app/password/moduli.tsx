@@ -35,13 +35,15 @@ export function Richiesta() {
   );
 }
 
-export function NuovaPassword({ token }: { token: string }) {
+export function NuovaPassword(props: { token: string; tipo: string; ritorno: string }) {
   const [stato, invia, inCorso] = useActionState(cambia, { errore: null });
   return (
     <form action={invia} className="flex flex-col gap-3">
-      <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="token" value={props.token} />
+      <input type="hidden" name="tipo" value={props.tipo} />
+      <input type="hidden" name="ritorno" value={props.ritorno} />
       <label className="flex flex-col gap-1.5 font-semibold">
-        Nuova password (almeno 8 caratteri)
+        Password (almeno 8 caratteri)
         <input
           type="password"
           name="password"

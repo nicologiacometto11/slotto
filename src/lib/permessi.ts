@@ -1,6 +1,9 @@
 // Cosa può fare chi: regole pure.
 export type Ruolo = "titolare" | "staff";
 
+/** Tipi di link ricevuti per email con cui si sceglie la password. */
+export const TIPI_LINK = ["signup", "magiclink", "recovery"] as const;
+
 // il resto della configurazione è riservato al titolare
 const DEI_COLLABORATORI = ["nuova-chiusura", "elimina-chiusura"];
 

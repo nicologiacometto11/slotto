@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { componi, type DatiMessaggio, mittente } from "./messaggi";
+import {
+  componi,
+  componiPassword,
+  componiRegistrazione,
+  type DatiMessaggio,
+  mittente,
+} from "./messaggi";
 
 const dati: DatiMessaggio = {
   tipo: "conferma",
@@ -56,5 +62,32 @@ describe("testi delle email", () => {
     expect(mittente('Pippo" <altro@x.it>\r\nBcc: y', "info@slotto.eu")).toBe(
       '"Pippo altro@x.it Bcc: y tramite Slotto" <info@slotto.eu>',
     );
+  });
+});
+
+describe("aspetto delle email", () => {
+  it("ha testata, riquadro con i dati e un pulsante che porta al link", () => {
+    const { html } = componi(dati);
+    expect(html).toContain("<!doctype html>");
+    expect(html).toContain("La Dea Ranch");
+    expect(html).toContain("Prenotazione confermata");
+    expect(html).toMatch(/<a href="https:\/\/slotto\.eu\/prenotazione\/abc"[^>]*>Sposta o disdici<\/a>/);
+  });
+
+  it("mostra il logo dell'attività solo se è un indirizzo sicuro", () => {
+    const con = (logoUrl: string | null) =>
+      componi({ ...dati, attivita: { ...dati.attivita, logoUrl } }).html;
+    expect(con("https://x.supabase.co/logo.png")).toContain('src="https://x.supabase.co/logo.png"');
+    expect(con(null)).not.toContain("<img");
+    expect(con("javascript:alert(1)")).not.toContain("<img");
+  });
+
+  it("registrazione e password: testo diverso, link nel pulsante", () => {
+    const nuovo = componiRegistrazione("https://slotto.eu/password/nuova?token=a&b=1");
+    expect(nuovo.oggetto).toBe("Conferma la tua email");
+    expect(nuovo.html).toContain("Conferma e scegli la password");
+    expect(nuovo.html).toContain("token=a&amp;b=1");
+    expect(nuovo.testo).toContain("token=a&b=1");
+    expect(componiPassword("https://x").oggetto).toBe("Scegli una nuova password");
   });
 });

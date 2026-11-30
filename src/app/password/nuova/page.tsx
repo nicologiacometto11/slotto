@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { PaginaSemplice } from "../../semplice";
 import { NuovaPassword } from "../moduli";
 
-export const metadata = { title: "Nuova password — Slotto", robots: { index: false } };
+export const metadata = { title: "Scegli la password — Slotto", robots: { index: false } };
 
 async function Contenuto({ searchParams }: PageProps<"/password/nuova">) {
-  const { token } = await searchParams;
+  const { token, tipo, ritorno } = await searchParams;
+  const testo = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
   return typeof token === "string" ? (
-    <NuovaPassword token={token} />
+    <NuovaPassword token={token} tipo={testo(tipo)} ritorno={testo(ritorno)} />
   ) : (
     <p>Link incompleto.</p>
   );
@@ -16,7 +17,7 @@ async function Contenuto({ searchParams }: PageProps<"/password/nuova">) {
 
 export default function Nuova(props: PageProps<"/password/nuova">) {
   return (
-    <PaginaSemplice titolo="Nuova password">
+    <PaginaSemplice titolo="Scegli la password">
       <Suspense fallback={<p className="text-tenue">Carico…</p>}>
         <Contenuto {...props} />
       </Suspense>

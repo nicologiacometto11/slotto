@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { ritornoValido } from "@/lib/permessi";
 import {
   connessioneAttuale,
@@ -8,6 +9,7 @@ import {
   sembraUnRobot,
   TROPPE,
 } from "@/lib/protezioni";
+import { mandaLink } from "@/lib/recupero";
 import { clientSupabase } from "@/lib/supabase";
 
 export type Stato = { email: string; errore: string | null; messaggio?: string };
@@ -30,37 +32,28 @@ export async function accedi(_precedente: Stato, form: FormData): Promise<Stato>
   redirect(ritornoValido(form.get("ritorno")) ?? "/agenda");
 }
 
+/** Registrazione: si lascia l'email, la password si sceglie dal link ricevuto. */
 export async function registra(_precedente: Stato, form: FormData): Promise<Stato> {
-  const email = String(form.get("email") ?? "").trim();
-  const password = String(form.get("password") ?? "");
-  if (password.length < 8)
-    return { email, errore: "La password deve avere almeno 8 caratteri." };
-  if (sembraUnRobot(form))
-    return { email, errore: "Registrazione non riuscita, riprova tra poco." };
-  if (!(await permesso("registrazione-connessione", await connessioneAttuale())))
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { email, errore: "Scrivi un'email valida." };
+  const fatto = {
+    email,
+    errore: null,
+    messaggio: `Controlla la posta di ${email}: ti abbiamo mandato un link per continuare (guarda anche lo spam).`,
+  };
+  if (sembraUnRobot(form)) return fatto;
+  if (
+    !(await permesso("registrazione-connessione", await connessioneAttuale())) ||
+    !(await permesso("password-email", email))
+  )
     return { email, errore: TROPPE };
-  const supabase = await clientSupabase();
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) {
-    const messaggi: Record<string, string> = {
-      user_already_exists: "Esiste già un account con questa email: accedi.",
-      weak_password: "Password troppo debole: scegline una più lunga.",
-      email_address_invalid: "Questa email non è accettata.",
-      signup_disabled: "Le registrazioni sono chiuse al momento.",
-      over_email_send_rate_limit: "Troppe richieste: riprova più tardi.",
-    };
-    const noto = messaggi[error.code ?? ""];
-    if (!noto) console.error(error);
-    return { email, errore: noto ?? "Registrazione non riuscita, riprova tra poco." };
-  }
-  // con la conferma dell'email attiva non c'è ancora una sessione
-  if (!data.session)
-    return {
-      email,
-      errore: null,
-      messaggio: "Controlla la posta e conferma l'email, poi accedi.",
-    };
-  redirect(ritornoValido(form.get("ritorno")) ?? "/agenda/nuova");
+  const ritorno = ritornoValido(form.get("ritorno"));
+  // dopo la risposta: così i tempi non rivelano se l'account esiste
+  after(() =>
+    mandaLink(email, "registrazione", ritorno).catch((errore) => console.error(errore)),
+  );
+  return fatto;
 }
 
 export async function esci() {

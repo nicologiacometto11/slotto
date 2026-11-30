@@ -10,7 +10,10 @@ export default function Registrati() {
       titolo="Registra la tua attività"
       sottotitolo="14 giorni di prova gratuita"
     >
-      <p className="text-tenue">Prima crei il tuo account, poi l&apos;attività.</p>
+      <p className="text-tenue">
+        Scrivi la tua email: riceverai un link per confermarla e scegliere la password.
+        Poi crei l&apos;attività.
+      </p>
       <Modulo nuovo />
       <p className="text-center text-tenue">Hai già un account?</p>
       <Link className="bottone-bordo" href="/accedi">

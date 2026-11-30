@@ -4,7 +4,13 @@ import { oggiRoma, oraRoma } from "./tempo";
 export type DatiMessaggio = {
   tipo: "conferma" | "promemoria" | "disdetta" | "spostamento";
   destinatario: "cliente" | "attivita";
-  attivita: { nome: string; indirizzo: string | null; telefono: string | null; slug: string };
+  attivita: {
+    nome: string;
+    indirizzo: string | null;
+    telefono: string | null;
+    slug: string;
+    logoUrl?: string | null;
+  };
   servizio: string;
   inizio: Date;
   partecipanti: number;
@@ -38,43 +44,105 @@ export function mittente(nome: string, indirizzo: string) {
   return `"${pulito === "Slotto" ? pulito : `${pulito} tramite Slotto`}" <${indirizzo}>`;
 }
 
-function conLink(oggetto: string, righe: string[], link: { testo: string; url: string }) {
+type Contenuto = {
+  oggetto: string;
+  /** Nome in testata: l'attività, oppure Slotto. */
+  testata: string;
+  logo?: string | null;
+  titolo: string;
+  frasi: string[];
+  /** Le righe del riquadro; la prima in evidenza. */
+  dettagli?: string[];
+  link: { testo: string; url: string };
+  nota?: string;
+};
+
+const CARATTERE = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif";
+
+// Posta: tabelle e stili in linea, gli unici che tutti i programmi rispettano.
+function html(c: Contenuto) {
+  const p = (t: string, stile: string) => `<p style="margin:0 0 12px;${stile}">${proteggi(t)}</p>`;
+  const logo = c.logo?.startsWith("https://")
+    ? `<img src="${proteggi(c.logo)}" alt="" width="48" height="48" style="display:inline-block;vertical-align:middle;border-radius:12px;background:#ffffff;margin-right:12px;object-fit:contain">`
+    : "";
+  const riquadro = c.dettagli?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 20px"><tr><td style="border:1px solid #cbd5e1;border-left:6px solid #f97316;border-radius:12px;padding:16px 18px">${c.dettagli
+        .map((r, i) =>
+          // servizio e data in evidenza: sono ciò che si cerca
+          p(r, i < 2 ? "font-size:18px;font-weight:700;color:#0f172a" : "font-size:15px;color:#475569"),
+        )
+        .join("")}</td></tr></table>`
+    : "";
+
+  return (
+    `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${proteggi(c.oggetto)}</title></head>` +
+    `<body style="margin:0;padding:0;background:#f1f5f9;${CARATTERE}">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9"><tr><td align="center" style="padding:24px 12px">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;overflow:hidden;${CARATTERE}">` +
+    `<tr><td style="background:#1e40af;color:#ffffff;padding:22px 24px;font-size:20px;font-weight:700">${logo}<span style="vertical-align:middle">${proteggi(c.testata)}</span></td></tr>` +
+    `<tr><td style="padding:28px 24px 24px">` +
+    `<h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;color:#0f172a">${proteggi(c.titolo)}</h1>` +
+    c.frasi.map((t) => p(t, "font-size:16px;line-height:1.5;color:#0f172a")).join("") +
+    riquadro +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#1d4ed8;border-radius:14px">` +
+    `<a href="${proteggi(c.link.url)}" style="display:inline-block;padding:15px 26px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">${proteggi(c.link.testo)}</a>` +
+    `</td></tr></table>` +
+    (c.nota ? p(c.nota, "margin-top:16px;font-size:13px;line-height:1.5;color:#475569") : "") +
+    `</td></tr></table>` +
+    `<p style="margin:16px 0 0;font-size:12px;color:#64748b">Inviata con Slotto</p>` +
+    `</td></tr></table></body></html>`
+  );
+}
+
+function email(c: Contenuto) {
+  const righe = [c.titolo, ...c.frasi, ...(c.dettagli ?? []), c.nota].filter(Boolean);
   return {
-    oggetto: unaRiga(oggetto),
-    testo: `${righe.join("\n")}\n\n${link.testo}: ${link.url}\n`,
-    html:
-      righe.map((r) => `<p>${proteggi(r)}</p>`).join("") +
-      `<p><a href="${proteggi(link.url)}">${proteggi(link.testo)}</a></p>`,
+    oggetto: unaRiga(c.oggetto),
+    testo: `${righe.join("\n")}\n\n${c.link.testo}: ${c.link.url}\n`,
+    html: html(c),
   };
 }
 
 export const componiInvito = (attivita: string, url: string, giorni: number) =>
-  conLink(
-    `Invito a collaborare con ${attivita}`,
-    [
-      `${attivita} ti invita a usare la sua agenda su Slotto.`,
-      `L'invito vale ${giorni} giorni, solo per questa email.`,
-    ],
-    { testo: "Accetta l'invito", url },
-  );
+  email({
+    oggetto: `Invito a collaborare con ${attivita}`,
+    testata: attivita,
+    titolo: "Sei stato invitato",
+    frasi: [`${attivita} ti invita a usare la sua agenda su Slotto.`],
+    link: { testo: "Accetta l'invito", url },
+    nota: `L'invito vale ${giorni} giorni, solo per questa email.`,
+  });
 
 export const componiPassword = (url: string) =>
-  conLink(
-    "Scegli una nuova password",
-    [
-      "Hai chiesto di reimpostare la password di Slotto.",
-      "Il link vale per poco tempo e una volta sola. Se non sei stato tu, ignora questa email.",
-    ],
-    { testo: "Nuova password", url },
-  );
+  email({
+    oggetto: "Scegli una nuova password",
+    testata: "Slotto",
+    titolo: "Nuova password",
+    frasi: ["Hai chiesto di reimpostare la password di Slotto."],
+    link: { testo: "Scegli la password", url },
+    nota: "Il link vale per poco tempo e una volta sola. Se non sei stato tu, ignora questa email.",
+  });
+
+export const componiRegistrazione = (url: string) =>
+  email({
+    oggetto: "Conferma la tua email",
+    testata: "Slotto",
+    titolo: "Ci sei quasi",
+    frasi: ["Conferma il tuo indirizzo e scegli la password: poi potrai usare Slotto."],
+    link: { testo: "Conferma e scegli la password", url },
+    nota: "Il link vale per poco tempo e una volta sola. Se non sei stato tu, ignora questa email.",
+  });
 
 export function componi(d: DatiMessaggio) {
   const quando = `${lunga.format(d.inizio)} alle ${oraRoma(d.inizio)}`;
   const nome = d.attivita.nome;
-  const persone = d.partecipanti > 1 ? `${d.partecipanti} persone` : null;
-  const righe: (string | null)[] = [];
-  let oggetto: string;
-  let link: { testo: string; url: string } | null = null;
+  const presenti = (righe: (string | null | false)[]) =>
+    righe.filter((r): r is string => Boolean(r));
+  const comuni = [
+    d.servizio,
+    quando,
+    d.partecipanti > 1 && `${d.partecipanti} persone`,
+  ];
 
   if (d.destinatario === "cliente") {
     const [titolo, frase] = {
@@ -85,44 +153,45 @@ export function componi(d: DatiMessaggio) {
         ? ["Prenotazione disdetta", "Hai disdetto questa prenotazione."]
         : ["Prenotazione annullata", `${nome} ha annullato questa prenotazione.`],
     }[d.tipo];
-    oggetto = `${titolo} - ${nome}`;
-    righe.push(
-      `Ciao ${d.cliente.nome},`,
-      frase,
-      `${d.servizio}, ${quando}`,
-      persone,
-      d.attivita.indirizzo,
-      d.attivita.telefono && `Telefono: ${d.attivita.telefono}`,
-    );
-    link =
-      d.tipo === "disdetta"
-        ? { testo: "Prenota di nuovo", url: `${d.sito}/${d.attivita.slug}` }
-        : { testo: "Sposta o disdici", url: `${d.sito}/prenotazione/${d.token}` };
-  } else {
-    const titolo = {
-      conferma: "Nuova prenotazione",
-      promemoria: "Promemoria",
-      spostamento: "Prenotazione spostata",
-      disdetta: "Disdetta",
-    }[d.tipo];
-    oggetto = `${titolo}: ${d.cliente.nome}, ${breve.format(d.inizio)} ${oraRoma(d.inizio)}`;
-    righe.push(
-      `${titolo} per ${nome}.`,
-      `${d.servizio}, ${quando}`,
-      persone,
+    return email({
+      oggetto: `${titolo} - ${nome}`,
+      testata: nome,
+      logo: d.attivita.logoUrl,
+      titolo,
+      frasi: [`Ciao ${d.cliente.nome},`, frase],
+      dettagli: presenti([
+        ...comuni,
+        d.attivita.indirizzo,
+        d.attivita.telefono && `Telefono: ${d.attivita.telefono}`,
+      ]),
+      link:
+        d.tipo === "disdetta"
+          ? { testo: "Prenota di nuovo", url: `${d.sito}/${d.attivita.slug}` }
+          : { testo: "Sposta o disdici", url: `${d.sito}/prenotazione/${d.token}` },
+    });
+  }
+
+  const titolo = {
+    conferma: "Nuova prenotazione",
+    promemoria: "Promemoria",
+    spostamento: "Prenotazione spostata",
+    disdetta: "Disdetta",
+  }[d.tipo];
+  return email({
+    oggetto: `${titolo}: ${d.cliente.nome}, ${breve.format(d.inizio)} ${oraRoma(d.inizio)}`,
+    testata: nome,
+    logo: d.attivita.logoUrl,
+    titolo,
+    frasi: [`${titolo} per ${nome}.`],
+    dettagli: presenti([
+      ...comuni,
       `Cliente: ${d.cliente.nome}`,
       d.cliente.telefono && `Telefono: ${d.cliente.telefono}`,
       d.cliente.note && `Note: ${d.cliente.note}`,
-    );
-    link = {
+    ]),
+    link: {
       testo: "Apri l'agenda",
       url: `${d.sito}/agenda/${d.attivita.slug}?giorno=${oggiRoma(d.inizio)}`,
-    };
-  }
-
-  return conLink(
-    oggetto,
-    righe.filter((r): r is string => Boolean(r)),
-    link,
-  );
+    },
+  });
 }

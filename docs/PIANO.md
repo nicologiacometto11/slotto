@@ -131,6 +131,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Accessi**: ruoli `titolare` e `staff` (collaboratore). Il collaboratore usa agenda, prenotazioni, date di gruppo e chiusure; servizi, orari settimanali, persone e cose, dati, preavviso e collaboratori sono del titolare. I collaboratori sono facoltativi: chi lavora da solo non deve fare nulla. Inviti via email (`inviti`, solo impronta del token, 7 giorni, validi per l'email invitata). Recupero password con link generato da Supabase e spedito da Slotto con Resend. Alla messa online: limiti veri su recupero password, inviti e registrazione.
 - 30/11/2026 — **Stile**: semplice, moderno, accessibile, pensato per il telefono. Blu, bianco e arancione: banner blu in testa, pulsanti blu, arancione negli accenti (`src/app/globals.css`). Tema chiaro e scuro, automatico dal dispositivo con selettore Automatico/Chiaro/Scuro. Ordine: pagina del cliente, agenda con barra in basso, pannello, pagine di accesso. Dal telefono le azioni sono bottoni, non link.
 - 30/11/2026 — **Antispam**: limiti in database (`limiti`, chiavi non in chiaro): 5 prenotazioni online all'ora per connessione e 5 future per telefono per attività; 3 registrazioni e 3 recuperi password all'ora; 10 inviti al giorno per attività; campo trappola nei moduli pubblici. Nessun limite per ciò che inserisce chi gestisce. Niente captcha per ora.
+- 30/11/2026 — **Conferma email**: registrazione con la sola email; il link spedito da Slotto (Resend) conferma l'indirizzo e fa scegliere la password. Stesso meccanismo del recupero: risposta sempre uguale, nessun server di posta da configurare su Supabase. In Supabase la registrazione pubblica va **disattivata** (gli account li crea il server, con i limiti antispam). Sostituisce l'idea di usare l'SMTP in Supabase.
+- 30/11/2026 — **Aspetto delle email**: testata blu con nome e logo dell'attività, riquadro con i dati, pulsante; versione di solo testo sempre inclusa.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -149,7 +151,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
 - [x] 13. Grafica: pagina del cliente e temi, agenda con barra in basso, pagine interne, accesso e home
-- [ ] 14. Protezioni e messa online: [x] antispam, [ ] conferma email, [ ] privacy, [ ] chiave nuova, [ ] online, [ ] promemoria automatici
+- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [ ] privacy, [ ] chiave nuova, [ ] online, [ ] promemoria automatici
   - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
 
 Prima di ogni passo: piano breve e conferma di Nicolò.
