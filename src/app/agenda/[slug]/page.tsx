@@ -1,6 +1,5 @@
 // Agenda del titolare: vista del giorno o della settimana.
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
@@ -19,10 +18,8 @@ import {
   validaGiorno,
 } from "@/lib/tempo";
 import { CopiaLink } from "../../copia-link";
-import { esci } from "../../accedi/azioni";
 import { annullaData, cambia } from "./azioni";
-import { Modulo } from "./impostazioni/modulo";
-import { LinkPubblico } from "./link-pubblico";
+import { Intestazione } from "./intestazione";
 import { Pulsante } from "./pulsante";
 
 type Voce = Awaited<ReturnType<typeof leggiAgenda>>[number];
@@ -38,12 +35,10 @@ const nomeGiorno = (g: string) => dataLunga.format(new Date(`${g}T12:00:00Z`));
 
 const quandoFu = (d: Date) => `${nomeGiorno(oggiRoma(d))} alle ${oraRoma(d)}`;
 
-const linguetta = (attiva: boolean) =>
-  `rounded-lg border px-3 py-1 text-sm ${
-    attiva
-      ? "border-teal-600 bg-teal-600 text-white"
-      : "border-zinc-300 dark:border-zinc-700"
-  }`;
+const piccolo =
+  "inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-4";
+const quadrato =
+  "flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] border-linea bg-carta px-3 font-semibold";
 
 function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date }) {
   const modulo = (azione: Azione, testo: string, classe: string, conferma?: string) => (
@@ -56,62 +51,81 @@ function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date
   );
 
   if (voce.stato === "no_show")
-    return modulo("presente", "Correggi: era presente", "text-teal-600");
+    return modulo("presente", "Correggi: era presente", "text-blu-testo");
   if (voce.stato !== "confermata") return null;
   return (
-    <div className="flex gap-4">
-      {voce.inizio <= adesso && modulo("assente", "Non si è presentato", "text-amber-600")}
+    <>
+      {voce.inizio <= adesso && modulo("assente", "Non si è presentato", "text-avviso")}
       {modulo(
         "annulla",
         "Annulla",
-        "text-red-600",
+        "text-errore",
         `Annullare la prenotazione di ${voce.cliente} alle ${oraRoma(voce.inizio)}? L'orario torna libero.`,
       )}
-    </div>
+    </>
+  );
+}
+
+function Etichetta({ children, tono }: { children: React.ReactNode; tono: "avviso" | "errore" }) {
+  return (
+    <p
+      className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+        tono === "avviso" ? "bg-avviso-sfondo text-avviso" : "border border-errore text-errore"
+      }`}
+    >
+      {children}
+    </p>
   );
 }
 
 function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: boolean }) {
   const { voce: v, servizio = true } = props;
   return (
-    <div className="flex flex-col gap-1">
-      <div className={v.stato === "annullata" ? "line-through opacity-50" : ""}>
-        <p className="font-medium">
+    <div className="flex flex-col items-start">
+      <div className={v.stato === "annullata" ? "line-through opacity-60" : ""}>
+        <p className="text-lg leading-snug font-bold break-words">
           {v.cliente}
           {v.nPartecipanti > 1 && ` (${v.nPartecipanti} persone)`}
         </p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-tenue">
           {[servizio && v.servizio, v.risorse.join(", ")].filter(Boolean).join(" · ")}
         </p>
-        <p className="text-sm">
-          {v.telefono && (
-            <a href={`tel:${v.telefono}`} className="text-teal-600 underline">
-              {v.telefono}
-            </a>
-          )}
-          {v.email && ` · ${v.email}`}
-        </p>
-        {v.note && <p className="text-sm italic">“{v.note}”</p>}
+        {v.email && <p className="text-sm break-all text-tenue">{v.email}</p>}
+        {v.note && <p className="mt-1 rounded-lg bg-lieve px-3 py-1.5 text-sm">“{v.note}”</p>}
       </div>
       {v.stato === "annullata" && (
-        <p className="text-sm text-red-600">
-          {v.disdettaClienteIl ? `Disdetta dal cliente il ${quandoFu(v.disdettaClienteIl)}` : "Annullata"}
-        </p>
+        <Etichetta tono="errore">
+          {v.disdettaClienteIl
+            ? `Disdetta dal cliente il ${quandoFu(v.disdettaClienteIl)}`
+            : "Annullata"}
+        </Etichetta>
       )}
       {v.stato === "confermata" && v.spostataClienteIl && (
-        <p className="text-sm text-amber-600">
+        <Etichetta tono="avviso">
           Spostata dal cliente il {quandoFu(v.spostataClienteIl)}
-        </p>
+        </Etichetta>
       )}
-      {v.stato === "no_show" && <p className="text-sm text-amber-600">Non si è presentato</p>}
-      <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
-      {v.stato === "confermata" && v.inizio > props.adesso && (
-        <CopiaLink
-          percorso={`/prenotazione/${v.token}`}
-          testo="Copia link del cliente"
-          classe="self-start text-sm text-teal-600 underline"
-        />
-      )}
+      {v.stato === "no_show" && <Etichetta tono="avviso">Non si è presentato</Etichetta>}
+      <div className="flex flex-wrap gap-x-5">
+        {v.telefono && v.stato !== "annullata" && (
+          <a href={`tel:${v.telefono}`} className={`${piccolo} text-blu-testo`}>
+            {v.telefono}
+          </a>
+        )}
+        {v.telefono && v.stato === "annullata" && (
+          <a href={`tel:${v.telefono}`} className={`${piccolo} text-tenue`}>
+            Chiama {v.telefono}
+          </a>
+        )}
+        {v.stato === "confermata" && v.inizio > props.adesso && (
+          <CopiaLink
+            percorso={`/prenotazione/${v.token}`}
+            testo="Copia link"
+            classe={`${piccolo} text-blu-testo`}
+          />
+        )}
+        <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
+      </div>
     </div>
   );
 }
@@ -120,31 +134,41 @@ function Gruppo(props: { slug: string; data: Data; iscritti: Voce[]; adesso: Dat
   const { slug, data: d, iscritti, adesso } = props;
   const futura = d.inizio > adesso;
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-teal-600/50 p-3">
+    <div className="flex flex-col gap-2">
       <div>
-        <p className={`font-semibold ${d.annullata ? "line-through opacity-50" : ""}`}>
+        <p className={`text-lg font-bold ${d.annullata ? "line-through opacity-60" : ""}`}>
           {d.servizio.nome} · gruppo
         </p>
         {d.risorse.length > 0 && (
-          <p className="text-sm text-zinc-500">{d.risorse.join(", ")}</p>
+          <p className="text-sm text-tenue">{d.risorse.join(", ")}</p>
         )}
         {d.annullata ? (
-          <p className="text-sm text-red-600">Data annullata: avvisa gli iscritti.</p>
+          <Etichetta tono="errore">Data annullata: avvisa gli iscritti</Etichetta>
         ) : (
-          <p className="text-sm">
-            {d.iscritti} / {d.servizio.capienzaMax} iscritti
-            {futura && !d.bloccata && ` · ${d.posti} posti liberi`}
-          </p>
+          <>
+            <p className="text-sm font-semibold">
+              {d.iscritti} / {d.servizio.capienzaMax} iscritti
+              {futura &&
+                !d.bloccata &&
+                ` · ${d.posti === 1 ? "1 posto libero" : `${d.posti} posti liberi`}`}
+            </p>
+            <div aria-hidden className="mt-1 h-2 max-w-48 overflow-hidden rounded-full bg-linea">
+              <div
+                className="h-full rounded-full bg-arancio"
+                style={{ width: `${Math.min(100, (d.iscritti / d.servizio.capienzaMax) * 100)}%` }}
+              />
+            </div>
+          </>
         )}
         {d.bloccata && futura && (
-          <p className="text-sm text-amber-600">
+          <p className="mt-1 text-sm font-semibold text-avviso">
             C&apos;è una chiusura o chi la tiene non è disponibile: non accetta iscrizioni.
           </p>
         )}
       </div>
 
       {iscritti.length > 0 && (
-        <ul className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <ul className="divide-y divide-linea border-t border-linea">
           {iscritti.map((v) => (
             <li key={v.id} className="py-2">
               <Prenotato slug={slug} voce={v} adesso={adesso} servizio={false} />
@@ -154,10 +178,10 @@ function Gruppo(props: { slug: string; data: Data; iscritti: Voce[]; adesso: Dat
       )}
 
       {futura && !d.annullata && (
-        <div className="flex flex-wrap gap-4 text-sm">
+        <div className="flex flex-wrap gap-x-5">
           {d.posti > 0 && (
             <Link
-              className="text-teal-600 underline"
+              className={`${piccolo} text-blu-testo`}
               href={`/agenda/${slug}/prenota?servizio=${d.servizio.id}&giorno=${oggiRoma(d.inizio)}&data=${d.id}`}
             >
               Iscrivi qualcuno
@@ -168,7 +192,7 @@ function Gruppo(props: { slug: string; data: Data; iscritti: Voce[]; adesso: Dat
             <input type="hidden" name="id" value={d.id} />
             <Pulsante
               testo="Annulla questa data"
-              classe="text-red-600"
+              classe="text-errore"
               conferma={
                 d.iscritti
                   ? `Annullare la data del ${nomeGiorno(oggiRoma(d.inizio))} alle ${oraRoma(d.inizio)}? Ci sono ${d.iscritti} iscritti da avvisare.`
@@ -186,7 +210,7 @@ function Abbonamento({ stato }: { stato: ReturnType<typeof statoAbbonamento> }) 
   const scadenza = nomeGiorno(oggiRoma(stato.fino));
   if (stato.tipo === "prova")
     return (
-      <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+      <p className="rounded-xl bg-blu-lieve px-4 py-2.5 text-sm font-semibold text-blu-testo">
         Prova gratuita fino a {scadenza}.
       </p>
     );
@@ -194,7 +218,7 @@ function Abbonamento({ stato }: { stato: ReturnType<typeof statoAbbonamento> }) 
     return (
       <p
         role="alert"
-        className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+        className="rounded-xl bg-avviso-sfondo px-4 py-2.5 text-sm font-semibold text-avviso"
       >
         Abbonamento scaduto: la pagina pubblica non accetta prenotazioni. I tuoi dati restano
         qui. Contatta Slotto per attivarlo.
@@ -214,9 +238,6 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
   const c = (await leggiConfigurazione(db, slug))!;
 
   const adesso = new Date();
-  // l'indirizzo con cui è stato raggiunto Slotto (computer o dominio online)
-  const richiesta = await headers();
-  const origine = `${richiesta.get("x-forwarded-proto") ?? "http"}://${richiesta.get("host")}`;
   const oggi = oggiRoma(adesso);
   const settimana = query.vista === "settimana";
   const giorno =
@@ -241,166 +262,114 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
   const link = (g: string, vista = settimana) =>
     `/agenda/${slug}?giorno=${g}${vista ? "&vista=settimana" : ""}`;
 
+  const daCompletare = [
+    ["impostazioni", "Persone e cose", c.tipi.some((t) => t.risorse.length)],
+    ["orari", "Orari di apertura", c.orari.length > 0],
+    ["servizi", "Servizi", c.servizi.length > 0],
+  ] as const;
+
   return (
     <>
-      <header className="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 className="flex-1 text-2xl font-bold">{c.attivita.nome}</h1>
-        {(
-          [
-            ["dati", "Dati attività"],
-            ["impostazioni", "Persone e cose"],
-            ["orari", titolare ? "Orari" : "Orari e chiusure"],
-            ["servizi", "Servizi"],
-            ["accessi", "Collaboratori (facoltativo)"],
-          ] as const
-        )
-          .filter(([pagina]) => titolare || pagina === "orari")
-          .map(([pagina, nome]) => (
+      <Intestazione titolo="Agenda" attivita={c.attivita.nome} />
+      <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-4">
+        <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
+        {titolare && daCompletare.some(([, , fatto]) => !fatto) && (
+          <div className="carta !border-blu">
+            <p className="font-bold">Per ricevere prenotazioni completa questi passi:</p>
+            <ol>
+              {daCompletare.map(([pagina, nome, fatto], i) => (
+                <li key={pagina}>
+                  <Link className="collegamento" href={`/agenda/${slug}/${pagina}`}>
+                    {i + 1}. {nome}
+                    {fatto && " ✓"}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <div className="flex rounded-xl bg-lieve p-1 font-semibold">
+          {(
+            [
+              [false, "Giorno"],
+              [true, "Settimana"],
+            ] as const
+          ).map(([vista, nome]) => (
             <Link
-              key={pagina}
-              className="text-sm text-teal-600 underline"
-              href={`/agenda/${slug}/${pagina}`}
+              key={nome}
+              href={link(giorno, vista)}
+              aria-current={vista === settimana ? "true" : undefined}
+              className={`flex min-h-11 flex-1 items-center justify-center rounded-lg ${
+                vista === settimana ? "bg-blu text-white" : "text-tenue"
+              }`}
             >
               {nome}
             </Link>
           ))}
-        <form action={esci}>
-          <button className="text-sm text-zinc-500 underline">Esci</button>
-        </form>
-      </header>
-
-      <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
-      <LinkPubblico indirizzo={`${origine}/${slug}`} nome={c.attivita.nome} />
-      {titolare && <details className="text-sm">
-        <summary className="cursor-pointer text-zinc-500">
-          I clienti possono disdire o spostare fino a {c.attivita.preavvisoOre} ore prima ·
-          Modifica
-        </summary>
-        <Modulo
-          slug={slug}
-          operazione="preavviso"
-          conserva="sempre"
-          classe="mt-2 flex flex-wrap items-center gap-2"
-        >
-          <label className="flex items-center gap-2">
-            Ore di preavviso (0 = fino all&apos;inizio)
-            <input
-              key={c.attivita.preavvisoOre}
-              type="number"
-              name="ore"
-              min={0}
-              max={720}
-              required
-              defaultValue={c.attivita.preavvisoOre}
-              className="w-24 rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700"
-            />
-          </label>
-          <button className="rounded-lg bg-teal-600 px-3 py-1.5 font-medium text-white">
-            Salva
-          </button>
-        </Modulo>
-      </details>}
-      {titolare && (!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
-        <div className="rounded-2xl border border-teal-600 p-4 text-sm">
-          <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>
-          <ol className="list-decimal pl-5">
-            {[
-              ["impostazioni", "Persone e cose", c.tipi.some((t) => t.risorse.length)],
-              ["orari", "Orari di apertura", c.orari.length > 0],
-              ["servizi", "Servizi", c.servizi.length > 0],
-            ].map(([pagina, nome, fatto]) => (
-              <li key={String(pagina)}>
-                <Link className="text-teal-600 underline" href={`/agenda/${slug}/${pagina}`}>
-                  {nome}
-                </Link>
-                {fatto && " ✓"}
-              </li>
-            ))}
-          </ol>
         </div>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        <Link
-          href={`/agenda/${slug}/prenota?giorno=${giorno}`}
-          className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
-        >
-          + Nuova prenotazione
-        </Link>
-        {c.servizi.some((s) => s.attivo && s.capienzaMax > 1) && (
-          <Link
-            href={`/agenda/${slug}/gruppi?giorno=${giorno}`}
-            className="rounded-lg border border-teal-600 px-4 py-2 font-medium text-teal-600"
-          >
-            + Date di gruppo
+        <nav aria-label="Date" className="flex gap-2">
+          <Link href={link(aggiungiGiorni(giorno, -quanti))} className={quadrato} aria-label="Indietro">
+            ←
           </Link>
-        )}
-      </div>
+          <Link href={link(oggi)} className={`${quadrato} flex-1`}>
+            Oggi
+          </Link>
+          <Link href={link(aggiungiGiorni(giorno, quanti))} className={quadrato} aria-label="Avanti">
+            →
+          </Link>
+        </nav>
 
-      <nav className="flex flex-wrap gap-2">
-        <Link href={link(giorno, false)} className={linguetta(!settimana)}>
-          Giorno
-        </Link>
-        <Link href={link(giorno, true)} className={linguetta(settimana)}>
-          Settimana
-        </Link>
-        <span className="flex-1" />
-        <Link href={link(aggiungiGiorni(giorno, -quanti))} className={linguetta(false)} aria-label="Indietro">
-          ←
-        </Link>
-        <Link href={link(oggi)} className={linguetta(false)}>
-          Oggi
-        </Link>
-        <Link href={link(aggiungiGiorni(giorno, quanti))} className={linguetta(false)} aria-label="Avanti">
-          →
-        </Link>
-      </nav>
+        {giorni.map((g) => {
+          const delGiorno = righe.filter((r) => oggiRoma(r.inizio) === g);
+          return (
+            <section key={g} className="flex flex-col gap-2">
+              <h2 className="text-lg font-bold first-letter:uppercase">{nomeGiorno(g)}</h2>
+              {!delGiorno.length && <p className="text-sm text-tenue">Nessuna prenotazione.</p>}
+              <ul className="flex flex-col gap-2">
+                {delGiorno.map((r) => (
+                  <li
+                    key={r.voce?.id ?? r.data!.id}
+                    className={`carta flex gap-3 ${r.data ? "border-l-6 !border-l-arancio" : ""}`}
+                  >
+                    <div className="tabular-nums">
+                      <p className="text-lg font-extrabold">{oraRoma(r.inizio)}</p>
+                      <p className="text-sm text-tenue">{oraRoma(r.fine)}</p>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      {r.voce ? (
+                        <Prenotato slug={slug} voce={r.voce} adesso={adesso} />
+                      ) : (
+                        <Gruppo
+                          slug={slug}
+                          data={r.data!}
+                          iscritti={voci.filter((v) => v.appuntamentoId === r.data!.id)}
+                          adesso={adesso}
+                        />
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
-      {giorni.map((g) => {
-        const delGiorno = righe.filter((r) => oggiRoma(r.inizio) === g);
-        return (
-          <section key={g}>
-            <h2 className="border-b border-zinc-300 pb-1 font-semibold first-letter:uppercase dark:border-zinc-700">
-              {nomeGiorno(g)}
-            </h2>
-            {!delGiorno.length && (
-              <p className="py-2 text-sm text-zinc-500">Nessuna prenotazione.</p>
-            )}
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {delGiorno.map((r) => (
-                <li key={r.voce?.id ?? r.data!.id} className="flex gap-4 py-3">
-                  <div className="font-mono">
-                    <p className="font-medium">{oraRoma(r.inizio)}</p>
-                    <p className="text-sm text-zinc-500">{oraRoma(r.fine)}</p>
-                  </div>
-                  <div className="flex-1">
-                    {r.voce ? (
-                      <Prenotato slug={slug} voce={r.voce} adesso={adesso} />
-                    ) : (
-                      <Gruppo
-                        slug={slug}
-                        data={r.data!}
-                        iscritti={voci.filter((v) => v.appuntamentoId === r.data!.id)}
-                        adesso={adesso}
-                      />
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+        {/* resta a portata di pollice, sopra la barra */}
+        <div className="sticky bottom-24 mt-2">
+          <Link href={`/agenda/${slug}/prenota?giorno=${giorno}`} className="bottone shadow-lg">
+            + Nuova prenotazione
+          </Link>
+        </div>
+      </main>
     </>
   );
 }
 
 export default function PaginaAgenda(props: PageProps<"/agenda/[slug]">) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

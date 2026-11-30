@@ -45,8 +45,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
 
   return (
     <>
-      <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}`}>
-        ← Agenda
+      <Link className="collegamento self-start" href={`/agenda/${slug}/altro`}>
+        ← Altro
       </Link>
       <h1 className="text-2xl font-bold">Persone e cose di {c.attivita.nome}</h1>
       <div className="flex flex-col gap-1">

@@ -7,7 +7,7 @@ export function Pulsante(props: { testo: string; conferma?: string; classe: stri
   return (
     <button
       disabled={pending}
-      className={`text-sm underline disabled:opacity-60 ${props.classe}`}
+      className={`inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-4 disabled:opacity-60 ${props.classe}`}
       onClick={(e) => {
         if (props.conferma && !window.confirm(props.conferma)) e.preventDefault();
       }}
