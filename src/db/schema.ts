@@ -50,6 +50,20 @@ export const destinatarioNotifica = pgEnum("destinatario_notifica", [
   "attivita",
 ]);
 
+// --- Protezioni ---
+
+// Quante volte è stata fatta un'azione in una finestra di tempo. La chiave non
+// contiene indirizzi o email in chiaro.
+export const limiti = pgTable(
+  "limiti",
+  {
+    chiave: text("chiave").notNull(),
+    finestra: istante("finestra").notNull(),
+    conteggio: integer("conteggio").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.chiave, t.finestra] })],
+).enableRLS();
+
 // --- Piattaforma ---
 
 export const attivita = pgTable("attivita", {

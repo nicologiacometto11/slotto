@@ -2,6 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import {
+  connessioneAttuale,
+  permesso,
+  sembraUnRobot,
+  TROPPE,
+} from "@/lib/protezioni";
 import { mandaRecupero } from "@/lib/recupero";
 import { clientSupabase } from "@/lib/supabase";
 
@@ -11,6 +17,13 @@ export async function chiedi(_precedente: Stato, form: FormData): Promise<Stato>
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
     return { errore: "Scrivi un'email valida." };
+  if (sembraUnRobot(form)) return { errore: null, inviata: true };
+  // si conta comunque, esista o no l'account
+  if (
+    !(await permesso("password-connessione", await connessioneAttuale())) ||
+    !(await permesso("password-email", email))
+  )
+    return { errore: TROPPE };
   // dopo la risposta: così i tempi non rivelano se l'account esiste
   after(() => mandaRecupero(email).catch((errore) => console.error(errore)));
   return { errore: null, inviata: true };

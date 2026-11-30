@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { CopiaLink } from "../copia-link";
+import { Trappola } from "../trappola";
 import { prenota, type Stato } from "./azioni";
 
 const INIZIALE: Stato = {
@@ -88,6 +89,7 @@ export function Modulo(props: {
     <form action={invia} className="flex flex-col gap-3">
       <p className="carta border-l-6 !border-l-arancio text-lg font-semibold">{props.riepilogo}</p>
       <input type="hidden" name="slug" value={props.slug} />
+      <Trappola />
       {"data" in props ? (
         <>
           <input type="hidden" name="data" value={props.data} />
@@ -134,6 +136,13 @@ export function Modulo(props: {
         <textarea name="note" rows={3} maxLength={500} defaultValue={valori.note} className="campo font-normal" />
         {errori.note && <span className="text-sm text-errore">{errori.note}</span>}
       </label>
+      {esito && !esito.ok && (esito.motivo === "limite" || esito.motivo === "troppe") && (
+        <p role="alert" className="rounded-xl bg-avviso-sfondo px-4 py-3 font-semibold text-avviso">
+          {esito.motivo === "limite"
+            ? "Con questo numero hai già il massimo di prenotazioni in programma: per altre contatta l'attività."
+            : "Troppe richieste: riprova più tardi o contatta l'attività."}
+        </p>
+      )}
       {esito && !esito.ok && esito.motivo === "errore" && (
         <p role="alert" className="text-sm text-errore">
           Qualcosa è andato storto, riprova tra poco.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Trappola } from "../trappola";
 import { accedi, registra } from "./azioni";
 
 const campo = "campo font-normal";
@@ -25,6 +26,7 @@ export function Modulo({
   return (
     <form action={invia} className="flex flex-col gap-3">
       {ritorno && <input type="hidden" name="ritorno" value={ritorno} />}
+      {nuovo && <Trappola />}
       <label className="flex flex-col gap-1.5 font-semibold">
         Email
         <input

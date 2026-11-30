@@ -6,6 +6,7 @@ import * as accessi from "@/db/accessi";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import { componiInvito } from "@/lib/messaggi";
 import { postino } from "@/lib/posta";
+import { permesso } from "@/lib/protezioni";
 import { utenteCollegato } from "@/lib/sessione";
 
 export type Stato = {
@@ -25,6 +26,8 @@ const NEGATO = { errore: "Solo il titolare può gestire i collaboratori." };
 export async function invita(_precedente: Stato, form: FormData): Promise<Stato> {
   const a = await delTitolare(form);
   if (!a) return NEGATO;
+  if (!(await permesso("inviti-attivita", a.id)))
+    return { errore: "Hai raggiunto il limite di inviti per oggi: riprova domani." };
   const esito = await accessi.creaInvito(
     getDb(),
     a.id,

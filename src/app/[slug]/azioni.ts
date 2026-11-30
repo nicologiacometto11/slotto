@@ -4,11 +4,12 @@ import { getDb } from "@/db";
 import { prenotaGruppo } from "@/db/gruppi";
 import { creaPrenotazione, type Esito } from "@/db/prenota";
 import type { DatiCliente } from "@/lib/prenotazione";
+import { connessioneAttuale, nonContare, permesso, sembraUnRobot } from "@/lib/protezioni";
 import { spedisciDopo } from "@/lib/spedisci";
 
 export type Stato = {
   valori: DatiCliente;
-  esito: Esito | { ok: false; motivo: "errore" } | null;
+  esito: Esito | { ok: false; motivo: "errore" | "troppe" } | null;
 };
 
 // Chiamabile da chiunque: ogni valore viene ricontrollato in creaPrenotazione.
@@ -20,7 +21,11 @@ export async function prenota(_precedente: Stato, form: FormData): Promise<Stato
     email: testo("email"),
     note: testo("note"),
   };
+  if (sembraUnRobot(form)) return { valori, esito: { ok: false, motivo: "errore" } };
   try {
+    const connessione = await connessioneAttuale();
+    if (!(await permesso("prenotazione-connessione", connessione)))
+      return { valori, esito: { ok: false, motivo: "troppe" } };
     const slug = testo("slug");
     const data = testo("data");
     const esito = data
@@ -44,6 +49,8 @@ export async function prenota(_precedente: Stato, form: FormData): Promise<Stato
           },
           new Date(),
         );
+    // contano solo le prenotazioni riuscite
+    if (!esito.ok) await nonContare("prenotazione-connessione", connessione);
     spedisciDopo();
     return { valori, esito };
   } catch (errore) {

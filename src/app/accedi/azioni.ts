@@ -2,6 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { ritornoValido } from "@/lib/permessi";
+import {
+  connessioneAttuale,
+  permesso,
+  sembraUnRobot,
+  TROPPE,
+} from "@/lib/protezioni";
 import { clientSupabase } from "@/lib/supabase";
 
 export type Stato = { email: string; errore: string | null; messaggio?: string };
@@ -29,6 +35,10 @@ export async function registra(_precedente: Stato, form: FormData): Promise<Stat
   const password = String(form.get("password") ?? "");
   if (password.length < 8)
     return { email, errore: "La password deve avere almeno 8 caratteri." };
+  if (sembraUnRobot(form))
+    return { email, errore: "Registrazione non riuscita, riprova tra poco." };
+  if (!(await permesso("registrazione-connessione", await connessioneAttuale())))
+    return { email, errore: TROPPE };
   const supabase = await clientSupabase();
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) {

@@ -57,6 +57,13 @@
       "when": 1796050771897,
       "tag": "0007_inviti",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796054412810,
+      "tag": "0008_limiti",
+      "breakpoints": true
     }
   ]
 }

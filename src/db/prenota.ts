@@ -5,6 +5,7 @@ import { oggiRoma } from "../lib/tempo";
 import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
 import { conRitentativi } from "./conflitti";
+import { troppeFuture } from "./limiti";
 import { accoda } from "./notifiche";
 import * as s from "./schema";
 import { leggiSlot } from "./slot";
@@ -21,6 +22,8 @@ export type Esito =
   // `token` è il segreto del link con cui il cliente disdice o sposta
   | { ok: true; inizio: Date; token: string }
   | { ok: false; motivo: "occupato" }
+  // troppe prenotazioni future con lo stesso telefono
+  | { ok: false; motivo: "limite" }
   | { ok: false; motivo: "dati"; errori: Errori };
 
 const OCCUPATO = { ok: false, motivo: "occupato" } as const;
@@ -102,6 +105,9 @@ export async function creaPrenotazione(
         const preferite = manuale?.preferite ?? [];
         const libere = Object.values(slot.libere).flat();
         if (!preferite.every((id) => libere.includes(id))) return OCCUPATO;
+
+        if (!manuale && (await troppeFuture(tx, attivitaId, controllo.cliente.telefono, adesso)))
+          return { ok: false, motivo: "limite" };
 
         const clienteId = await schedaCliente(tx, attivitaId, controllo.cliente);
 

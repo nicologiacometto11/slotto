@@ -9,6 +9,7 @@ import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
 import { conflitto, conRitentativi } from "./conflitti";
 import { idValido } from "./esito";
+import { troppeFuture } from "./limiti";
 import { accoda } from "./notifiche";
 import type { Esito, Manuale } from "./prenota";
 import * as s from "./schema";
@@ -309,6 +310,9 @@ export async function prenotaGruppo(
       // il titolare può iscrivere anche all'ultimo momento
       const anticipo = manuale ? 0 : data.servizio.anticipoMinimoMinuti;
       if (data.inizio.getTime() < adesso.getTime() + anticipo * MINUTO) return OCCUPATO;
+
+      if (!manuale && (await troppeFuture(tx, attivitaId, controllo.cliente.telefono, adesso)))
+        return { ok: false, motivo: "limite" };
 
       const clienteId = await schedaCliente(tx, attivitaId, controllo.cliente);
       const [prenotazione] = await tx

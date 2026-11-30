@@ -1,0 +1,1649 @@
+{
+  "id": "708c0e09-2b57-403e-ac20-c065e04843ae",
+  "prevId": "f473d359-5b1a-4be7-8112-197494261b34",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.appuntamenti": {
+      "name": "appuntamenti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servizio_id": {
+          "name": "servizio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inizio": {
+          "name": "inizio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fine": {
+          "name": "fine",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "annullato_il": {
+          "name": "annullato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creato_il": {
+          "name": "creato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "appuntamenti_attivita_id_inizio_index": {
+          "name": "appuntamenti_attivita_id_inizio_index",
+          "columns": [
+            {
+              "expression": "attivita_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "inizio",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "appuntamenti_attivita_id_attivita_id_fk": {
+          "name": "appuntamenti_attivita_id_attivita_id_fk",
+          "tableFrom": "appuntamenti",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "appuntamenti_attivita_id_servizio_id_servizi_attivita_id_id_fk": {
+          "name": "appuntamenti_attivita_id_servizio_id_servizi_attivita_id_id_fk",
+          "tableFrom": "appuntamenti",
+          "tableTo": "servizi",
+          "columnsFrom": [
+            "attivita_id",
+            "servizio_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "appuntamenti_attivita_id_id_unique": {
+          "name": "appuntamenti_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "appuntamenti_intervallo": {
+          "name": "appuntamenti_intervallo",
+          "value": "\"appuntamenti\".\"fine\" > \"appuntamenti\".\"inizio\""
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.attivita": {
+      "name": "attivita",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "logo_url": {
+          "name": "logo_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "indirizzo": {
+          "name": "indirizzo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prova_fino_al": {
+          "name": "prova_fino_al",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now() + interval '14 days'"
+        },
+        "preavviso_ore": {
+          "name": "preavviso_ore",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 24
+        },
+        "abbonamento_fino_al": {
+          "name": "abbonamento_fino_al",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creato_il": {
+          "name": "creato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "attivita_slug_unique": {
+          "name": "attivita_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.chiusure": {
+      "name": "chiusure",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "risorsa_id": {
+          "name": "risorsa_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inizio": {
+          "name": "inizio",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fine": {
+          "name": "fine",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "chiusure_attivita_id_inizio_index": {
+          "name": "chiusure_attivita_id_inizio_index",
+          "columns": [
+            {
+              "expression": "attivita_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "inizio",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "chiusure_attivita_id_attivita_id_fk": {
+          "name": "chiusure_attivita_id_attivita_id_fk",
+          "tableFrom": "chiusure",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "chiusure_attivita_id_risorsa_id_risorse_attivita_id_id_fk": {
+          "name": "chiusure_attivita_id_risorsa_id_risorse_attivita_id_id_fk",
+          "tableFrom": "chiusure",
+          "tableTo": "risorse",
+          "columnsFrom": [
+            "attivita_id",
+            "risorsa_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chiusure_intervallo": {
+          "name": "chiusure_intervallo",
+          "value": "\"chiusure\".\"fine\" > \"chiusure\".\"inizio\""
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.clienti": {
+      "name": "clienti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creato_il": {
+          "name": "creato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "clienti_attivita_id_attivita_id_fk": {
+          "name": "clienti_attivita_id_attivita_id_fk",
+          "tableFrom": "clienti",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "clienti_attivita_id_id_unique": {
+          "name": "clienti_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.inviti": {
+      "name": "inviti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "impronta_token": {
+          "name": "impronta_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scade_il": {
+          "name": "scade_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accettato_il": {
+          "name": "accettato_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "inviti_attivita_id_attivita_id_fk": {
+          "name": "inviti_attivita_id_attivita_id_fk",
+          "tableFrom": "inviti",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "inviti_impronta_token_unique": {
+          "name": "inviti_impronta_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "impronta_token"
+          ]
+        },
+        "inviti_attivita_id_email_unique": {
+          "name": "inviti_attivita_id_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.limiti": {
+      "name": "limiti",
+      "schema": "",
+      "columns": {
+        "chiave": {
+          "name": "chiave",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finestra": {
+          "name": "finestra",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conteggio": {
+          "name": "conteggio",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "limiti_chiave_finestra_pk": {
+          "name": "limiti_chiave_finestra_pk",
+          "columns": [
+            "chiave",
+            "finestra"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.membri": {
+      "name": "membri",
+      "schema": "",
+      "columns": {
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "utente_id": {
+          "name": "utente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ruolo": {
+          "name": "ruolo",
+          "type": "ruolo_membro",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "membri_utente_id_index": {
+          "name": "membri_utente_id_index",
+          "columns": [
+            {
+              "expression": "utente_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "membri_attivita_id_attivita_id_fk": {
+          "name": "membri_attivita_id_attivita_id_fk",
+          "tableFrom": "membri",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "membri_attivita_id_utente_id_pk": {
+          "name": "membri_attivita_id_utente_id_pk",
+          "columns": [
+            "attivita_id",
+            "utente_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.notifiche": {
+      "name": "notifiche",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prenotazione_id": {
+          "name": "prenotazione_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_notifica",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "destinatario": {
+          "name": "destinatario",
+          "type": "destinatario_notifica",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'cliente'"
+        },
+        "tentativi": {
+          "name": "tentativi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "programmata_per": {
+          "name": "programmata_per",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inviata_il": {
+          "name": "inviata_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "notifiche_programmata_per_index": {
+          "name": "notifiche_programmata_per_index",
+          "columns": [
+            {
+              "expression": "programmata_per",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"notifiche\".\"inviata_il\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "notifiche_attivita_id_attivita_id_fk": {
+          "name": "notifiche_attivita_id_attivita_id_fk",
+          "tableFrom": "notifiche",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "notifiche_attivita_id_prenotazione_id_prenotazioni_attivita_id_id_fk": {
+          "name": "notifiche_attivita_id_prenotazione_id_prenotazioni_attivita_id_id_fk",
+          "tableFrom": "notifiche",
+          "tableTo": "prenotazioni",
+          "columnsFrom": [
+            "attivita_id",
+            "prenotazione_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.occupazioni": {
+      "name": "occupazioni",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "appuntamento_id": {
+          "name": "appuntamento_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prenotazione_id": {
+          "name": "prenotazione_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "risorsa_id": {
+          "name": "risorsa_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "durante": {
+          "name": "durante",
+          "type": "tstzrange",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attiva": {
+          "name": "attiva",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "occupazioni_attivita_id_appuntamento_id_index": {
+          "name": "occupazioni_attivita_id_appuntamento_id_index",
+          "columns": [
+            {
+              "expression": "attivita_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "appuntamento_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "occupazioni_attivita_id_attivita_id_fk": {
+          "name": "occupazioni_attivita_id_attivita_id_fk",
+          "tableFrom": "occupazioni",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "occupazioni_attivita_id_appuntamento_id_appuntamenti_attivita_id_id_fk": {
+          "name": "occupazioni_attivita_id_appuntamento_id_appuntamenti_attivita_id_id_fk",
+          "tableFrom": "occupazioni",
+          "tableTo": "appuntamenti",
+          "columnsFrom": [
+            "attivita_id",
+            "appuntamento_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "occupazioni_attivita_id_prenotazione_id_prenotazioni_attivita_id_id_fk": {
+          "name": "occupazioni_attivita_id_prenotazione_id_prenotazioni_attivita_id_id_fk",
+          "tableFrom": "occupazioni",
+          "tableTo": "prenotazioni",
+          "columnsFrom": [
+            "attivita_id",
+            "prenotazione_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "occupazioni_attivita_id_risorsa_id_risorse_attivita_id_id_fk": {
+          "name": "occupazioni_attivita_id_risorsa_id_risorse_attivita_id_id_fk",
+          "tableFrom": "occupazioni",
+          "tableTo": "risorse",
+          "columnsFrom": [
+            "attivita_id",
+            "risorsa_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "occupazioni_non_vuota": {
+          "name": "occupazioni_non_vuota",
+          "value": "not isempty(\"occupazioni\".\"durante\")"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.orari": {
+      "name": "orari",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "risorsa_id": {
+          "name": "risorsa_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "giorno_settimana": {
+          "name": "giorno_settimana",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dalle": {
+          "name": "dalle",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alle": {
+          "name": "alle",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "orari_attivita_id_risorsa_id_index": {
+          "name": "orari_attivita_id_risorsa_id_index",
+          "columns": [
+            {
+              "expression": "attivita_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "risorsa_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "orari_attivita_id_attivita_id_fk": {
+          "name": "orari_attivita_id_attivita_id_fk",
+          "tableFrom": "orari",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "orari_attivita_id_risorsa_id_risorse_attivita_id_id_fk": {
+          "name": "orari_attivita_id_risorsa_id_risorse_attivita_id_id_fk",
+          "tableFrom": "orari",
+          "tableTo": "risorse",
+          "columnsFrom": [
+            "attivita_id",
+            "risorsa_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "orari_giorno": {
+          "name": "orari_giorno",
+          "value": "\"orari\".\"giorno_settimana\" between 1 and 7"
+        },
+        "orari_intervallo": {
+          "name": "orari_intervallo",
+          "value": "\"orari\".\"alle\" > \"orari\".\"dalle\""
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.prenotazioni": {
+      "name": "prenotazioni",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "appuntamento_id": {
+          "name": "appuntamento_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cliente_id": {
+          "name": "cliente_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "n_partecipanti": {
+          "name": "n_partecipanti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "stato": {
+          "name": "stato",
+          "type": "stato_prenotazione",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'confermata'"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_disdetta": {
+          "name": "token_disdetta",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "creata_il": {
+          "name": "creata_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "disdetta_cliente_il": {
+          "name": "disdetta_cliente_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spostata_cliente_il": {
+          "name": "spostata_cliente_il",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "prenotazioni_attivita_id_appuntamento_id_index": {
+          "name": "prenotazioni_attivita_id_appuntamento_id_index",
+          "columns": [
+            {
+              "expression": "attivita_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "appuntamento_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "prenotazioni_attivita_id_attivita_id_fk": {
+          "name": "prenotazioni_attivita_id_attivita_id_fk",
+          "tableFrom": "prenotazioni",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "prenotazioni_attivita_id_appuntamento_id_appuntamenti_attivita_id_id_fk": {
+          "name": "prenotazioni_attivita_id_appuntamento_id_appuntamenti_attivita_id_id_fk",
+          "tableFrom": "prenotazioni",
+          "tableTo": "appuntamenti",
+          "columnsFrom": [
+            "attivita_id",
+            "appuntamento_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "prenotazioni_attivita_id_cliente_id_clienti_attivita_id_id_fk": {
+          "name": "prenotazioni_attivita_id_cliente_id_clienti_attivita_id_id_fk",
+          "tableFrom": "prenotazioni",
+          "tableTo": "clienti",
+          "columnsFrom": [
+            "attivita_id",
+            "cliente_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "prenotazioni_token_disdetta_unique": {
+          "name": "prenotazioni_token_disdetta_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_disdetta"
+          ]
+        },
+        "prenotazioni_attivita_id_id_unique": {
+          "name": "prenotazioni_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "prenotazioni_partecipanti": {
+          "name": "prenotazioni_partecipanti",
+          "value": "\"prenotazioni\".\"n_partecipanti\" >= 1"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.profili": {
+      "name": "profili",
+      "schema": "",
+      "columns": {
+        "utente_id": {
+          "name": "utente_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "super_admin": {
+          "name": "super_admin",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.risorse": {
+      "name": "risorse",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_id": {
+          "name": "tipo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attiva": {
+          "name": "attiva",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "risorse_attivita_id_attivita_id_fk": {
+          "name": "risorse_attivita_id_attivita_id_fk",
+          "tableFrom": "risorse",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "risorse_attivita_id_tipo_id_tipi_risorsa_attivita_id_id_fk": {
+          "name": "risorse_attivita_id_tipo_id_tipi_risorsa_attivita_id_id_fk",
+          "tableFrom": "risorse",
+          "tableTo": "tipi_risorsa",
+          "columnsFrom": [
+            "attivita_id",
+            "tipo_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "risorse_attivita_id_id_unique": {
+          "name": "risorse_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.servizi": {
+      "name": "servizi",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "durata_minuti": {
+          "name": "durata_minuti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "buffer_minuti": {
+          "name": "buffer_minuti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "prezzo_centesimi": {
+          "name": "prezzo_centesimi",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "capienza_max": {
+          "name": "capienza_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "anticipo_minimo_minuti": {
+          "name": "anticipo_minimo_minuti",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "attivo": {
+          "name": "attivo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "servizi_attivita_id_attivita_id_fk": {
+          "name": "servizi_attivita_id_attivita_id_fk",
+          "tableFrom": "servizi",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "servizi_attivita_id_id_unique": {
+          "name": "servizi_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "servizi_durata": {
+          "name": "servizi_durata",
+          "value": "\"servizi\".\"durata_minuti\" > 0"
+        },
+        "servizi_buffer": {
+          "name": "servizi_buffer",
+          "value": "\"servizi\".\"buffer_minuti\" >= 0"
+        },
+        "servizi_prezzo": {
+          "name": "servizi_prezzo",
+          "value": "\"servizi\".\"prezzo_centesimi\" >= 0"
+        },
+        "servizi_capienza": {
+          "name": "servizi_capienza",
+          "value": "\"servizi\".\"capienza_max\" >= 1"
+        },
+        "servizi_anticipo": {
+          "name": "servizi_anticipo",
+          "value": "\"servizi\".\"anticipo_minimo_minuti\" >= 0"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.servizi_requisiti": {
+      "name": "servizi_requisiti",
+      "schema": "",
+      "columns": {
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servizio_id": {
+          "name": "servizio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo_id": {
+          "name": "tipo_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantita": {
+          "name": "quantita",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "per": {
+          "name": "per",
+          "type": "per_requisito",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'sessione'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "servizi_requisiti_attivita_id_attivita_id_fk": {
+          "name": "servizi_requisiti_attivita_id_attivita_id_fk",
+          "tableFrom": "servizi_requisiti",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "servizi_requisiti_attivita_id_servizio_id_servizi_attivita_id_id_fk": {
+          "name": "servizi_requisiti_attivita_id_servizio_id_servizi_attivita_id_id_fk",
+          "tableFrom": "servizi_requisiti",
+          "tableTo": "servizi",
+          "columnsFrom": [
+            "attivita_id",
+            "servizio_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "servizi_requisiti_attivita_id_tipo_id_tipi_risorsa_attivita_id_id_fk": {
+          "name": "servizi_requisiti_attivita_id_tipo_id_tipi_risorsa_attivita_id_id_fk",
+          "tableFrom": "servizi_requisiti",
+          "tableTo": "tipi_risorsa",
+          "columnsFrom": [
+            "attivita_id",
+            "tipo_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "servizi_requisiti_servizio_id_tipo_id_pk": {
+          "name": "servizi_requisiti_servizio_id_tipo_id_pk",
+          "columns": [
+            "servizio_id",
+            "tipo_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "servizi_requisiti_quantita": {
+          "name": "servizi_requisiti_quantita",
+          "value": "\"servizi_requisiti\".\"quantita\" >= 1"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.servizi_risorse_ammesse": {
+      "name": "servizi_risorse_ammesse",
+      "schema": "",
+      "columns": {
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "servizio_id": {
+          "name": "servizio_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "risorsa_id": {
+          "name": "risorsa_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "servizi_risorse_ammesse_attivita_id_attivita_id_fk": {
+          "name": "servizi_risorse_ammesse_attivita_id_attivita_id_fk",
+          "tableFrom": "servizi_risorse_ammesse",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "servizi_risorse_ammesse_attivita_id_servizio_id_servizi_attivita_id_id_fk": {
+          "name": "servizi_risorse_ammesse_attivita_id_servizio_id_servizi_attivita_id_id_fk",
+          "tableFrom": "servizi_risorse_ammesse",
+          "tableTo": "servizi",
+          "columnsFrom": [
+            "attivita_id",
+            "servizio_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "servizi_risorse_ammesse_attivita_id_risorsa_id_risorse_attivita_id_id_fk": {
+          "name": "servizi_risorse_ammesse_attivita_id_risorsa_id_risorse_attivita_id_id_fk",
+          "tableFrom": "servizi_risorse_ammesse",
+          "tableTo": "risorse",
+          "columnsFrom": [
+            "attivita_id",
+            "risorsa_id"
+          ],
+          "columnsTo": [
+            "attivita_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "servizi_risorse_ammesse_servizio_id_risorsa_id_pk": {
+          "name": "servizi_risorse_ammesse_servizio_id_risorsa_id_pk",
+          "columns": [
+            "servizio_id",
+            "risorsa_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    },
+    "public.tipi_risorsa": {
+      "name": "tipi_risorsa",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "attivita_id": {
+          "name": "attivita_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome_singolare": {
+          "name": "nome_singolare",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome_plurale": {
+          "name": "nome_plurale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "tipi_risorsa_attivita_id_attivita_id_fk": {
+          "name": "tipi_risorsa_attivita_id_attivita_id_fk",
+          "tableFrom": "tipi_risorsa",
+          "tableTo": "attivita",
+          "columnsFrom": [
+            "attivita_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tipi_risorsa_attivita_id_id_unique": {
+          "name": "tipi_risorsa_attivita_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "attivita_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {
+    "public.destinatario_notifica": {
+      "name": "destinatario_notifica",
+      "schema": "public",
+      "values": [
+        "cliente",
+        "attivita"
+      ]
+    },
+    "public.per_requisito": {
+      "name": "per_requisito",
+      "schema": "public",
+      "values": [
+        "sessione",
+        "partecipante"
+      ]
+    },
+    "public.ruolo_membro": {
+      "name": "ruolo_membro",
+      "schema": "public",
+      "values": [
+        "titolare",
+        "staff"
+      ]
+    },
+    "public.stato_prenotazione": {
+      "name": "stato_prenotazione",
+      "schema": "public",
+      "values": [
+        "confermata",
+        "annullata",
+        "no_show"
+      ]
+    },
+    "public.tipo_notifica": {
+      "name": "tipo_notifica",
+      "schema": "public",
+      "values": [
+        "conferma",
+        "promemoria",
+        "disdetta",
+        "spostamento"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

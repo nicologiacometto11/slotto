@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Trappola } from "../trappola";
 import { cambia, chiedi } from "./azioni";
 
 const campo = "campo font-normal";
@@ -17,6 +18,7 @@ export function Richiesta() {
     );
   return (
     <form action={invia} className="flex flex-col gap-3">
+      <Trappola />
       <label className="flex flex-col gap-1.5 font-semibold">
         Email del tuo account
         <input type="email" name="email" autoComplete="username" required className={campo} />
