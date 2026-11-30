@@ -12,8 +12,8 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Prenotazione**: transazione con `SELECT … FOR UPDATE` sull'appuntamento, ricontrollo, insert; errore 23P01 = slot occupato. Il calcolo slot è una funzione pura, test prima del codice.
 
-**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`, `test:db`, `db:generate`, `db:migrate`, `db:seed`.
+**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`, `test:db`, `db:generate`, `db:migrate`, `db:seed`, `db:admin`.
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–5 fatti (fino alla prenotazione pubblica). Prossimo: passo 6 (login titolare + agenda; la disdetta deve disattivare tutte le occupazioni dell'appuntamento individuale).
+**Avanzamento**: passi 1–6 fatti (fino a login e agenda). Prossimo: 6b (inserimento manuale e blocco orari), poi 7 (pannello di configurazione) e 8 (email, inclusa la notifica di disdetta).

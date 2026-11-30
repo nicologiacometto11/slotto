@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { giornoSettimana, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "./tempo";
+import {
+  aggiungiGiorni,
+  giornoSettimana,
+  lunedi,
+  oggiRoma,
+  oraRoma,
+  romaInUtc,
+  validaGiorno,
+} from "./tempo";
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
@@ -33,5 +41,14 @@ describe("fuso Europe/Rome", () => {
     expect(validaGiorno("2027-02-28")).toBe(true);
     expect(validaGiorno("2027-02-30")).toBe(false);
     expect(validaGiorno("domani")).toBe(false);
+  });
+});
+
+describe("calendario", () => {
+  it("aggiunge giorni e trova il lunedì della settimana", () => {
+    expect(aggiungiGiorni("2026-12-31", 1)).toBe("2027-01-01");
+    expect(aggiungiGiorni("2027-03-01", -1)).toBe("2027-02-28");
+    expect(lunedi("2027-01-11")).toBe("2027-01-11");
+    expect(lunedi("2027-01-17")).toBe("2027-01-11");
   });
 });

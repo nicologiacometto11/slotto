@@ -49,3 +49,12 @@ export function validaGiorno(testo: string) {
   const data = new Date(`${testo}T00:00:00Z`);
   return !Number.isNaN(data.getTime()) && data.toISOString().startsWith(testo);
 }
+
+export function aggiungiGiorni(giorno: string, quanti: number) {
+  const data = new Date(`${giorno}T00:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + quanti);
+  return data.toISOString().slice(0, 10);
+}
+
+/** Il lunedì della settimana di `giorno`. */
+export const lunedi = (giorno: string) => aggiungiGiorni(giorno, 1 - giornoSettimana(giorno));
