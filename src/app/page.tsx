@@ -48,7 +48,6 @@ export default function Home() {
         ))}
         <section className="mt-5 flex flex-col items-center gap-3 text-center">
           <h2 className="text-xl font-bold">Hai altre domande?</h2>
-          <p className="text-tenue">Contatta Slotto: ti rispondiamo via email.</p>
           <a className="bottone-bordo break-all sm:!w-auto" href={`mailto:${GESTORE.email}`}>
             {GESTORE.email}
           </a>
