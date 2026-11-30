@@ -19,7 +19,16 @@ Il piano completo, con decisioni e priorità, è in `docs/PIANO.md`: leggilo pri
 - Segreti solo in `.env` (mai committato); tieni aggiornato `.env.example`.
 
 ## Stack
-Deciso (vedi `docs/PIANO.md` → "Decisioni prese"): Next.js + TypeScript, PostgreSQL su Supabase, Drizzle, Supabase Auth, Resend, Vercel (Cron), Vitest. Il progetto non è ancora inizializzato: prima proponi il piano di inizializzazione e aspetta conferma.
+Deciso (vedi `docs/PIANO.md` → "Decisioni prese"): Next.js + TypeScript, PostgreSQL su Supabase, Drizzle, Supabase Auth, Resend, Vercel (Cron), Vitest. Progetto inizializzato (passo 1 fatto): si procede a passi, vedi `docs/PIANO.md`.
 
 ## Comandi
-(da compilare quando il progetto è inizializzato: dev, test, migrazioni, lint)
+```
+npm run dev        # http://localhost:3000
+npm run build
+npm run lint
+npm run typecheck
+npm test           # Vitest
+```
+(migrazioni: da aggiungere al passo 2)
+
+Nota: Next.js è una versione recente con differenze rispetto al passato; prima di scrivere codice Next consulta `node_modules/next/dist/docs/` (vedi `AGENTS.md`).
