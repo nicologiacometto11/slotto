@@ -1,5 +1,4 @@
 // Nome, contatti e logo che i clienti vedono.
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
@@ -8,8 +7,9 @@ import { archivioConfigurato } from "@/lib/archivio";
 import { utenteCollegato } from "@/lib/sessione";
 import { Testata } from "../../../testata";
 import { ModuloDati, ModuloLogo } from "./moduli";
+import { Pagina } from "../pagina";
 
-const riquadro = "flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
+const riquadro = "carta flex flex-col gap-3";
 
 async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
   const utente = await utenteCollegato();
@@ -18,11 +18,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
   if (a?.ruolo !== "titolare") notFound();
 
   return (
-    <>
-      <Link className="collegamento self-start" href={`/agenda/${slug}/altro`}>
-        ← Altro
-      </Link>
-      <h2 className="text-sm text-zinc-500">Così ti vedono i clienti:</h2>
+    <Pagina titolo="Dati attività" attivita={a.nome} ritorno={{ href: `/agenda/${slug}/altro`, testo: "Altro" }}>
+      <h2 className="text-sm text-tenue">Così ti vedono i clienti:</h2>
       <Testata attivita={a} />
 
       <section className={riquadro}>
@@ -33,7 +30,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
           indirizzo={a.indirizzo ?? ""}
           telefono={a.telefono ?? ""}
         />
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-tenue">
           Il link della pagina (/{a.slug}) non cambia, così quelli già condivisi funzionano.
         </p>
       </section>
@@ -43,21 +40,19 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
         {archivioConfigurato() ? (
           <ModuloLogo slug={slug} presente={Boolean(a.logoUrl)} />
         ) : (
-          <p className="text-sm text-amber-600">
+          <p className="text-sm text-avviso">
             Il caricamento del logo non è ancora configurato.
           </p>
         )}
       </section>
-    </>
+    </Pagina>
   );
 }
 
 export default function PaginaDati(props: PageProps<"/agenda/[slug]/dati">) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

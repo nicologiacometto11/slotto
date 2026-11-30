@@ -3,8 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { inserisci } from "./azioni";
 
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+const campo = "campo";
 
 const CAMPI = [
   { nome: "nome", etichetta: "Nome e cognome", tipo: "text", obbligatorio: true },
@@ -41,7 +40,7 @@ export function Modulo(props: {
       {"data" in props ? (
         <>
           <input type="hidden" name="data" value={props.data} />
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Quante persone?
             <select name="partecipanti" className={campo}>
               {Array.from({ length: props.posti }, (_, i) => (
@@ -59,7 +58,7 @@ export function Modulo(props: {
         </>
       )}
       {CAMPI.map((c) => (
-        <label key={c.nome} className="flex flex-col gap-1 text-sm">
+        <label key={c.nome} className="flex flex-col gap-1.5 text-sm font-semibold">
           {c.etichetta}
           <input
             name={c.nome}
@@ -70,11 +69,11 @@ export function Modulo(props: {
             defaultValue={stato.valori[c.nome]}
             className={campo}
           />
-          {stato.errori[c.nome] && <span className="text-red-600">{stato.errori[c.nome]}</span>}
+          {stato.errori[c.nome] && <span className="text-errore">{stato.errori[c.nome]}</span>}
         </label>
       ))}
       {props.scelte?.map((s, i) => (
-        <label key={i} className="flex flex-col gap-1 text-sm">
+        <label key={i} className="flex flex-col gap-1.5 text-sm font-semibold">
           {s.etichetta}
           <select name="scelta" className={campo}>
             <option value="">Automatico</option>
@@ -86,7 +85,7 @@ export function Modulo(props: {
           </select>
         </label>
       ))}
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Note (facoltative)
         <textarea
           name="note"
@@ -95,16 +94,16 @@ export function Modulo(props: {
           defaultValue={stato.valori.note}
           className={campo}
         />
-        {stato.errori.note && <span className="text-red-600">{stato.errori.note}</span>}
+        {stato.errori.note && <span className="text-errore">{stato.errori.note}</span>}
       </label>
       {stato.avviso && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-errore">
           {stato.avviso}
         </p>
       )}
       <button
         disabled={inCorso}
-        className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60"
+        className="bottone"
       >
         {inCorso ? "Salvo…" : "Salva prenotazione"}
       </button>

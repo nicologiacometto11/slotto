@@ -9,14 +9,14 @@ import { leggiAmmesse } from "@/db/servizi";
 import { utenteCollegato } from "@/lib/sessione";
 import { Modulo } from "../impostazioni/modulo";
 import { Pulsante } from "../pulsante";
+import { Pagina } from "../pagina";
 
 type Configurazione = NonNullable<Awaited<ReturnType<typeof leggiConfigurazione>>>;
 type Servizio = Configurazione["servizi"][number];
 
-const campo =
-  "w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700";
-const salva = "self-start rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white";
-const riquadro = "rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
+const campo = "campo";
+const salva = "bottone";
+const riquadro = "carta flex flex-col gap-3";
 const virgola = (n: number) => String(n).replace(".", ",");
 
 function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[] }) {
@@ -61,7 +61,7 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
       </fieldset>
 
       <details>
-        <summary className="cursor-pointer text-zinc-500">Opzioni avanzate</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-tenue">Opzioni avanzate</summary>
         <div className="mt-3 flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-2">
             {numero("pausa", "Pausa dopo (minuti)", s?.bufferMinuti ?? 0)}
@@ -72,7 +72,7 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
               virgola((s?.anticipoMinimoMinuti ?? 0) / 60),
             )}
           </div>
-          <p className="text-zinc-500">
+          <p className="text-tenue">
             Le scelte qui sotto valgono solo per ciò che hai spuntato.
           </p>
           {c.tipi.map((tipo) => {
@@ -104,7 +104,7 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
                 </div>
                 {tipo.risorse.length > 0 && (
                   <div className="flex flex-wrap gap-3">
-                    <span className="text-zinc-500">Solo:</span>
+                    <span className="text-tenue">Solo:</span>
                     {tipo.risorse.map((x) => (
                       <label key={x.id} className="flex items-center gap-1">
                         <input
@@ -122,7 +122,7 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
               </fieldset>
             );
           })}
-          <p className="text-zinc-500">Nessun nome spuntato in «Solo» = vanno bene tutti.</p>
+          <p className="text-tenue">Nessun nome spuntato in «Solo» = vanno bene tutti.</p>
         </div>
       </details>
     </>
@@ -151,16 +151,12 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
   const ammesse = await leggiAmmesse(db, c.attivita.id);
 
   return (
-    <>
-      <Link className="collegamento self-start" href={`/agenda/${slug}/altro`}>
-        ← Altro
-      </Link>
-      <h1 className="text-2xl font-bold">Servizi di {c.attivita.nome}</h1>
-      <Link className="text-sm text-teal-600 underline" href={`/${slug}`}>
+    <Pagina titolo="Servizi" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}/altro`, testo: "Altro" }}>
+      <Link className="collegamento" href={`/${slug}`}>
         Vedi la pagina di prenotazione →
       </Link>
       {!c.tipi.length && (
-        <p className="text-amber-600">
+        <p className="text-avviso">
           Prima aggiungi{" "}
           <Link className="underline" href={`/agenda/${slug}/impostazioni`}>
             persone e cose
@@ -195,22 +191,22 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
                 )}
               </Modulo>
             </div>
-            <p className="text-zinc-500">
+            <p className="text-tenue">
               {s.durataMinuti} min
               {s.prezzoCentesimi !== null && ` · ${virgola(s.prezzoCentesimi / 100)} €`}
               {s.capienzaMax > 1 && ` · ${s.capienzaMax} posti`}
             </p>
-            {avviso && <p className="text-amber-600">{avviso}</p>}
+            {avviso && <p className="text-avviso">{avviso}</p>}
             {s.attivo && s.capienzaMax > 1 && (
               <p>
                 Servizio di gruppo: i clienti vedono solo le date che programmi.{" "}
-                <Link className="text-teal-600 underline" href={`/agenda/${slug}/gruppi`}>
+                <Link className="text-blu-testo underline" href={`/agenda/${slug}/gruppi`}>
                   Programma le date
                 </Link>
               </p>
             )}
             <details>
-              <summary className="cursor-pointer text-teal-600">Modifica</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-blu-testo">Modifica</summary>
               <Modulo
                 slug={slug}
                 operazione="modifica-servizio"
@@ -240,16 +236,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
           </Modulo>
         </details>
       )}
-    </>
+    </Pagina>
   );
 }
 
 export default function PaginaServizi(props: PageProps<"/agenda/[slug]/servizi">) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

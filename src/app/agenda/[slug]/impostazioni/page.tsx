@@ -9,12 +9,13 @@ import { impegniFuturi } from "@/db/risorse";
 import { utenteCollegato } from "@/lib/sessione";
 import { Pulsante } from "../pulsante";
 import { Modulo } from "./modulo";
+import { Pagina } from "../pagina";
 
 const campo = "campo min-w-0 flex-1";
 const aggiungi =
   "min-h-12 cursor-pointer rounded-xl bg-blu px-4 text-sm font-bold text-white";
 
-const riquadro = "flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
+const riquadro = "carta flex flex-col gap-3";
 
 function NuovoGruppo({ slug }: { slug: string }) {
   return (
@@ -44,14 +45,10 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
   const conStorico = await impegniFuturi(db, c.attivita.id, new Date(0));
 
   return (
-    <>
-      <Link className="collegamento self-start" href={`/agenda/${slug}/altro`}>
-        ← Altro
-      </Link>
-      <h1 className="text-2xl font-bold">Persone e cose di {c.attivita.nome}</h1>
+    <Pagina titolo="Persone e cose" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}/altro`, testo: "Altro" }}>
       <div className="flex flex-col gap-1">
         <p className="font-medium">Chi o cosa serve per fare una prenotazione?</p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-tenue">
           Per esempio, un maneggio ha istruttori e cavalli; un parrucchiere operatori e
           poltrone. Creane un gruppo per ciascuno, poi scrivi i nomi.
         </p>
@@ -68,7 +65,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
         <section key={tipo.id} className={riquadro}>
           <h2 className="font-semibold">{tipo.nomePlurale}</h2>
           {!tipo.risorse.length && (
-            <p className="text-sm text-teal-600">
+            <p className="text-sm text-blu-testo">
               2. Ora scrivi i nomi, uno alla volta, e premi Aggiungi.
             </p>
           )}
@@ -126,7 +123,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
                   )}
                 </div>
                 {!r.attiva && quanti > 0 && (
-                  <p className="text-sm text-amber-600">
+                  <p className="text-sm text-avviso">
                     Ha ancora {quanti} prenotazioni future: controllale in agenda.
                   </p>
                 )}
@@ -147,7 +144,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
           </Modulo>
 
           <details className="text-sm">
-            <summary className="cursor-pointer text-zinc-500">Rinomina o elimina il gruppo</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-tenue">Rinomina o elimina il gruppo</summary>
             <div className="mt-2 flex flex-col gap-2">
               <Modulo slug={slug} operazione="modifica-tipo" id={tipo.id}>
                 <input key={`s-${tipo.nomeSingolare}`} name="singolare" aria-label="Nome per uno" defaultValue={tipo.nomeSingolare} required maxLength={60} className={campo} />
@@ -176,7 +173,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
           </details>
           {c.tipi.some((t) => t.risorse.length) && (
             <Link
-              className="self-end rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
+              className="bottone"
               href={`/agenda/${slug}/orari`}
             >
               Avanti: orari di apertura →
@@ -184,16 +181,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
           )}
         </>
       )}
-    </>
+    </Pagina>
   );
 }
 
 export default function Impostazioni(props: PageProps<"/agenda/[slug]/impostazioni">) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

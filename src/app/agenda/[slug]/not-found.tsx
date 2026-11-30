@@ -9,17 +9,17 @@ export default function NonAccessibile() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-16">
       <h1 className="text-2xl font-bold">Non puoi vedere questa pagina</h1>
       <Account />
-      <p className="text-zinc-500">
+      <p className="text-tenue">
         L&apos;attività non esiste oppure appartiene a un altro account.
       </p>
       <Link
         href="/agenda"
-        className="self-start rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
+        className="bottone"
       >
         Vai alle tue attività
       </Link>
       <form action={esci}>
-        <button className="text-teal-600 underline">Esci e cambia account</button>
+        <button className="bottone-bordo">Esci e cambia account</button>
       </form>
     </main>
   );

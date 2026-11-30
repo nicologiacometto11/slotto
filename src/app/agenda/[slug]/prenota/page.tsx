@@ -11,6 +11,7 @@ import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
 import { aggiungiGiorni, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
+import { Pagina } from "../pagina";
 
 const dataLunga = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
@@ -18,8 +19,7 @@ const dataLunga = new Intl.DateTimeFormat("it-IT", {
   day: "numeric",
   month: "long",
 });
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+const campo = "campo";
 const testo = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
 async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/prenota">) {
@@ -36,25 +36,16 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
   const giorno = chiesto && validaGiorno(chiesto) && chiesto >= oggi ? chiesto : oggi;
   const attivi = c.servizi.filter((s) => s.attivo);
   const servizio = attivi.find((s) => s.id === testo(query.servizio)) ?? attivi[0];
-  const intestazione = (
-    <>
-      <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}?giorno=${giorno}`}>
-        ← Agenda
-      </Link>
-      <h1 className="text-2xl font-bold">Nuova prenotazione</h1>
-    </>
-  );
 
   if (!statoAbbonamento(c.attivita, adesso).attivo || !servizio) {
     return (
-      <>
-        {intestazione}
+      <Pagina titolo="Nuova prenotazione" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}?giorno=${giorno}`, testo: "Agenda" }}>
         <p>
           {servizio
             ? "Abbonamento scaduto: non si possono inserire nuove prenotazioni."
             : "Non c'è nessun servizio attivo."}
         </p>
-      </>
+      </Pagina>
     );
   }
 
@@ -74,7 +65,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
         Giorno
         <input type="date" name="giorno" min={oggi} defaultValue={giorno} className={campo} />
       </label>
-      <button className="self-start rounded-lg border border-teal-600 px-3 py-1.5 font-medium text-teal-600">
+      <button className="bottone-bordo">
         {servizio.capienzaMax > 1 ? "Mostra date" : "Mostra orari"}
       </button>
     </form>
@@ -92,13 +83,12 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
     ).filter((d) => d.servizio.id === servizio.id && d.posti > 0 && d.inizio > adesso);
     const scelta = date.find((d) => d.id === testo(query.data));
     return (
-      <>
-        {intestazione}
+      <Pagina titolo="Nuova prenotazione" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}?giorno=${giorno}`, testo: "Agenda" }}>
         {selettore}
         {!date.length && (
           <p>
             Nessuna data con posti liberi.{" "}
-            <Link className="text-teal-600 underline" href={`/agenda/${slug}/gruppi`}>
+            <Link className="text-blu-testo underline" href={`/agenda/${slug}/gruppi`}>
               Programma delle date
             </Link>
           </p>
@@ -111,8 +101,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
                 aria-current={d === scelta ? "true" : undefined}
                 className={`flex justify-between rounded-lg border px-3 py-2 ${
                   d === scelta
-                    ? "border-teal-600 bg-teal-600 text-white"
-                    : "border-zinc-300 hover:border-teal-600 dark:border-zinc-700"
+                    ? "border-blu bg-blu text-white"
+                    : "border-linea hover:border-blu"
                 }`}
               >
                 <span className="first-letter:uppercase">
@@ -125,7 +115,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
           ))}
         </ul>
         {scelta && <Modulo key={scelta.id} slug={slug} data={scelta.id} posti={scelta.posti} />}
-      </>
+      </Pagina>
     );
   }
 
@@ -140,8 +130,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
   const risorse = new Map(c.tipi.flatMap((t) => t.risorse.map((r) => [r.id, r.nome])));
 
   return (
-    <>
-      {intestazione}
+    <Pagina titolo="Nuova prenotazione" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}?giorno=${giorno}`, testo: "Agenda" }}>
       {selettore}
 
       <h2 className="font-semibold first-letter:uppercase">
@@ -150,7 +139,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
       {!slot.length ? (
         <p>Nessun orario libero in questo giorno.</p>
       ) : (
-        <div className="grid grid-cols-4 gap-2 font-mono">
+        <div className="grid grid-cols-4 gap-2 font-semibold tabular-nums">
           {slot.map((s) => (
             <Link
               key={s.inizio.toISOString()}
@@ -158,8 +147,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
               aria-current={s === scelto ? "time" : undefined}
               className={`rounded-lg border px-3 py-2 text-center ${
                 s === scelto
-                  ? "border-teal-600 bg-teal-600 text-white"
-                  : "border-zinc-300 hover:border-teal-600 dark:border-zinc-700"
+                  ? "border-blu bg-blu text-white"
+                  : "border-linea hover:border-blu"
               }`}
             >
               {oraRoma(s.inizio)}
@@ -189,16 +178,14 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
           />
         </section>
       )}
-    </>
+    </Pagina>
   );
 }
 
 export default function NuovaPrenotazione(props: PageProps<"/agenda/[slug]/prenota">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

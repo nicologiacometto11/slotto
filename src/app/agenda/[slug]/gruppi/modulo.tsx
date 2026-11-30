@@ -4,8 +4,7 @@ import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { programma } from "./azioni";
 
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+const campo = "campo";
 
 const data = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
@@ -104,19 +103,19 @@ export function Modulo(props: {
       </label>
       <button
         disabled={inCorso}
-        className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60"
+        className="bottone"
       >
         {inCorso ? "Programmo…" : "Programma"}
       </button>
 
       {esito && !esito.ok && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-errore">
           {esito.errore}
         </p>
       )}
       {esito?.ok && (
         <div role="status" className="flex flex-col gap-2">
-          <p className={esito.create ? "text-teal-600" : "text-amber-600"}>
+          <p className={esito.create ? "text-blu-testo" : "text-avviso"}>
             {esito.create === 0
               ? "Nessuna data aggiunta."
               : esito.create === 1
@@ -124,7 +123,7 @@ export function Modulo(props: {
                 : `${esito.create} date aggiunte ✓`}
           </p>
           {esito.saltate.length > 0 && (
-            <div className="text-amber-600">
+            <div className="text-avviso">
               <p>Date saltate:</p>
               <ul className="list-disc pl-5">
                 {esito.saltate.map((s) => (
@@ -135,7 +134,7 @@ export function Modulo(props: {
               </ul>
             </div>
           )}
-          <Link className="text-teal-600 underline" href={`/agenda/${props.slug}?vista=settimana`}>
+          <Link className="text-blu-testo underline" href={`/agenda/${props.slug}?vista=settimana`}>
             Vai all&apos;agenda →
           </Link>
         </div>

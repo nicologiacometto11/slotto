@@ -4,20 +4,18 @@ import { startTransition, useActionState, useState } from "react";
 import { MAX_LOGO } from "@/lib/dati";
 import { cambiaLogo, salva } from "./azioni";
 
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
-const pulsante =
-  "self-start rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60";
+const campo = "campo";
+const pulsante = "bottone";
 
 function Esito({ stato }: { stato: { errore: string | null; salvato?: boolean } }) {
   if (stato.errore)
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-errore">
         {stato.errore}
       </p>
     );
   return stato.salvato ? (
-    <p role="status" className="text-teal-600">
+    <p role="status" className="text-blu-testo">
       Salvato ✓
     </p>
   ) : null;
@@ -77,13 +75,14 @@ export function ModuloLogo(props: { slug: string; presente: boolean }) {
             type="file"
             name="logo"
             accept="image/png,image/jpeg"
+            className="w-full font-normal file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[1.5px] file:border-solid file:border-blu-testo file:bg-transparent file:px-4 file:font-semibold file:text-blu-testo"
             required
             // un file enorme si ferma qui, senza nemmeno inviarlo
             onChange={(e) => setTroppo((e.target.files?.[0]?.size ?? 0) > MAX_LOGO)}
           />
         </label>
         {troppo && (
-          <p role="alert" className="text-red-600">
+          <p role="alert" className="text-errore">
             L&apos;immagine supera i 2 MB.
           </p>
         )}
@@ -95,7 +94,7 @@ export function ModuloLogo(props: { slug: string; presente: boolean }) {
         <form action={invia}>
           <input type="hidden" name="slug" value={props.slug} />
           <input type="hidden" name="togli" value="1" />
-          <button disabled={inCorso} className="text-red-600 underline">
+          <button disabled={inCorso} className="azione text-errore">
             Togli il logo
           </button>
         </form>

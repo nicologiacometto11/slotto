@@ -17,23 +17,23 @@ export function Modulo({ slug }: { slug: string }) {
           required
           placeholder="Email del collaboratore"
           aria-label="Email del collaboratore"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="campo min-w-0 flex-1"
         />
         <button
           disabled={inCorso}
-          className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60"
+          className="bottone"
         >
           {inCorso ? "Invio…" : "Invita"}
         </button>
       </form>
       {stato.errore && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-errore">
           {stato.errore}
         </p>
       )}
       {stato.invito && (
         <div role="status" className="flex flex-col items-start gap-1">
-          <p className={stato.invito.spedito ? "text-teal-600" : "text-amber-600"}>
+          <p className={stato.invito.spedito ? "text-blu-testo" : "text-avviso"}>
             {stato.invito.spedito
               ? `Invito spedito a ${stato.invito.email} ✓`
               : "Invito creato, ma l'email non è partita: manda tu il link."}

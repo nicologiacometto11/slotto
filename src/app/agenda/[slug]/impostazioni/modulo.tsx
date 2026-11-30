@@ -46,12 +46,12 @@ export function Modulo(props: {
       {props.id && <input type="hidden" name="id" value={props.id} />}
       {props.children}
       {stato.errore && (
-        <p role="alert" className="w-full text-sm text-red-600">
+        <p role="alert" className="w-full text-sm text-errore">
           {stato.errore}
         </p>
       )}
       {props.conserva && stato.salvato && (
-        <p role="status" className="w-full text-sm text-teal-600">
+        <p role="status" className="w-full text-sm text-blu-testo">
           Salvato ✓
         </p>
       )}

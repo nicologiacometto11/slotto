@@ -11,6 +11,7 @@ import { candidate } from "@/lib/slot";
 import { utenteCollegato } from "@/lib/sessione";
 import { oggiRoma, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
+import { Pagina } from "../pagina";
 
 async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/gruppi">) {
   const utente = await utenteCollegato();
@@ -43,12 +44,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/gru
     }));
 
   return (
-    <>
-      <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}?giorno=${giorno}`}>
-        ← Agenda
-      </Link>
-      <h1 className="text-2xl font-bold">Date di gruppo</h1>
-      <p className="text-sm text-zinc-500">
+    <Pagina titolo="Date di gruppo" attivita={c.attivita.nome}>
+      <p className="text-sm text-tenue">
         I clienti potranno iscriversi alle date che programmi qui, finché ci sono posti.
       </p>
       {servizi.length ? (
@@ -62,22 +59,20 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/gru
       ) : (
         <p>
           Prima crea un servizio di gruppo: in{" "}
-          <Link className="text-teal-600 underline" href={`/agenda/${slug}/servizi`}>
+          <Link className="text-blu-testo underline" href={`/agenda/${slug}/servizi`}>
             Servizi
           </Link>
           , nelle opzioni avanzate, metti più di 1 posto.
         </p>
       )}
-    </>
+    </Pagina>
   );
 }
 
 export default function PaginaGruppi(props: PageProps<"/agenda/[slug]/gruppi">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

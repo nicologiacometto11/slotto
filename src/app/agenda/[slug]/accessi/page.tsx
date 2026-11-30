@@ -1,5 +1,4 @@
 // Chi può entrare nell'agenda: solo il titolare gestisce questa pagina.
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
@@ -10,13 +9,14 @@ import { oggiRoma } from "@/lib/tempo";
 import { Pulsante } from "../pulsante";
 import { togli } from "./azioni";
 import { Modulo } from "./modulo";
+import { Pagina } from "../pagina";
 
 const data = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
   day: "numeric",
   month: "long",
 });
-const riquadro = "flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
+const riquadro = "carta flex flex-col gap-3";
 
 async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
   const utente = await utenteCollegato();
@@ -36,15 +36,11 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
   );
 
   return (
-    <>
-      <Link className="collegamento self-start" href={`/agenda/${slug}/altro`}>
-        ← Altro
-      </Link>
-      <h1 className="text-2xl font-bold">Collaboratori</h1>
+    <Pagina titolo="Collaboratori" attivita={a.nome} ritorno={{ href: `/agenda/${slug}/altro`, testo: "Altro" }}>
       <p className="font-medium">
         È facoltativo: se lavori da solo non devi fare niente.
       </p>
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-tenue">
         Chi lavora con te entra con la sua email. Può usare l&apos;agenda, le date di gruppo
         e le chiusure; non può cambiare servizi, orari, persone e dati.
       </p>
@@ -56,12 +52,12 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
 
       <section className={riquadro}>
         <h2 className="font-semibold">Chi ha accesso</h2>
-        <ul className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+        <ul className="divide-y divide-linea text-sm">
           {membri.map((m) => (
             <li key={m.utenteId} className="flex justify-between gap-3 py-2">
               <span className="break-all">
                 {m.email ?? "Account senza email"}
-                <span className="text-zinc-500">
+                <span className="text-tenue">
                   {" "}
                   · {m.ruolo === "titolare" ? "titolare" : "collaboratore"}
                 </span>
@@ -79,7 +75,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
             <li key={i.id} className="flex justify-between gap-3 py-2">
               <span className="break-all">
                 {i.email}
-                <span className="text-amber-600">
+                <span className="text-avviso">
                   {" "}
                   · invitato, scade il {data.format(new Date(`${oggiRoma(i.scadeIl)}T12:00:00Z`))}
                 </span>
@@ -89,16 +85,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
           ))}
         </ul>
       </section>
-    </>
+    </Pagina>
   );
 }
 
 export default function PaginaAccessi(props: PageProps<"/agenda/[slug]/accessi">) {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }
