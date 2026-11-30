@@ -63,7 +63,7 @@ async function prepara(tx: Tx) {
 describe("accessi", () => {
   afterAll(() => client.end());
 
-  it("il membro vede solo la sua attività, il super admin tutte", () =>
+  it("entra solo chi è membro: anche il super admin va aggiunto", () =>
     inProva(async (tx) => {
       const a = await prepara(tx);
       const b = await prepara(tx);
@@ -76,11 +76,15 @@ describe("accessi", () => {
 
       expect(await slugDi(titolare)).toEqual([a.slug]);
       expect(await slugDi(estraneo)).toEqual([]);
-      expect(await slugDi(admin)).toEqual(expect.arrayContaining([a.slug, b.slug]));
+      expect(await slugDi(admin)).toEqual([]);
       expect(await attivitaSeAccessibile(tx, titolare, a.slug)).toMatchObject({ slug: a.slug });
       expect(await attivitaSeAccessibile(tx, titolare, b.slug)).toBeNull();
       expect(await attivitaSeAccessibile(tx, estraneo, a.slug)).toBeNull();
-      expect(await attivitaSeAccessibile(tx, admin, b.slug)).toMatchObject({ slug: b.slug });
+      expect(await attivitaSeAccessibile(tx, admin, b.slug)).toBeNull();
+      await tx
+        .insert(s.membri)
+        .values({ attivitaId: b.c.attivita.id, utenteId: admin, ruolo: "staff" });
+      expect(await slugDi(admin)).toEqual([b.slug]);
     }), 60_000);
 
   it("l'agenda mostra cliente e risorse della sola attività", () =>

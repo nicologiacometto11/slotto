@@ -1,37 +1,28 @@
-// Chi può gestire cosa: i membri la propria attività, il super admin tutte.
-import { and, asc, eq, exists, or, sql } from "drizzle-orm";
+// Chi può gestire cosa: solo i membri di un'attività. Il super admin non vede
+// i dati dei clienti, a meno che non sia aggiunto come membro.
+import { and, asc, eq, getTableColumns } from "drizzle-orm";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
-function consentite(db: Db, utenteId: string) {
-  return or(
-    exists(
-      db
-        .select({ uno: sql`1` })
-        .from(s.membri)
-        .where(and(eq(s.membri.attivitaId, s.attivita.id), eq(s.membri.utenteId, utenteId))),
-    ),
-    exists(
-      db
-        .select({ uno: sql`1` })
-        .from(s.profili)
-        .where(and(eq(s.profili.utenteId, utenteId), eq(s.profili.superAdmin, true))),
-    ),
-  );
-}
-
-export function attivitaAccessibili(db: Db, utenteId: string) {
+function delMembro(db: Db, utenteId: string, slug?: string) {
   return db
-    .select()
+    .select(getTableColumns(s.attivita))
     .from(s.attivita)
-    .where(consentite(db, utenteId))
+    .innerJoin(s.membri, eq(s.membri.attivitaId, s.attivita.id))
+    .where(
+      and(
+        eq(s.membri.utenteId, utenteId),
+        slug === undefined ? undefined : eq(s.attivita.slug, slug),
+      ),
+    )
     .orderBy(asc(s.attivita.nome));
 }
 
+export function attivitaAccessibili(db: Db, utenteId: string) {
+  return delMembro(db, utenteId);
+}
+
 export async function attivitaSeAccessibile(db: Db, utenteId: string, slug: string) {
-  const [trovata] = await db
-    .select()
-    .from(s.attivita)
-    .where(and(eq(s.attivita.slug, slug), consentite(db, utenteId)));
+  const [trovata] = await delMembro(db, utenteId, slug);
   return trovata ?? null;
 }

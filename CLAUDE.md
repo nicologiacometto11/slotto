@@ -33,6 +33,7 @@ npm run db:generate  # nuova migrazione da src/db/schema.ts
 npm run db:migrate   # applica le migrazioni a DATABASE_URL
 npm run db:seed      # attività demo (non sovrascrive quelle esistenti)
 npm run db:admin -- email  # rende super admin un utente creato in Supabase
+npm run db:membro -- email slug  # accesso all'agenda di un'attività
 ```
 
 Nota: Next.js è una versione recente con differenze rispetto al passato; prima di scrivere codice Next consulta `node_modules/next/dist/docs/` (vedi `AGENTS.md`).

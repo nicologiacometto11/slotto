@@ -12,7 +12,7 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Prenotazione**: transazione con `SELECT … FOR UPDATE` sull'appuntamento, ricontrollo, insert; errore 23P01 = slot occupato. Il calcolo slot è una funzione pura, test prima del codice.
 
-**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`, `test:db`, `db:generate`, `db:migrate`, `db:seed`, `db:admin`.
+**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`, `test:db`, `db:generate`, `db:migrate`, `db:seed`, `db:admin`, `db:membro`.
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
