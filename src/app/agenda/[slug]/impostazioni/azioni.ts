@@ -47,6 +47,7 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
       risorse.modificaTipo(db, a, id, testo("singolare"), testo("plurale")),
     "elimina-tipo": () => risorse.eliminaTipo(db, a, id),
     "nuova-risorsa": () => risorse.aggiungiRisorsa(db, a, id, testo("nome")),
+    "elimina-risorsa": () => risorse.eliminaRisorsa(db, a, id),
     "rinomina-risorsa": () => risorse.modificaRisorsa(db, a, id, { nome: testo("nome") }),
     "attiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: true }),
     "disattiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: false }),

@@ -39,6 +39,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
   if (!(await attivitaSeAccessibile(db, utente, slug))) notFound();
   const c = (await leggiConfigurazione(db, slug))!;
   const impegni = await impegniFuturi(db, c.attivita.id, new Date());
+  // anche quelle passate: chi ne ha non si può eliminare
+  const conStorico = await impegniFuturi(db, c.attivita.id, new Date(0));
 
   return (
     <>
@@ -112,6 +114,15 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
                       <Pulsante testo="Riattiva" classe="text-teal-600" />
                     )}
                   </Modulo>
+                  {!conStorico.has(r.id) && (
+                    <Modulo slug={slug} operazione="elimina-risorsa" id={r.id}>
+                      <Pulsante
+                        testo="Elimina"
+                        classe="text-red-600"
+                        conferma={`Eliminare ${r.nome}? Si cancellano anche i suoi orari e le sue assenze. Non si può annullare.`}
+                      />
+                    </Modulo>
+                  )}
                 </div>
                 {!r.attiva && quanti > 0 && (
                   <p className="text-sm text-amber-600">

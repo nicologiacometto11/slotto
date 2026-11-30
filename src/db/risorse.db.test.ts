@@ -4,17 +4,20 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 import { romaInUtc } from "../lib/tempo";
+import { cambiaStato, leggiAgenda } from "./agenda";
 import { leggiConfigurazione } from "./configurazione";
 import { creaAttivitaDemo, DEMO } from "./demo";
 import { creaPrenotazione } from "./prenota";
 import {
   aggiungiRisorsa,
   aggiungiTipo,
+  eliminaRisorsa,
   eliminaTipo,
   impegniFuturi,
   modificaRisorsa,
   modificaTipo,
 } from "./risorse";
+import * as s from "./schema";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -96,6 +99,61 @@ describe("risorse", () => {
       expect(await modificaRisorsa(tx, a.id, altrui.id, { attiva: false })).toEqual(NO);
       expect(await modificaTipo(tx, a.id, b.operatori.id, "X", "Y")).toEqual(NO);
       expect(await eliminaTipo(tx, a.id, b.operatori.id)).toEqual(NO);
+      expect(await b.leggi()).toEqual(b.c);
+    }), 60_000);
+
+  it("elimina un nome senza prenotazioni attive, con i suoi orari", () =>
+    inProva(async (tx) => {
+      const a = await prepara(tx);
+      const anna = a.operatori.risorse.find((r) => r.nome === "Anna")!;
+      await tx.insert(s.orari).values({
+        attivitaId: a.id,
+        risorsaId: anna.id,
+        giornoSettimana: 2,
+        dalle: "09:00",
+        alle: "10:00",
+      });
+      expect(await eliminaRisorsa(tx, a.id, anna.id)).toEqual(OK);
+      expect((await a.leggi()).tipi.flatMap((t) => t.risorse.map((r) => r.nome))).not.toContain("Anna");
+      expect((await a.leggi()).orari.filter((o) => o.risorsaId)).toEqual([]);
+    }), 60_000);
+
+  it("non elimina chi ha prenotazioni attive; dopo l'annullamento sì", () =>
+    inProva(async (tx) => {
+      const a = await prepara(tx);
+      const prima = new Date("2029-12-01T00:00:00Z");
+      await creaPrenotazione(
+        tx,
+        {
+          slug: a.slug,
+          servizioId: a.c.servizi.find((x) => x.nome === "Taglio")!.id,
+          inizio: romaInUtc("2030-01-15", "10:00")!,
+          cliente: { nome: "Mario Rossi", telefono: "3331234567", email: "", note: "" },
+        },
+        prima,
+      );
+      // la prenotazione usa la prima operatrice libera: Anna
+      const anna = a.operatori.risorse.find((r) => r.nome === "Anna")!;
+      expect(await eliminaRisorsa(tx, a.id, anna.id)).toEqual(NO);
+      const [voce] = await leggiAgenda(tx, a.c, "2030-01-15", "2030-01-16");
+      await cambiaStato(tx, a.id, voce.id, "annulla", prima);
+      expect(await eliminaRisorsa(tx, a.id, anna.id)).toEqual(OK);
+    }), 60_000);
+
+  it("non elimina l'unico nome ammesso da un servizio, né quelli altrui", () =>
+    inProva(async (tx) => {
+      const a = await prepara(tx);
+      const b = await prepara(tx);
+      const [anna] = a.operatori.risorse;
+      await tx.insert(s.serviziRisorseAmmesse).values({
+        attivitaId: a.id,
+        servizioId: a.c.servizi[0].id,
+        risorsaId: anna.id,
+      });
+      // senza di lei il servizio accetterebbe chiunque: va prima modificato
+      expect(await eliminaRisorsa(tx, a.id, anna.id)).toEqual(NO);
+      expect(await eliminaRisorsa(tx, a.id, b.operatori.risorse[0].id)).toEqual(NO);
+      expect(await eliminaRisorsa(tx, a.id, "boh")).toEqual(NO);
       expect(await b.leggi()).toEqual(b.c);
     }), 60_000);
 

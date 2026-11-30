@@ -112,6 +112,60 @@ export async function modificaRisorsa(
   return righe.length ? OK : NON_TROVATO;
 }
 
+/**
+ * Cancella una risorsa mai usata o usata solo da prenotazioni annullate.
+ * Chi ha uno storico attivo si può solo disattivare.
+ */
+export async function eliminaRisorsa(
+  db: Db,
+  attivitaId: string,
+  id: string,
+): Promise<Risultato> {
+  if (!idValido(id)) return NON_TROVATO;
+
+  return db.transaction(async (tx): Promise<Risultato> => {
+    const questa = and(eq(s.risorse.attivitaId, attivitaId), eq(s.risorse.id, id));
+    // il blocco impedisce che arrivi una prenotazione mentre si cancella
+    const [risorsa] = await tx.select().from(s.risorse).where(questa).for("update");
+    if (!risorsa) return NON_TROVATO;
+
+    const sue = and(
+      eq(s.occupazioni.attivitaId, attivitaId),
+      eq(s.occupazioni.risorsaId, id),
+    );
+    const [attiva] = await tx
+      .select({ id: s.occupazioni.id })
+      .from(s.occupazioni)
+      .where(and(sue, eq(s.occupazioni.attiva, true)))
+      .limit(1);
+    if (attiva)
+      return errore(`${risorsa.nome} ha prenotazioni attive: si può solo disattivare.`);
+
+    // se è l'unico ammesso, il servizio finirebbe per accettare chiunque
+    // con una query grezza il tipo delle righe va indicato a mano
+    const esito: unknown = await tx.execute(sql`
+      select sv.nome from servizi_risorse_ammesse x
+      join servizi sv on sv.id = x.servizio_id
+      where x.attivita_id = ${attivitaId} and x.risorsa_id = ${id}
+        and not exists (
+          select 1 from servizi_risorse_ammesse y
+          join risorse r on r.id = y.risorsa_id
+          where y.servizio_id = x.servizio_id and y.risorsa_id <> ${id}
+            and r.tipo_id = ${risorsa.tipoId}
+        )
+      limit 1`);
+    const [unico] = esito as { nome: string }[];
+    if (unico)
+      return errore(
+        `${risorsa.nome} è l'unico scelto per il servizio «${unico.nome}»: modifica prima il servizio.`,
+      );
+
+    await tx.delete(s.occupazioni).where(sue);
+    await tx.delete(s.risorse).where(questa);
+    return OK;
+  });
+}
+
 /** Quante occupazioni attive non ancora finite ha ogni risorsa. */
 export async function impegniFuturi(db: Db, attivitaId: string, adesso: Date) {
   const righe = await db
