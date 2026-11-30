@@ -82,6 +82,9 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
         <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/impostazioni`}>
           Risorse
         </Link>
+        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/orari`}>
+          Orari
+        </Link>
         <form action={esci}>
           <button className="text-sm text-zinc-500 underline">Esci</button>
         </form>

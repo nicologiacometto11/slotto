@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–6 fatti; del pannello (7) fatte le risorse. Prossimo: orari e servizi, poi 7b (registrazione e abbonamento), 6b, 8.
+**Avanzamento**: passi 1–6 fatti; del pannello (7) fatte risorse, orari e chiusure. Prossimo: servizi, poi 7b (registrazione e abbonamento), 6b, 8.

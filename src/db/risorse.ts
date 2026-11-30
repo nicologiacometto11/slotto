@@ -1,17 +1,13 @@
 // Categorie di risorse e risorse di un'attività. Ogni modifica filtra per
 // `attivita_id`: un identificativo di un'altra attività non ha effetto.
 import { and, eq, sql } from "drizzle-orm";
+import { errore, idValido, NON_TROVATO, OK, type Risultato } from "./esito";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
-export type Risultato = { ok: true } | { ok: false; errore: string };
+export type { Risultato };
 
-const OK: Risultato = { ok: true };
-const errore = (testo: string): Risultato => ({ ok: false, errore: testo });
-const NON_TROVATO = errore("Elemento non trovato: ricarica la pagina.");
 const NOME = errore("Scrivi un nome (massimo 60 caratteri).");
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function pulisci(nome: string) {
   const n = nome.trim().replace(/\s+/g, " ");
@@ -44,7 +40,7 @@ export async function modificaTipo(
   const nomeSingolare = pulisci(singolare);
   const nomePlurale = pulisci(plurale);
   if (!nomeSingolare || !nomePlurale) return NOME;
-  if (!UUID.test(id)) return NON_TROVATO;
+  if (!idValido(id)) return NON_TROVATO;
   const righe = await db
     .update(s.tipiRisorsa)
     .set({ nomeSingolare, nomePlurale })
@@ -54,7 +50,7 @@ export async function modificaTipo(
 }
 
 export async function eliminaTipo(db: Db, attivitaId: string, id: string): Promise<Risultato> {
-  if (!UUID.test(id)) return NON_TROVATO;
+  if (!idValido(id)) return NON_TROVATO;
   const [risorsa] = await db
     .select({ id: s.risorse.id })
     .from(s.risorse)
@@ -84,7 +80,7 @@ export async function aggiungiRisorsa(
 ): Promise<Risultato> {
   const pulito = pulisci(nome);
   if (!pulito) return NOME;
-  if (!UUID.test(tipoId)) return NON_TROVATO;
+  if (!idValido(tipoId)) return NON_TROVATO;
   const [esiste] = await db
     .select({ id: s.tipiRisorsa.id })
     .from(s.tipiRisorsa)
@@ -107,7 +103,7 @@ export async function modificaRisorsa(
     if (!nome) return NOME;
     valori = { nome };
   }
-  if (!UUID.test(id)) return NON_TROVATO;
+  if (!idValido(id)) return NON_TROVATO;
   const righe = await db
     .update(s.risorse)
     .set(valori)

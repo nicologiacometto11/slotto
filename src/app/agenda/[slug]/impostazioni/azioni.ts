@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
+import * as orari from "@/db/orari";
 import * as risorse from "@/db/risorse";
 import { utenteCollegato } from "@/lib/sessione";
 
@@ -17,6 +18,8 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
   if (!attivita) return { errore: "Non hai accesso a questa attività." };
   const a = attivita.id;
   const id = testo("id");
+  // campo "risorsa" vuoto = tutta l'attività
+  const risorsa = testo("risorsa") || null;
 
   const operazioni: Record<string, () => Promise<risorse.Risultato>> = {
     "nuovo-tipo": () => risorse.aggiungiTipo(db, a, testo("singolare"), testo("plurale")),
@@ -27,6 +30,31 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
     "rinomina-risorsa": () => risorse.modificaRisorsa(db, a, id, { nome: testo("nome") }),
     "attiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: true }),
     "disattiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: false }),
+    "nuova-fascia": () =>
+      orari.aggiungiFascia(
+        db,
+        a,
+        risorsa,
+        form.getAll("giorno").map(Number),
+        testo("dalle"),
+        testo("alle"),
+      ),
+    "elimina-fascia": () => orari.eliminaFascia(db, a, id),
+    "nuova-chiusura": () =>
+      orari.aggiungiChiusura(
+        db,
+        a,
+        {
+          risorsaId: risorsa,
+          dal: testo("dal"),
+          al: testo("al"),
+          dalle: testo("dalle"),
+          alle: testo("alle"),
+          motivo: testo("motivo"),
+        },
+        new Date(),
+      ),
+    "elimina-chiusura": () => orari.eliminaChiusura(db, a, id),
   };
   const operazione = testo("operazione");
   if (!Object.hasOwn(operazioni, operazione)) return { errore: "Operazione sconosciuta." };

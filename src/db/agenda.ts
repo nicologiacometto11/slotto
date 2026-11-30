@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, inArray, lt } from "drizzle-orm";
 import { romaInUtc } from "../lib/tempo";
 import type { leggiConfigurazione } from "./configurazione";
+import { idValido } from "./esito";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
@@ -68,8 +69,6 @@ export const AZIONI = {
 } as const;
 export type Azione = keyof typeof AZIONI;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Torna `false` se la prenotazione non è di questa attività o non è nello stato giusto. */
 export function cambiaStato(
   db: Db,
@@ -78,7 +77,7 @@ export function cambiaStato(
   azione: Azione,
   adesso: Date,
 ): Promise<boolean> {
-  if (!UUID.test(prenotazioneId)) return Promise.resolve(false);
+  if (!idValido(prenotazioneId)) return Promise.resolve(false);
 
   return db.transaction(async (tx) => {
     const questa = and(

@@ -111,6 +111,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Abbonamento, prima versione**: prova gratuita di 14 giorni, poi abbonamento attivato a mano dal super admin (Stripe più avanti). Senza abbonamento la pagina pubblica non accetta prenotazioni; il titolare vede ancora l'agenda e non perde dati. Prezzo da definire.
 - 30/11/2026 — **Ordine dei lavori**: pannello del titolare (7), registrazione e abbonamento (7b), poi prenotazioni manuali e blocco orari (6b) ed email (8).
 - 30/11/2026 — **Risorse nel pannello**: le risorse si disattivano, non si cancellano; le prenotazioni future restano (con avviso). Una categoria si elimina solo se vuota e non richiesta da servizi.
+- 30/11/2026 — **Orari nel pannello** (`/agenda/[slug]/orari`): fasce settimanali per apertura e per singola risorsa, senza sovrapposizioni; chiusure per tutta l'attività o una risorsa, a giornate o a ore. Le prenotazioni già prese non vengono annullate: sono elencate sotto la chiusura. Cambiare l'orario settimanale non tocca le prenotazioni esistenti (nessun avviso per ora). Le chiusure coprono il «blocco orari» del 6b.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -120,8 +121,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 4. Calcolo slot (test prima) + pagina di prova `/interno/[slug]/orari`
 - [x] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale (solo servizi individuali)
 - [x] 6. Login titolare + agenda (giorno/settimana, annulla, assente)
-- [ ] 6b. Inserimento manuale delle prenotazioni telefoniche + blocco orari
-- [ ] 7. Pannello di configurazione — [x] risorse e categorie, [ ] orari, [ ] servizi
+- [ ] 6b. Inserimento manuale delle prenotazioni telefoniche (il blocco orari è nelle chiusure del passo 7)
+- [ ] 7. Pannello di configurazione — [x] risorse e categorie, [x] orari e chiusure, [ ] servizi
 - [ ] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
 - [ ] 8. Email di conferma e promemoria 24h
 
