@@ -135,6 +135,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Aspetto delle email**: testata blu con nome e logo dell'attività, riquadro con i dati, pulsante; versione di solo testo sempre inclusa.
 - 30/11/2026 — **Privacy e cookie**: `/privacy` (Slotto, titolare Nicolò), `/[slug]/privacy` (l'attività è titolare, Slotto responsabile), `/trattamento-dati` (art. 28, accettato alla creazione dell'attività e registrato), `/cookie`. Solo strumenti tecnici: nessun banner. Dati in `src/lib/legale.ts`. **Sono bozze da far controllare** a un consulente.
 - 30/11/2026 — **Conservazione**: prenotazioni e clienti cancellati 24 mesi dopo l'appuntamento (con la chiamata periodica a `/api/email`). Impegni scritti nei documenti da rispettare a mano: chiusura account e consegna dati su richiesta entro 30 giorni, violazioni comunicate entro 48 ore, preavviso di 15 giorni per nuovi fornitori. Alla messa online: funzioni Vercel in regione UE (fra1); verificare DPA di Vercel per il piano scelto e scaricare quelli di Resend e Supabase.
+- 30/11/2026 — **Attività di prova**: `ladearanch`, `salone-demo` e `provagiaco` stanno nello stesso database che andrà online: si cancellano subito prima della pubblicazione (avvisando). La Dea Ranch si registrerà con i dati veri.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
