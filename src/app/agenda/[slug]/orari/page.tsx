@@ -10,6 +10,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { aggiungiGiorni, oggiRoma, oraRoma } from "@/lib/tempo";
 import { Modulo } from "../impostazioni/modulo";
 import { Pulsante } from "../pulsante";
+import { DateChiusura } from "./date-chiusura";
 
 const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 
@@ -194,12 +195,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="flex flex-col gap-1">
-              Dal giorno <input type="date" name="dal" required className={campo} />
-            </label>
-            <label className="flex flex-col gap-1">
-              Al giorno (compreso) <input type="date" name="al" className={campo} />
-            </label>
+            <DateChiusura classe={campo} />
             <label className="flex flex-col gap-1">
               Dalle (facoltativo) <input type="time" name="dalle" className={campo} />
             </label>
