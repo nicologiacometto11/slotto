@@ -103,6 +103,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Dati demo**: finché non c'è il pannello di configurazione si usano due attività con dati inventati (`ladearanch` e `salone-demo`, la seconda per verificare che il prodotto resti generico). I dati veri de La Dea Ranch si inseriscono più avanti.
 - 30/11/2026 — **Pannello di configurazione** (servizi, risorse, orari): passo a sé dopo il login del titolare; all'inizio lo usa il super admin.
 - 30/11/2026 — **Regole degli slot** (`src/lib/slot.ts`): un inizio proposto ogni 30 minuti allineato all'orologio (poi configurabile). Il servizio deve stare nell'apertura dell'attività; una risorsa con orari propri è disponibile solo in quelli (dentro l'apertura), altrimenti segue l'attività. La pausa dopo il servizio è inclusa nell'occupazione, ma può superare l'orario di chiusura. Le risorse ammesse di un servizio limitano solo il tipo a cui appartengono. Slot generati solo per i servizi individuali (`capienza_max` = 1).
+- 30/11/2026 — **Pagina pubblica** (`/[slug]`): nome e telefono obbligatori, email e note facoltative; risorse assegnate in automatico e non mostrate al cliente. Per i servizi individuali, in caso di conflitto sulla stessa risorsa la prenotazione riprova con quelle rimaste (il `FOR UPDATE` sull'appuntamento servirà per i gruppi). Stessa scheda cliente solo se nome, telefono ed email coincidono. Prima di andare online: protezione antispam, limite di anticipo massimo e slug riservati (`interno`, `stato`).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -110,7 +111,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 2. Drizzle + Supabase: `.env.example`, schema in `src/db/`, migrazioni in `drizzle/` (con `EXCLUDE`), test dei vincoli, pagina di sviluppo `/stato`
 - [x] 3. Dati demo (`npm run db:seed`) + pagine di sviluppo `/interno` con risorse, servizi e orari
 - [x] 4. Calcolo slot (test prima) + pagina di prova `/interno/[slug]/orari`
-- [ ] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale
+- [x] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale (solo servizi individuali)
 - [ ] 6. Login titolare + agenda
 - [ ] 7. Pannello di configurazione: servizi, risorse, orari
 - [ ] 8. Email di conferma e promemoria 24h

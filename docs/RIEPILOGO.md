@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–4 fatti (home, database, dati demo, calcolo slot). Prossimo: passo 5 (pagina pubblica e prenotazione; l'occupazione deve includere la pausa).
+**Avanzamento**: passi 1–5 fatti (fino alla prenotazione pubblica). Prossimo: passo 6 (login titolare + agenda; la disdetta deve disattivare tutte le occupazioni dell'appuntamento individuale).

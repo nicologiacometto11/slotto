@@ -25,6 +25,9 @@ async function Configurazione({ params }: { params: Promise<{ slug: string }> })
       >
         Prova gli orari liberi →
       </Link>
+      <Link className="font-medium text-teal-600 underline" href={`/${slug}`}>
+        Pagina pubblica di prenotazione →
+      </Link>
 
       {c.tipi.map((tipo) => (
         <section key={tipo.id}>
