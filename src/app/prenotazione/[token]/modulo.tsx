@@ -28,14 +28,12 @@ export function Modulo(props: {
       ))}
       <button
         disabled={inCorso}
-        className={`rounded-lg border px-4 py-2 font-medium disabled:opacity-60 ${
-          rosso ? "border-red-600 text-red-600" : "border-teal-600 bg-teal-600 text-white"
-        }`}
+        className={rosso ? "bottone-bordo !border-errore text-errore" : "bottone"}
       >
         {inCorso ? "Un attimo…" : props.testo}
       </button>
       {stato.avviso && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-sm text-errore">
           {stato.avviso}
         </p>
       )}

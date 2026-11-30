@@ -1,26 +1,134 @@
 @import "tailwindcss";
 
+/* scuro: scelto a mano, oppure dal dispositivo se non è stato scelto nulla */
+@custom-variant dark {
+  &:where([data-tema="scuro"], [data-tema="scuro"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-tema]), :root:not([data-tema]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Colori di Slotto: blu, bianco e arancione. Contrasti almeno WCAG AA. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --sfondo: #ffffff;
+  --carta: #ffffff;
+  --testo: #0f172a;
+  --tenue: #475569;
+  --linea: #cbd5e1;
+  --lieve: #f1f5f9;
+  --banner: #1e40af;
+  --su-banner: #ffffff;
+  --banner-tenue: #dbeafe;
+  --blu: #1d4ed8;
+  --blu-lieve: #dbeafe;
+  --blu-testo: #1d4ed8;
+  --arancio: #f97316;
+  --avviso-sfondo: #ffedd5;
+  --avviso: #9a3412;
+  --errore: #b91c1c;
+}
+
+:root[data-tema="scuro"] {
+  color-scheme: dark;
+  --sfondo: #0b1220;
+  --carta: #131c2e;
+  --testo: #e8eefb;
+  --tenue: #9fb0cc;
+  --linea: #2b3a57;
+  --lieve: #17223a;
+  --banner: #1e3a8a;
+  --banner-tenue: #c7dafe;
+  --blu: #2563eb;
+  --blu-lieve: #1b2c52;
+  --blu-testo: #93c5fd;
+  --arancio: #fb923c;
+  --avviso-sfondo: #3b2413;
+  --avviso: #fdba74;
+  --errore: #fca5a5;
+}
+
+/* stessi valori del tema scuro, se lo script del tema non può girare */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --sfondo: #0b1220;
+    --carta: #131c2e;
+    --testo: #e8eefb;
+    --tenue: #9fb0cc;
+    --linea: #2b3a57;
+    --lieve: #17223a;
+    --banner: #1e3a8a;
+    --banner-tenue: #c7dafe;
+    --blu: #2563eb;
+    --blu-lieve: #1b2c52;
+    --blu-testo: #93c5fd;
+    --arancio: #fb923c;
+    --avviso-sfondo: #3b2413;
+    --avviso: #fdba74;
+    --errore: #fca5a5;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-sfondo: var(--sfondo);
+  --color-carta: var(--carta);
+  --color-testo: var(--testo);
+  --color-tenue: var(--tenue);
+  --color-linea: var(--linea);
+  --color-lieve: var(--lieve);
+  --color-banner: var(--banner);
+  --color-su-banner: var(--su-banner);
+  --color-banner-tenue: var(--banner-tenue);
+  --color-blu: var(--blu);
+  --color-blu-lieve: var(--blu-lieve);
+  --color-blu-testo: var(--blu-testo);
+  --color-arancio: var(--arancio);
+  --color-avviso-sfondo: var(--avviso-sfondo);
+  --color-avviso: var(--avviso);
+  --color-errore: var(--errore);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--sfondo);
+    color: var(--testo);
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+  :focus-visible {
+    outline: 3px solid var(--arancio);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+/* Pezzi comuni: pulsanti e campi alti almeno 44px, comodi col pollice. */
+@layer components {
+  .bottone {
+    @apply flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-blu px-5 py-3 text-base font-bold text-white disabled:cursor-default disabled:opacity-60;
+  }
+  .bottone-bordo {
+    @apply flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl border-2 border-linea px-5 py-3 text-base font-semibold hover:border-blu disabled:opacity-60;
+  }
+  .scelta {
+    @apply block min-h-12 rounded-2xl border-[1.5px] border-linea bg-carta px-4 py-3 hover:border-blu;
+  }
+  .scelta-attiva {
+    @apply border-blu bg-blu text-white;
+  }
+  /* 16px: sotto, l'iPhone ingrandisce la pagina quando si tocca il campo */
+  .campo {
+    @apply min-h-12 w-full rounded-xl border-[1.5px] border-linea bg-carta px-4 py-2.5 text-base focus:border-blu;
+  }
+  .collegamento {
+    @apply inline-flex min-h-11 items-center font-semibold text-blu-testo underline-offset-4 hover:underline;
+  }
+  .carta {
+    @apply rounded-2xl border-[1.5px] border-linea bg-carta p-4;
+  }
 }

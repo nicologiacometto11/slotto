@@ -9,17 +9,11 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
-import { Testata } from "../testata";
+import { PaginaCliente } from "../testata";
 import { Modulo } from "./modulo";
 
 const GIORNI_PROPOSTI = 14;
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
-const dataBreve = new Intl.DateTimeFormat("it-IT", {
-  timeZone: "UTC",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-});
 const dataLunga = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
   weekday: "long",
@@ -29,8 +23,23 @@ const dataLunga = new Intl.DateTimeFormat("it-IT", {
 const mezzogiorno = (giorno: string) => new Date(`${giorno}T12:00:00Z`);
 const testo = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
-const scelta =
-  "rounded-lg border border-zinc-300 px-3 py-2 text-center hover:border-teal-600 dark:border-zinc-700";
+const titoletto = "text-xl font-bold tracking-tight";
+const giornoBreve = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", weekday: "short" });
+const meseBreve = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", month: "short" });
+
+/** Le tre tappe: servizio, quando, dati. */
+function Passi({ passo }: { passo: 1 | 2 | 3 }) {
+  return (
+    <div role="img" aria-label={`Passo ${passo} di 3`} className="flex gap-1.5">
+      {[1, 2, 3].map((n) => (
+        <span
+          key={n}
+          className={`h-1.5 flex-1 rounded-full ${n <= passo ? "bg-arancio" : "bg-linea"}`}
+        />
+      ))}
+    </div>
+  );
+}
 
 async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   await connection();
@@ -40,13 +49,11 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   const c = await leggiConfigurazione(db, slug);
   if (!c) notFound();
 
-  const titolo = <Testata attivita={c.attivita} />;
   if (!statoAbbonamento(c.attivita, new Date()).attivo) {
     return (
-      <>
-        {titolo}
+      <PaginaCliente attivita={c.attivita}>
         <p>Le prenotazioni online non sono al momento disponibili. Contatta l&apos;attività.</p>
-      </>
+      </PaginaCliente>
     );
   }
 
@@ -55,21 +62,30 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
 
   if (!servizio) {
     return (
-      <>
-        {titolo}
-        <h2 className="font-semibold">Cosa vuoi prenotare?</h2>
+      <PaginaCliente attivita={c.attivita}>
+        <Passi passo={1} />
+        <h2 className={titoletto}>Cosa vuoi prenotare?</h2>
         {!prenotabili.length && <p>Al momento non ci sono servizi prenotabili online.</p>}
         {prenotabili.map((s) => (
-          <Link key={s.id} href={`/${slug}?servizio=${s.id}`} className={scelta}>
-            <span className="block font-medium">{s.nome}</span>
-            <span className="text-sm text-zinc-500">
-              {s.capienzaMax > 1 && "Di gruppo · "}
-              {s.durataMinuti} min
-              {s.prezzoCentesimi !== null && ` · ${euro.format(s.prezzoCentesimi / 100)}`}
+          <Link
+            key={s.id}
+            href={`/${slug}?servizio=${s.id}`}
+            className="scelta flex items-center justify-between gap-3"
+          >
+            <span>
+              <span className="block text-lg font-semibold">{s.nome}</span>
+              <span className="text-sm text-tenue">
+                {s.capienzaMax > 1 && "Di gruppo · "}
+                {s.durataMinuti} min
+                {s.prezzoCentesimi !== null && ` · ${euro.format(s.prezzoCentesimi / 100)}`}
+              </span>
+            </span>
+            <span aria-hidden className="text-2xl text-arancio">
+              ›
             </span>
           </Link>
         ))}
-      </>
+      </PaginaCliente>
     );
   }
 
@@ -88,9 +104,9 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
 
     if (chiesta) {
       return (
-        <>
-          {titolo}
-          <Link className="text-sm text-teal-600 underline" href={elenco}>
+        <PaginaCliente attivita={c.attivita}>
+          <Passi passo={3} />
+          <Link className="collegamento self-start" href={elenco}>
             ← Cambia data
           </Link>
           <Modulo
@@ -102,38 +118,44 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
             disponibile={Boolean(data && data.posti > 0)}
             ritorno={elenco}
           />
-        </>
+        </PaginaCliente>
       );
     }
 
     return (
-      <>
-        {titolo}
-        <Link className="text-sm text-teal-600 underline" href={`/${slug}`}>
+      <PaginaCliente attivita={c.attivita}>
+        <Passi passo={2} />
+        <Link className="collegamento self-start" href={`/${slug}`}>
           ← Cambia servizio
         </Link>
-        <h2 className="font-semibold">{servizio.nome}: scegli una data</h2>
+        <h2 className={titoletto}>{servizio.nome}: scegli una data</h2>
         {!sue.length && <p>Al momento non ci sono date in programma.</p>}
         {sue.slice(0, 20).map((d) => {
           const contenuto = (
             <>
-              <span className="block font-medium first-letter:uppercase">{quando(d)}</span>
-              <span className="text-sm text-zinc-500">
-                {d.posti === 0 ? "Completo" : d.posti === 1 ? "1 posto libero" : `${d.posti} posti liberi`}
+              <span className="block text-lg font-semibold first-letter:uppercase">
+                {quando(d)}
+              </span>
+              <span className={`text-sm ${d.posti === 1 ? "font-semibold text-avviso" : "text-tenue"}`}>
+                {d.posti === 0
+                  ? "Completo"
+                  : d.posti === 1
+                    ? "Ultimo posto"
+                    : `${d.posti} posti liberi`}
               </span>
             </>
           );
           return d.posti > 0 ? (
-            <Link key={d.id} href={`${elenco}&data=${d.id}`} className={scelta}>
+            <Link key={d.id} href={`${elenco}&data=${d.id}`} className="scelta">
               {contenuto}
             </Link>
           ) : (
-            <div key={d.id} className={`${scelta} opacity-50 hover:border-zinc-300`}>
+            <div key={d.id} className="carta opacity-60">
               {contenuto}
             </div>
           );
         })}
-      </>
+      </PaginaCliente>
     );
   }
 
@@ -154,9 +176,9 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
 
   if (inizio && !Number.isNaN(inizio.getTime())) {
     return (
-      <>
-        {titolo}
-        <Link className="text-sm text-teal-600 underline" href={ritorno}>
+      <PaginaCliente attivita={c.attivita}>
+        <Passi passo={3} />
+        <Link className="collegamento self-start" href={ritorno}>
           ← Cambia orario
         </Link>
         <Modulo
@@ -168,57 +190,74 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
           disponibile={slot.some((s) => s.inizio.getTime() === inizio.getTime())}
           ritorno={ritorno}
         />
-      </>
+      </PaginaCliente>
     );
   }
 
+  const parti = [
+    { nome: "Mattina", orari: slot.filter((s) => oraRoma(s.inizio) < "13:00") },
+    { nome: "Pomeriggio", orari: slot.filter((s) => oraRoma(s.inizio) >= "13:00") },
+  ].filter((p) => p.orari.length);
+
   return (
-    <>
-      {titolo}
-      <Link className="text-sm text-teal-600 underline" href={`/${slug}`}>
+    <PaginaCliente attivita={c.attivita}>
+      <Passi passo={2} />
+      <Link className="collegamento self-start" href={`/${slug}`}>
         ← Cambia servizio
       </Link>
-      <h2 className="font-semibold">{servizio.nome}: quando?</h2>
-      <nav aria-label="Giorni" className="grid grid-cols-3 gap-2 text-sm">
+      <div>
+        <h2 className={titoletto}>Quando vuoi venire?</h2>
+        <p className="text-tenue">
+          {servizio.nome} · {servizio.durataMinuti} min
+          {servizio.prezzoCentesimi !== null &&
+            ` · ${euro.format(servizio.prezzoCentesimi / 100)}`}
+        </p>
+      </div>
+      <nav aria-label="Giorni" className="grid grid-cols-5 gap-2">
         {aperti.map((g) => (
           <Link
             key={g}
             href={`${base}&giorno=${g}`}
             aria-current={g === giorno ? "date" : undefined}
-            className={`${scelta} ${g === giorno ? "border-teal-600 bg-teal-600 text-white dark:border-teal-600" : ""}`}
+            aria-label={dataLunga.format(mezzogiorno(g))}
+            className={`scelta flex flex-col items-center !px-1 !py-2 leading-tight ${
+              g === giorno ? "scelta-attiva" : ""
+            }`}
           >
-            {dataBreve.format(mezzogiorno(g))}
+            <span className="text-xs">{giornoBreve.format(mezzogiorno(g))}</span>
+            <span className="text-xl font-bold">{Number(g.slice(8))}</span>
+            <span className="text-xs">{meseBreve.format(mezzogiorno(g))}</span>
           </Link>
         ))}
       </nav>
-      <h3 className="font-medium first-letter:uppercase">
+      <h3 className="text-lg font-bold first-letter:uppercase">
         {dataLunga.format(mezzogiorno(giorno))}
       </h3>
-      {!slot.length ? (
-        <p>Nessun orario libero in questo giorno.</p>
-      ) : (
-        <div className="grid grid-cols-4 gap-2 font-mono">
-          {slot.map((s) => (
-            <Link
-              key={s.inizio.toISOString()}
-              href={`${ritorno}&ora=${s.inizio.toISOString()}`}
-              className={scelta}
-            >
-              {oraRoma(s.inizio)}
-            </Link>
-          ))}
-        </div>
-      )}
-    </>
+      {!slot.length && <p>Nessun orario libero in questo giorno.</p>}
+      {parti.map((p) => (
+        <section key={p.nome} className="flex flex-col gap-2">
+          <h4 className="text-sm font-semibold text-tenue">{p.nome}</h4>
+          <div className="grid grid-cols-3 gap-2">
+            {p.orari.map((s) => (
+              <Link
+                key={s.inizio.toISOString()}
+                href={`${ritorno}&ora=${s.inizio.toISOString()}`}
+                className="scelta text-center text-lg font-semibold tabular-nums"
+              >
+                {oraRoma(s.inizio)}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </PaginaCliente>
   );
 }
 
 export default function PaginaPubblica(props: PageProps<"/[slug]">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Prenotazione {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Prenotazione {...props} />
+    </Suspense>
   );
 }

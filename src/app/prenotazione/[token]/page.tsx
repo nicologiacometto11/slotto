@@ -9,7 +9,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
-import { Testata } from "../../testata";
+import { PaginaCliente } from "../../testata";
 import { Modulo } from "./modulo";
 
 // il link è personale: non deve finire nei motori di ricerca
@@ -24,8 +24,6 @@ const quando = (d: Date) =>
   `${dataLunga.format(mezzogiorno(oggiRoma(d)))} alle ${oraRoma(d)}`;
 const testo = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
-const scelta =
-  "rounded-lg border border-zinc-300 px-3 py-2 text-center hover:border-teal-600 dark:border-zinc-700";
 
 async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[token]">) {
   await connection();
@@ -42,18 +40,18 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
 
   const riepilogo = (
     <>
-      <Testata attivita={c.attivita} />
       {fatto === "spostata" && p.stato === "confermata" && (
-        <p role="status" className="font-medium text-teal-600">
+        <p role="status" className="rounded-xl bg-blu-lieve px-4 py-3 font-semibold text-blu-testo">
           Prenotazione spostata ✓
         </p>
       )}
-      <div className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
-        <p className={`font-semibold ${p.stato === "annullata" ? "line-through opacity-50" : ""}`}>
+      <h2 className="text-xl font-bold tracking-tight">La tua prenotazione</h2>
+      <div className="carta border-l-6 !border-l-arancio">
+        <p className={`text-lg font-semibold ${p.stato === "annullata" ? "line-through opacity-60" : ""}`}>
           {servizio.nome}
         </p>
         <p className="first-letter:uppercase">{quando(p.inizio)}</p>
-        <p className="text-sm text-zinc-500">
+        <p className="text-tenue">
           {p.nome}
           {p.nPartecipanti > 1 && ` · ${p.nPartecipanti} persone`}
         </p>
@@ -61,14 +59,14 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
     </>
   );
   const prenotaAncora = (
-    <Link className="text-teal-600 underline" href={`/${c.attivita.slug}`}>
+    <Link className="bottone" href={`/${c.attivita.slug}`}>
       Prenota di nuovo
     </Link>
   );
 
   if (!p.modificabile) {
     return (
-      <>
+      <PaginaCliente attivita={c.attivita}>
         {riepilogo}
         <p role="status">
           {p.stato === "annullata"
@@ -78,7 +76,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
               : `Non si può più modificare online (serve un preavviso di ${c.attivita.preavvisoOre} ore). Contatta ${c.attivita.nome}${c.attivita.telefono ? ` al ${c.attivita.telefono}` : ""}.`}
         </p>
         {prenotaAncora}
-      </>
+      </PaginaCliente>
     );
   }
 
@@ -93,30 +91,30 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
 
   if (query.sposta === undefined || !puoSpostare) {
     return (
-      <>
+      <PaginaCliente attivita={c.attivita}>
         {riepilogo}
         {puoSpostare && (
           <Link
             href={`${base}?sposta=1`}
-            className="rounded-lg bg-teal-600 px-4 py-2 text-center font-medium text-white"
+            className="bottone"
           >
             Sposta in un altro orario
           </Link>
         )}
         {disdetta}
-        <p className="text-sm text-zinc-500">
+        <p className="text-center text-sm text-tenue">
           Puoi farlo fino a{" "}
           {c.attivita.preavvisoOre
             ? `${c.attivita.preavvisoOre} ore prima`
             : "quando inizia"}
           . Conserva questo link.
         </p>
-      </>
+      </PaginaCliente>
     );
   }
 
   const indietro = (
-    <Link className="text-sm text-teal-600 underline" href={base}>
+    <Link className="collegamento self-start" href={base}>
       ← Lascia com&apos;è
     </Link>
   );
@@ -132,10 +130,10 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
         d.posti >= p.nPartecipanti,
     );
     return (
-      <>
+      <PaginaCliente attivita={c.attivita}>
         {riepilogo}
         {indietro}
-        <h2 className="font-semibold">Scegli la nuova data</h2>
+        <h2 className="text-xl font-bold tracking-tight">Scegli la nuova data</h2>
         {!date.length && <p>Non ci sono altre date con abbastanza posti.</p>}
         {date.slice(0, 20).map((d) => (
           <Modulo
@@ -146,7 +144,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
             conferma={`Spostare la prenotazione a ${quando(d.inizio)}?`}
           />
         ))}
-      </>
+      </PaginaCliente>
     );
   }
 
@@ -171,17 +169,17 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
   const qui = `${base}?sposta=1&giorno=${giorno}`;
 
   return (
-    <>
+    <PaginaCliente attivita={c.attivita}>
       {riepilogo}
       {indietro}
-      <h2 className="font-semibold">Scegli il nuovo orario</h2>
+      <h2 className="text-xl font-bold tracking-tight">Scegli il nuovo orario</h2>
       <nav aria-label="Giorni" className="grid grid-cols-3 gap-2 text-sm">
         {aperti.map((g) => (
           <Link
             key={g}
             href={`${base}?sposta=1&giorno=${g}`}
             aria-current={g === giorno ? "date" : undefined}
-            className={`${scelta} ${g === giorno ? "border-teal-600 bg-teal-600 text-white" : ""}`}
+            className={`scelta text-center font-semibold ${g === giorno ? "scelta-attiva" : ""}`}
           >
             {dataBreve.format(mezzogiorno(g))}
           </Link>
@@ -190,12 +188,12 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
       {!slot.length ? (
         <p>Nessun orario libero in questo giorno.</p>
       ) : (
-        <div className="grid grid-cols-4 gap-2 font-mono">
+        <div className="grid grid-cols-3 gap-2">
           {slot.map((s) => (
             <Link
               key={s.inizio.toISOString()}
               href={`${qui}&ora=${s.inizio.toISOString()}`}
-              className={`${scelta} ${s === nuovo ? "border-teal-600 bg-teal-600 text-white" : ""}`}
+              className={`scelta text-center text-lg font-semibold tabular-nums ${s === nuovo ? "scelta-attiva" : ""}`}
             >
               {oraRoma(s.inizio)}
             </Link>
@@ -211,16 +209,14 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
           conferma={`Spostare la prenotazione a ${quando(nuovo.inizio)}?`}
         />
       )}
-    </>
+    </PaginaCliente>
   );
 }
 
 export default function PaginaPrenotazione(props: PageProps<"/prenotazione/[token]">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-10">
-      <Suspense fallback={<p>Carico…</p>}>
-        <Contenuto {...props} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<p className="p-6 text-center text-tenue">Carico…</p>}>
+      <Contenuto {...props} />
+    </Suspense>
   );
 }

@@ -129,6 +129,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Email**: coda `notifiche` scritta nella stessa transazione della prenotazione, spedita subito dopo (`after`) e ripresa da `/api/email` (protetta da `CRON_SECRET`) o `npm run email:invia`; massimo 5 tentativi. Al cliente (se ha lasciato l'email): conferma, spostamento, disdetta/annullamento, promemoria 24 ore prima. Ai titolari, all'email di accesso: nuova prenotazione online, spostamento e disdetta del cliente. Mittente `info@slotto.eu` con il nome dell'attività. Per ricevere le risposte serve la casella su Aruba.
 - 30/11/2026 — **Promemoria online**: da decidere alla messa online come chiamare `/api/email` ogni 10 minuti (il piano gratuito di Vercel limita la frequenza dei cron; alternativa: cron di Supabase).
 - 30/11/2026 — **Accessi**: ruoli `titolare` e `staff` (collaboratore). Il collaboratore usa agenda, prenotazioni, date di gruppo e chiusure; servizi, orari settimanali, persone e cose, dati, preavviso e collaboratori sono del titolare. I collaboratori sono facoltativi: chi lavora da solo non deve fare nulla. Inviti via email (`inviti`, solo impronta del token, 7 giorni, validi per l'email invitata). Recupero password con link generato da Supabase e spedito da Slotto con Resend. Alla messa online: limiti veri su recupero password, inviti e registrazione.
+- 30/11/2026 — **Stile**: semplice, moderno, accessibile, pensato per il telefono. Blu, bianco e arancione: banner blu in testa, pulsanti blu, arancione negli accenti (`src/app/globals.css`). Tema chiaro e scuro, automatico dal dispositivo con selettore Automatico/Chiaro/Scuro. Ordine: pagina del cliente, agenda con barra in basso, pannello, pagine di accesso.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -146,7 +147,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 11. Dati dell'attività: nome, indirizzo, telefono, logo
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
-- [ ] 13. Grafica
+- [ ] 13. Grafica — [x] pagina del cliente e temi, [ ] agenda, [ ] pannello, [ ] accesso e home
 - [ ] 14. Protezioni (antispam, conferma email) e messa online
   - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
 
