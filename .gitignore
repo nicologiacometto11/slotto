@@ -3,4 +3,6 @@ node_modules/
 .env*
 !.env.example
 .DS_Store
+# dati personali esportati con db:esporta
+esportazioni/
 *.tsbuildinfo

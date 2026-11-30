@@ -16,7 +16,9 @@
     "db:admin": "tsx src/db/admin.ts",
     "db:membro": "tsx src/db/membro.ts",
     "email:invia": "tsx src/db/invia.ts",
-    "db:cron": "tsx src/db/cron.ts"
+    "db:cron": "tsx src/db/cron.ts",
+    "db:esporta": "tsx src/db/esporta.ts",
+    "db:chiudi": "tsx src/db/chiudi.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -143,6 +143,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Demo a schermo intero**: `/demo` ricopia le schermate vere (cliente e attività) con un parrucchiere inventato; i dati restano nel browser. Tolto l'esempio maneggio. Se cambiano le schermate vere va aggiornata anche la demo.
 - 30/11/2026 — **Disdetta e chiusura account**: finché si attiva a mano non c'è niente da disdire (nessun addebito né rinnovo). In "Altro" il titolare vede stato e scadenza e può chiedere la chiusura con un'email già compilata a info@slotto.eu; cancellazione manuale entro 30 giorni. Con i pagamenti automatici servirà la disdetta dall'app.
 - 30/11/2026 — **Inizio dei servizi**: per ogni servizio "Ogni quanto può iniziare": secondo la durata più la pausa, a partire da ogni apertura (predefinito, anche per i servizi già creati), oppure ogni 15, 30 o 60 minuti dall'orologio. Sostituisce il passo fisso di 30 minuti.
+- 30/11/2026 — **Chiusura di un'attività**: a mano dal computer del gestore: `npm run db:esporta -- slug` (CSV e logo in `esportazioni/`, esclusa da git), poi `npm run db:chiudi -- slug` (conferma riscrivendo lo slug; cancella dati, logo e account non usati altrove, mai i super admin). Le copie nei backup scadono secondo il piano Supabase.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
