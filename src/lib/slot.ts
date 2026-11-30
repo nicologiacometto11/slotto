@@ -1,7 +1,6 @@
 // Calcolo degli orari liberi: funzione pura, nessun accesso al database.
 import { giornoSettimana, romaInUtc } from "./tempo";
 
-export const PASSO_MINUTI = 30;
 const MINUTO = 60_000;
 
 export type Intervallo = { inizio: Date; fine: Date };
@@ -13,6 +12,8 @@ export type DatiSlot = {
     durataMinuti: number;
     bufferMinuti: number;
     anticipoMinimoMinuti: number;
+    /** Ogni quanto può iniziare; null = secondo la durata (più la pausa). */
+    passoMinuti: number | null;
     requisiti: { tipoId: string; quantita: number }[];
   };
   risorse: { id: string; tipoId: string; attiva: boolean }[];
@@ -70,8 +71,25 @@ export function fasceDelGiorno(giorno: string, orari: DatiSlot["orari"]): Interv
   return unite;
 }
 
+/** Inizi allineati all'orologio: ogni `passo` minuti dalla mezzanotte. */
+function ogniTanto(giorno: string, passo: number) {
+  return Array.from({ length: Math.ceil((24 * 60) / passo) }, (_, i) =>
+    romaInUtc(giorno, `${Math.floor((i * passo) / 60)}:${(i * passo) % 60}`),
+  ).filter((istante) => istante !== null);
+}
+
+/** Inizi in fila a partire da ogni apertura, senza buchi. */
+function unoDopoLAltro(fasce: Intervallo[], minuti: number) {
+  return fasce.flatMap((f) =>
+    Array.from(
+      { length: Math.ceil((f.fine.getTime() - f.inizio.getTime()) / (minuti * MINUTO)) },
+      (_, i) => new Date(f.inizio.getTime() + i * minuti * MINUTO),
+    ),
+  );
+}
+
 export function calcolaSlot(d: DatiSlot): Slot[] {
-  const { durataMinuti, bufferMinuti, anticipoMinimoMinuti, requisiti } = d.servizio;
+  const { durataMinuti, bufferMinuti, anticipoMinimoMinuti, passoMinuti, requisiti } = d.servizio;
   if (!requisiti.length) return [];
 
   const apertura = fasceDelGiorno(d.giorno, d.orari.filter((o) => o.risorsaId === null));
@@ -93,9 +111,10 @@ export function calcolaSlot(d: DatiSlot): Slot[] {
   });
 
   const slot: Slot[] = [];
-  for (let minuti = 0; minuti < 24 * 60; minuti += PASSO_MINUTI) {
-    const inizio = romaInUtc(d.giorno, `${Math.floor(minuti / 60)}:${minuti % 60}`);
-    if (!inizio || inizio.getTime() < primoUtile) continue;
+  for (const inizio of passoMinuti
+    ? ogniTanto(d.giorno, passoMinuti)
+    : unoDopoLAltro(apertura, durataMinuti + bufferMinuti)) {
+    if (inizio.getTime() < primoUtile) continue;
 
     const servizio = { inizio, fine: new Date(inizio.getTime() + durataMinuti * MINUTO) };
     // la pausa deve essere libera da altre prenotazioni, ma può superare la chiusura

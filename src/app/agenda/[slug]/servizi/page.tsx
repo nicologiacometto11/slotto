@@ -45,6 +45,18 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
         )}
       </div>
 
+      <label className="flex flex-col gap-1">
+        Ogni quanto può iniziare?
+        <select name="passo" defaultValue={s?.passoMinuti ?? ""} className={campo}>
+          <option value="">Secondo la durata (uno dopo l&apos;altro)</option>
+          {[15, 30, 60].map((m) => (
+            <option key={m} value={m}>
+              Ogni {m} minuti
+            </option>
+          ))}
+        </select>
+      </label>
+
       <fieldset>
         <legend className="mb-2 font-semibold">Cosa serve per questo servizio?</legend>
         <div className="flex flex-wrap gap-2">

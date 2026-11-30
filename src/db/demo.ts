@@ -13,6 +13,7 @@ type Demo = {
     bufferMinuti: number;
     prezzoCentesimi: number;
     capienzaMax: number;
+    passoMinuti?: number;
     // `tipo` = nome singolare di un tipo qui sopra
     requisiti: { tipo: string; per: "sessione" | "partecipante" }[];
   }[];
@@ -43,8 +44,8 @@ export const DEMO: Demo[] = [
       },
     ],
     servizi: [
-      { nome: "Lezione singola", durataMinuti: 60, bufferMinuti: 15, prezzoCentesimi: 3500, capienzaMax: 1, requisiti: lezione },
-      { nome: "Lezione di gruppo", durataMinuti: 60, bufferMinuti: 15, prezzoCentesimi: 2500, capienzaMax: 4, requisiti: lezione },
+      { nome: "Lezione singola", durataMinuti: 60, bufferMinuti: 15, prezzoCentesimi: 3500, capienzaMax: 1, passoMinuti: 30, requisiti: lezione },
+      { nome: "Lezione di gruppo", durataMinuti: 60, bufferMinuti: 15, prezzoCentesimi: 2500, capienzaMax: 4, passoMinuti: 30, requisiti: lezione },
     ],
     giorni: [2, 3, 4, 5, 6, 7],
     fasce: [["09:00", "13:00"], ["15:00", "19:00"]],
@@ -57,8 +58,8 @@ export const DEMO: Demo[] = [
       { singolare: "Poltrona", plurale: "Poltrone", risorse: ["Poltrona 1", "Poltrona 2"] },
     ],
     servizi: [
-      { nome: "Taglio", durataMinuti: 30, bufferMinuti: 0, prezzoCentesimi: 2000, capienzaMax: 1, requisiti: poltrona },
-      { nome: "Colore", durataMinuti: 90, bufferMinuti: 10, prezzoCentesimi: 5500, capienzaMax: 1, requisiti: poltrona },
+      { nome: "Taglio", durataMinuti: 30, bufferMinuti: 0, prezzoCentesimi: 2000, capienzaMax: 1, passoMinuti: 30, requisiti: poltrona },
+      { nome: "Colore", durataMinuti: 90, bufferMinuti: 10, prezzoCentesimi: 5500, capienzaMax: 1, passoMinuti: 30, requisiti: poltrona },
     ],
     giorni: [2, 3, 4, 5, 6],
     fasce: [["09:00", "13:00"], ["14:30", "19:00"]],

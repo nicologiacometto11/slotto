@@ -32,6 +32,7 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
     prezzo: testo("prezzo"),
     posti: testo("posti") || "1",
     anticipoOre: testo("anticipo"),
+    passo: testo("passo"),
     requisiti: form.getAll("serve").map((valore) => {
       const tipoId = String(valore);
       return {

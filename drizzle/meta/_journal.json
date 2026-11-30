@@ -71,6 +71,13 @@
       "when": 1796055422286,
       "tag": "0009_accordo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796063476406,
+      "tag": "0010_passo_servizi",
+      "breakpoints": true
     }
   ]
 }

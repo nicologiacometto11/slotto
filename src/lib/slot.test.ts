@@ -13,6 +13,7 @@ function dati(modifiche: Partial<DatiSlot> = {}): DatiSlot {
       durataMinuti: 60,
       bufferMinuti: 0,
       anticipoMinimoMinuti: 0,
+      passoMinuti: 30,
       requisiti: [
         { tipoId: "istruttore", quantita: 1 },
         { tipoId: "cavallo", quantita: 1 },
@@ -61,6 +62,38 @@ describe("orari di apertura", () => {
 
   it("è vuoto nei giorni di chiusura", () => {
     expect(ore(dati({ giorno: "2027-01-11" }))).toEqual([]);
+  });
+});
+
+describe("ogni quanto può iniziare", () => {
+  const secondoDurata = (m: Partial<DatiSlot["servizio"]> = {}) =>
+    servizio({ passoMinuti: null, ...m });
+
+  it("di norma segue la durata, partendo dall'apertura", () => {
+    expect(ore(dati({ servizio: secondoDurata() }))).toEqual(["09:00", "10:00", "11:00"]);
+    expect(ore(dati({ servizio: secondoDurata({ durataMinuti: 90 }) }))).toEqual(["09:00", "10:30"]);
+  });
+
+  it("conta anche la pausa dopo il servizio", () => {
+    expect(ore(dati({ servizio: secondoDurata({ bufferMinuti: 15 }) }))).toEqual(["09:00", "10:15"]);
+  });
+
+  it("ricomincia a ogni riapertura, anche a orari non tondi", () => {
+    const orari = [
+      { risorsaId: null, giornoSettimana: 2, dalle: "09:15", alle: "11:15" },
+      { risorsaId: null, giornoSettimana: 2, dalle: "14:30", alle: "16:00" },
+    ];
+    expect(ore(dati({ orari, servizio: secondoDurata() }))).toEqual(["09:15", "10:15", "14:30"]);
+  });
+
+  it("non propone orari passati e resta sulla stessa griglia", () => {
+    const adesso = alle("09:26");
+    expect(ore(dati({ adesso, servizio: secondoDurata() }))).toEqual(["10:00", "11:00"]);
+  });
+
+  it("si può scegliere ogni 15 o 60 minuti", () => {
+    expect(ore(dati({ servizio: servizio({ passoMinuti: 15 }) }))).toHaveLength(9);
+    expect(ore(dati({ servizio: servizio({ passoMinuti: 60 }) }))).toEqual(["09:00", "10:00", "11:00"]);
   });
 });
 

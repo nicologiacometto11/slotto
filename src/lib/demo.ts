@@ -17,6 +17,7 @@ export type Servizio = {
   capienzaMax: number;
   prezzoCentesimi: number | null;
   attivo: boolean;
+  passoMinuti: number | null;
   requisiti: Requisito[];
   ammesse: string[];
 };
@@ -500,6 +501,7 @@ export function statoIniziale(adesso: Date): Stato {
     capienzaMax,
     prezzoCentesimi: euro * 100,
     attivo: true,
+    passoMinuti: null,
     requisiti,
     ammesse: [],
   });
@@ -547,10 +549,10 @@ export function statoIniziale(adesso: Date): Stato {
 
   const agenda: [string, string, string, string, string?][] = [
     [primo, "09:00", "taglio", "Marta Sala"],
-    [primo, "09:30", "colore", "Elena Fontana", "Colore come l'ultima volta"],
+    [primo, "10:30", "colore", "Elena Fontana", "Colore come l'ultima volta"],
     [primo, "11:30", "piega", "Giulia Riva"],
     [primo, "16:00", "taglio", "Giorgio Villa"],
-    [primo, "17:30", "colore", "Chiara Neri"],
+    [primo, "16:30", "colore", "Chiara Neri"],
     [secondo, "10:00", "taglio", "Paolo Greco"],
     [secondo, "15:30", "piega", "Anna Bianchi"],
     [terzo, "09:00", "colore", "Luca Ferri"],

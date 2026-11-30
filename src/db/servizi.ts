@@ -14,9 +14,12 @@ export type DatiServizio = {
   prezzo: string; // euro, vuoto = non indicato
   posti: string;
   anticipoOre: string;
+  passo?: string; // minuti, vuoto = secondo la durata
   requisiti: Requisito[];
   ammesse: string[]; // nessuna di un tipo = vanno bene tutte
 };
+
+const PASSI = [15, 30, 60];
 
 function intero(testo: string, min: number, max: number) {
   const n = /^\d+$/.test(testo.trim()) ? Number(testo) : NaN;
@@ -42,6 +45,9 @@ function controlla(d: DatiServizio) {
   if (capienzaMax === null) return errore("I posti vanno da 1 a 100.");
   const ore = decimale(d.anticipoOre || "0", 720);
   if (ore === null) return errore("L'anticipo va indicato in ore (0 se non serve).");
+  const passoMinuti = d.passo ? Number(d.passo) : null;
+  if (passoMinuti !== null && !PASSI.includes(passoMinuti))
+    return errore("Scegli ogni quanto può iniziare dall'elenco.");
   if (!d.requisiti.length)
     return errore("Indica almeno chi o cosa serve, altrimenti non ci sono orari.");
   if (
@@ -64,6 +70,7 @@ function controlla(d: DatiServizio) {
       prezzoCentesimi: euro === undefined ? null : Math.round(euro * 100),
       capienzaMax,
       anticipoMinimoMinuti: Math.round(ore * 60),
+      passoMinuti,
     },
   };
 }

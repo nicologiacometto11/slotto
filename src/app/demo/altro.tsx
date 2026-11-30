@@ -361,6 +361,7 @@ function leggiServizio(stato: Stato, dati: FormData, prima?: Servizio): string |
     bufferMinuti: Math.max(0, numero(testo(dati, "pausa")) || 0),
     anticipoMinimoMinuti: Math.max(0, Math.round(numero(testo(dati, "anticipo")) * 60) || 0),
     attivo: prima?.attivo ?? true,
+    passoMinuti: Number(testo(dati, "passo")) || null,
     requisiti: serve.map((tipoId) => ({
       tipoId,
       quantita: Math.max(1, Number(dati.get(`q-${tipoId}`)) || 1),
@@ -393,6 +394,18 @@ function Campi({ servizio: s }: { servizio?: Servizio }) {
           s?.prezzoCentesimi != null ? virgola(s.prezzoCentesimi / 100) : "",
         )}
       </div>
+      <label className="flex flex-col gap-1">
+        Ogni quanto può iniziare?
+        <select name="passo" defaultValue={s?.passoMinuti ?? ""} className={"campo"}>
+          <option value="">Secondo la durata (uno dopo l&apos;altro)</option>
+          {[15, 30, 60].map((m) => (
+            <option key={m} value={m}>
+              Ogni {m} minuti
+            </option>
+          ))}
+        </select>
+      </label>
+
       <fieldset>
         <legend className="mb-2 font-semibold">Cosa serve per questo servizio?</legend>
         <div className="flex flex-wrap gap-2">

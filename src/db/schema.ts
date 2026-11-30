@@ -164,9 +164,12 @@ export const servizi = pgTable(
     capienzaMax: integer("capienza_max").notNull().default(1),
     anticipoMinimoMinuti: integer("anticipo_minimo_minuti").notNull().default(0),
     attivo: boolean("attivo").notNull().default(true),
+    // ogni quanto può iniziare; null = secondo la durata
+    passoMinuti: integer("passo_minuti"),
   },
   (t) => [
     unique().on(t.attivitaId, t.id),
+    check("servizi_passo", sql`${t.passoMinuti} in (15, 30, 60)`),
     check("servizi_durata", sql`${t.durataMinuti} > 0`),
     check("servizi_buffer", sql`${t.bufferMinuti} >= 0`),
     check("servizi_prezzo", sql`${t.prezzoCentesimi} >= 0`),
