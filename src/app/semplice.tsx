@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PiedeLegale } from "./documento";
@@ -7,11 +8,9 @@ import { SelettoreTema } from "./tema";
 export function Marchio() {
   return (
     <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
-      <span
-        aria-hidden
-        className="grid h-10 w-10 place-items-center rounded-xl bg-white text-xl font-extrabold text-[#1e40af]"
-      >
-        S
+      {/* il riquadro bianco tiene leggibile il logo sul blu */}
+      <span className="grid h-11 w-11 place-items-center rounded-xl bg-white">
+        <Image src="/logo-slotto.png" alt="" width={32} height={32} loading="eager" />
       </span>
       <span className="text-xl font-extrabold tracking-tight">Slotto</span>
     </Link>

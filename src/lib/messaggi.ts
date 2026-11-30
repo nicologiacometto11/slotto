@@ -113,8 +113,12 @@ export const componiInvito = (attivita: string, url: string, giorni: number) =>
     nota: `L'invito vale ${giorni} giorni, solo per questa email.`,
   });
 
+// il logo sta sullo stesso sito del link
+const logoSlotto = (url: string) => new URL("/logo-slotto.png", url).toString();
+
 export const componiPassword = (url: string) =>
   email({
+    logo: logoSlotto(url),
     oggetto: "Scegli una nuova password",
     testata: "Slotto",
     titolo: "Nuova password",
@@ -125,6 +129,7 @@ export const componiPassword = (url: string) =>
 
 export const componiRegistrazione = (url: string) =>
   email({
+    logo: logoSlotto(url),
     oggetto: "Conferma la tua email",
     testata: "Slotto",
     titolo: "Ci sei quasi",

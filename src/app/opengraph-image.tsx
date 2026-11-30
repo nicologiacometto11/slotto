@@ -1,9 +1,16 @@
 // L'immagine che compare quando si condivide un link di Slotto.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Slotto: le prenotazioni online per la tua attività";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// letto una volta alla pubblicazione, così l'immagine resta statica
+const logo = `data:image/png;base64,${(
+  await readFile(join(process.cwd(), "public/logo-slotto.png"))
+).toString("base64")}`;
 
 export default function Anteprima() {
   return new ImageResponse(
@@ -27,14 +34,13 @@ export default function Anteprima() {
               height: 110,
               borderRadius: 30,
               background: "#ffffff",
-              color: "#1e40af",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 72,
             }}
           >
-            S
+            {/* dentro ImageResponse si usa <img>, non il componente di Next */}
+            <img src={logo} alt="" width={84} height={84} />
           </div>
           <div style={{ display: "flex", fontSize: 68 }}>Slotto</div>
         </div>

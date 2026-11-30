@@ -89,5 +89,6 @@ describe("aspetto delle email", () => {
     expect(nuovo.html).toContain("token=a&amp;b=1");
     expect(nuovo.testo).toContain("token=a&b=1");
     expect(componiPassword("https://x").oggetto).toBe("Scegli una nuova password");
+    expect(nuovo.html).toContain('src="https://slotto.eu/logo-slotto.png"');
   });
 });
