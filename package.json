@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
@@ -40,5 +40,8 @@
     "typescript": "^5",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
