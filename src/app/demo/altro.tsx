@@ -9,6 +9,7 @@ import { nuovoId, type Servizio, type Stato } from "@/lib/demo";
 import { Intestazione } from "../agenda/[slug]/intestazione";
 import { Pagina } from "../agenda/[slug]/pagina";
 import { RiquadroAbbonamento } from "../riquadro-abbonamento";
+import { SceltaConferma } from "../richieste";
 import { SelettoreTema } from "../tema";
 import { Testata } from "../testata";
 import { Modulo, testo, useDemo } from "./comuni";
@@ -44,6 +45,7 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
   const { stato, cambia, adesso, vai } = useDemo();
   const [copiato, setCopiato] = useState(false);
   const [salvato, setSalvato] = useState(false);
+  const [confermaSalvata, setConferma] = useState(false);
   return (
     <>
       <Intestazione titolo="Altro" attivita={stato.attivita.nome} />
@@ -93,6 +95,22 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
             </Link>
           ))}
         </nav>
+
+        <section className="carta flex flex-col gap-2">
+          <h2 className="text-lg font-bold">Conferma delle prenotazioni</h2>
+          <Modulo
+            classe="flex flex-col gap-3"
+            salva={(dati) => {
+              const confermaManuale = dati.get("conferma") === "manuale";
+              cambia({ ...stato, attivita: { ...stato.attivita, confermaManuale } });
+              setConferma(true);
+            }}
+          >
+            <SceltaConferma manuale={stato.attivita.confermaManuale} />
+            <button className="bottone">Salva</button>
+            {confermaSalvata && <p role="status" className="text-sm text-blu-testo">Salvato ✓</p>}
+          </Modulo>
+        </section>
 
         <section className="carta flex flex-col gap-2">
           <h2 className="text-lg font-bold">Disdette e spostamenti</h2>

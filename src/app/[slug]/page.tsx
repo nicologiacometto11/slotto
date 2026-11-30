@@ -110,6 +110,8 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
             ← Cambia data
           </Link>
           <Modulo
+            attivita={c.attivita.nome}
+            confermaManuale={c.attivita.confermaManuale}
             key={chiesta}
             slug={slug}
             data={chiesta}
@@ -182,6 +184,8 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
           ← Cambia orario
         </Link>
         <Modulo
+          attivita={c.attivita.nome}
+          confermaManuale={c.attivita.confermaManuale}
           key={`${servizio.id}-${inizio.toISOString()}`}
           slug={slug}
           servizio={servizio.id}

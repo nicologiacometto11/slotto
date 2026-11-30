@@ -57,7 +57,8 @@ export type Prenotazione = {
   email: string | null;
   note: string | null;
   partecipanti: number;
-  stato: "confermata" | "annullata" | "no_show";
+  stato: "confermata" | "annullata" | "no_show" | "in_attesa";
+  rifiutataIl?: Date;
   disdettaClienteIl?: Date;
   spostataClienteIl?: Date;
 };
@@ -69,6 +70,7 @@ export type Stato = {
     telefono: string | null;
     logoUrl: string | null;
     preavvisoOre: number;
+    confermaManuale: boolean;
   };
   tipi: Tipo[];
   risorse: Risorsa[];
@@ -178,15 +180,16 @@ export type Esito =
 
 const OCCUPATO = { ok: false, motivo: "occupato" } as const;
 
-function aggiungi(s: Stato, p: Omit<Prenotazione, "id" | "stato">): Esito {
+function aggiungi(s: Stato, p: Omit<Prenotazione, "id" | "stato">, manuale: boolean): Esito {
   const id = nuovoId(s);
+  const stato = !manuale && s.attivita.confermaManuale ? "in_attesa" : "confermata";
   return {
     ok: true,
     id,
     stato: {
       ...s,
       contatore: s.contatore + 1,
-      prenotazioni: [...s.prenotazioni, { ...p, id, stato: "confermata" }],
+      prenotazioni: [...s.prenotazioni, { ...p, id, stato }],
     },
   };
 }
@@ -236,7 +239,7 @@ export function prenota(
     fine: slot.fine,
     risorse,
     partecipanti: 1,
-  });
+  }, manuale);
 }
 
 export function prenotaGruppo(
@@ -259,7 +262,7 @@ export function prenotaGruppo(
     fine: d.fine,
     risorse: delPartecipante(d, r.partecipanti),
     partecipanti: r.partecipanti,
-  });
+  }, manuale);
 }
 
 const cambia = (s: Stato, id: string, cambio: Partial<Prenotazione>): Stato => ({
@@ -270,13 +273,28 @@ const cambia = (s: Stato, id: string, cambio: Partial<Prenotazione>): Stato => (
 export const annulla = (s: Stato, id: string, adesso: Date, daCliente = false) =>
   cambia(s, id, { stato: "annullata", disdettaClienteIl: daCliente ? adesso : undefined });
 
+/** Risposta dell'attività a una richiesta in attesa. */
+export const rispondi = (s: Stato, id: string, accetta: boolean, adesso: Date) =>
+  cambia(
+    s,
+    id,
+    accetta ? { stato: "confermata" } : { stato: "annullata", rifiutataIl: adesso },
+  );
+
+/** Le richieste che aspettano una risposta. */
+export const richieste = (s: Stato, adesso: Date) =>
+  s.prenotazioni
+    .filter((p) => p.stato === "in_attesa" && p.inizio > adesso)
+    .sort((a, b) => a.inizio.getTime() - b.inizio.getTime());
+
 export const segnaPresenza = (s: Stato, id: string, presente: boolean) =>
   cambia(s, id, { stato: presente ? "confermata" : "no_show" });
 
 export const modificabile = (s: Stato, p: Prenotazione, adesso: Date) =>
-  p.stato === "confermata" &&
   p.inizio > adesso &&
-  p.inizio.getTime() - s.attivita.preavvisoOre * 60 * MINUTO >= adesso.getTime();
+  (p.stato === "in_attesa" ||
+    (p.stato === "confermata" &&
+      p.inizio.getTime() - s.attivita.preavvisoOre * 60 * MINUTO >= adesso.getTime()));
 
 /** Spostamento fatto dal cliente; `null` se il nuovo posto non è libero. */
 export function sposta(
@@ -286,10 +304,13 @@ export function sposta(
   adesso: Date,
 ): Stato | null {
   const p = s.prenotazioni.find((x) => x.id === id)!;
+  const stato =
+    s.attivita.confermaManuale || p.stato === "in_attesa" ? "in_attesa" : "confermata";
   if ("dataId" in nuovo) {
     const d = sessione(s, nuovo.dataId);
     if (!d || d.posti < p.partecipanti) return null;
     return cambia(s, id, {
+      stato,
       dataId: d.id,
       inizio: d.inizio,
       fine: d.fine,
@@ -302,6 +323,7 @@ export function sposta(
   );
   if (!slot) return null;
   return cambia(s, id, {
+    stato,
     inizio: slot.inizio,
     fine: slot.fine,
     risorse: servizioDi(s, p.servizioId).requisiti.flatMap((r) =>
@@ -394,7 +416,9 @@ export function annullaSessione(s: Stato, id: string, adesso: Date): Stato {
     ...s,
     date: s.date.map((x) => (x.id === id ? { ...x, annullata: true } : x)),
     prenotazioni: s.prenotazioni.map((p) =>
-      p.dataId === id && p.stato === "confermata" ? { ...p, stato: "annullata" as const } : p,
+      p.dataId === id && (p.stato === "confermata" || p.stato === "in_attesa")
+        ? { ...p, stato: "annullata" as const }
+        : p,
     ),
   };
 }
@@ -464,7 +488,7 @@ export const prenotazioniNelPeriodo = (s: Stato, c: Chiusura) =>
   s.prenotazioni
     .filter(
       (p) =>
-        p.stato === "confermata" &&
+        (p.stato === "confermata" || p.stato === "in_attesa") &&
         sovrapposti(p, c) &&
         (!c.risorsaId ||
           p.risorse.includes(c.risorsaId) ||
@@ -514,6 +538,7 @@ export function statoIniziale(adesso: Date): Stato {
       telefono: "011 000 0001",
       logoUrl: null,
       preavvisoOre: 2,
+      confermaManuale: false,
     },
     tipi: [
       { id: "operatore", nomeSingolare: "Operatore", nomePlurale: "Operatori" },

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
-import { type Azione, leggiAgenda } from "@/db/agenda";
+import { type Azione, leggiAgenda, leggiRichieste } from "@/db/agenda";
 import { leggiConfigurazione } from "@/db/configurazione";
 import { leggiSessioni } from "@/db/gruppi";
 import { statoAbbonamento } from "@/lib/abbonamento";
@@ -50,6 +50,18 @@ function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date
 
   if (voce.stato === "no_show")
     return modulo("presente", "Correggi: era presente", "text-blu-testo");
+  if (voce.stato === "in_attesa")
+    return voce.inizio > adesso ? (
+      <>
+        {modulo("accetta", "Accetta", "!border-blu !bg-blu text-white")}
+        {modulo(
+          "rifiuta",
+          "Rifiuta",
+          "text-errore",
+          `Rifiutare la richiesta di ${voce.cliente} alle ${oraRoma(voce.inizio)}? L'orario torna libero.`,
+        )}
+      </>
+    ) : null;
   if (voce.stato !== "confermata") return null;
   return (
     <>
@@ -99,10 +111,15 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
         <Etichetta tono="errore">
           {v.disdettaClienteIl
             ? `Disdetta dal cliente il ${quandoFu(v.disdettaClienteIl)}`
-            : "Annullata"}
+            : v.rifiutataIl
+              ? "Richiesta rifiutata"
+              : v.scadutaIl
+                ? "Richiesta scaduta senza risposta"
+                : "Annullata"}
         </Etichetta>
       )}
-      {v.stato === "confermata" && v.spostataClienteIl && (
+      {v.stato === "in_attesa" && <Etichetta tono="avviso">Da confermare</Etichetta>}
+      {(v.stato === "confermata" || v.stato === "in_attesa") && v.spostataClienteIl && (
         <Etichetta tono="avviso">
           Spostata dal cliente il {quandoFu(v.spostataClienteIl)}
         </Etichetta>
@@ -248,6 +265,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
     romaInUtc(da, "00:00")!,
     romaInUtc(aggiungiGiorni(da, quanti), "00:00")!,
   );
+  const richieste = await leggiRichieste(db, c, adesso);
   const giorni = Array.from({ length: quanti }, (_, i) => aggiungiGiorni(da, i));
   // prenotazioni singole e date di gruppo, in ordine di orario
   const righe = [
@@ -284,6 +302,21 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
               ))}
             </ol>
           </div>
+        )}
+
+        {/* in cima, di qualunque giorno: aspettano una risposta */}
+        {richieste.length > 0 && (
+          <section aria-label="Da confermare" className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold">Da confermare ({richieste.length})</h2>
+            <ul className="flex flex-col gap-2">
+              {richieste.map((v) => (
+                <li key={v.id} className="carta flex flex-col gap-1 !border-arancio">
+                  <p className="font-extrabold first-letter:uppercase">{quandoFu(v.inizio)}</p>
+                  <Prenotato slug={slug} voce={v} adesso={adesso} />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <div className="flex rounded-xl bg-lieve p-1 font-semibold">

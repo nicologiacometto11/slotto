@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { postino } from "../lib/posta";
+import { scadiRichieste } from "./agenda";
 import { inviaNotifiche } from "./notifiche";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -14,6 +15,7 @@ async function main() {
     throw new Error("Servono DATABASE_URL, RESEND_API_KEY e SITO_URL (vedi .env.example)");
   const client = postgres(url, { max: 1 });
   try {
+    await scadiRichieste(drizzle(client), new Date());
     const esito = await inviaNotifiche(drizzle(client), new Date(), p);
     console.log(`Spedite: ${esito.spedite} · non riuscite: ${esito.fallite}`);
   } finally {

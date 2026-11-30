@@ -10,6 +10,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { esci } from "../../../accedi/azioni";
 import { RiquadroAbbonamento } from "../../../riquadro-abbonamento";
 import { Installa } from "../../../installa";
+import { SceltaConferma } from "../../../richieste";
 import { SelettoreTema } from "../../../tema";
 import { Modulo } from "../impostazioni/modulo";
 import { Intestazione } from "../intestazione";
@@ -58,6 +59,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
                 </Link>
               ))}
             </nav>
+
+            <section className="carta flex flex-col gap-2">
+              <h2 className="text-lg font-bold">Conferma delle prenotazioni</h2>
+              <Modulo slug={slug} operazione="conferma" conserva="sempre" classe="flex flex-col gap-3">
+                <SceltaConferma manuale={a.confermaManuale} />
+                <button className="bottone">Salva</button>
+              </Modulo>
+            </section>
 
             <section className="carta flex flex-col gap-2">
               <h2 className="text-lg font-bold">Disdette e spostamenti</h2>

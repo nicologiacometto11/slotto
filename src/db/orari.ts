@@ -143,7 +143,7 @@ export async function chiusureFuture(db: Db, c: Configurazione, adesso: Date) {
       .where(
         and(
           eq(s.prenotazioni.attivitaId, attivitaId),
-          eq(s.prenotazioni.stato, "confermata"),
+          inArray(s.prenotazioni.stato, ["confermata", "in_attesa"]),
           lt(s.appuntamenti.inizio, chiusura.fine),
           gt(s.appuntamenti.fine, chiusura.inizio),
           chiusura.risorsaId

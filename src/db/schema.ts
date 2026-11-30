@@ -38,12 +38,16 @@ export const statoPrenotazione = pgEnum("stato_prenotazione", [
   "confermata",
   "annullata",
   "no_show",
+  // richiesta che l'attività deve ancora accettare: l'orario è già bloccato
+  "in_attesa",
 ]);
 export const tipoNotifica = pgEnum("tipo_notifica", [
   "conferma",
   "promemoria",
   "disdetta",
   "spostamento",
+  "richiesta",
+  "rifiuto",
 ]);
 export const destinatarioNotifica = pgEnum("destinatario_notifica", [
   "cliente",
@@ -81,6 +85,8 @@ export const attivita = pgTable("attivita", {
   accordoAccettatoIl: istante("accordo_accettato_il"),
   // fino a quante ore prima il cliente può disdire o spostare
   preavvisoOre: integer("preavviso_ore").notNull().default(24),
+  // le prenotazioni online vanno accettate a mano
+  confermaManuale: boolean("conferma_manuale").notNull().default(false),
   // vuoto = mai attivato un abbonamento a pagamento
   abbonamentoFinoAl: istante("abbonamento_fino_al"),
   creatoIl: istante("creato_il").notNull().defaultNow(),
@@ -318,6 +324,9 @@ export const prenotazioni = pgTable(
     creataIl: istante("creata_il").notNull().defaultNow(),
     disdettaClienteIl: istante("disdetta_cliente_il"),
     spostataClienteIl: istante("spostata_cliente_il"),
+    // richiesta non accettata, o rimasta senza risposta fino all'orario
+    rifiutataIl: istante("rifiutata_il"),
+    scadutaIl: istante("scaduta_il"),
   },
   (t) => [
     unique().on(t.attivitaId, t.id),

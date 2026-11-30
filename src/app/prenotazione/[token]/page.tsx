@@ -9,6 +9,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { InAttesa } from "../../richieste";
 import { PaginaCliente } from "../../testata";
 import { Modulo } from "./modulo";
 
@@ -45,6 +46,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
           Prenotazione spostata ✓
         </p>
       )}
+      {p.stato === "in_attesa" && p.inizio > adesso && <InAttesa spostata={fatto === "spostata"} />}
       <h2 className="text-xl font-bold tracking-tight">La tua prenotazione</h2>
       <div className="carta border-l-6 !border-l-arancio">
         <p className={`text-lg font-semibold ${p.stato === "annullata" ? "line-through opacity-60" : ""}`}>
@@ -69,7 +71,11 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
       <PaginaCliente attivita={c.attivita}>
         {riepilogo}
         <p role="status">
-          {p.stato === "annullata"
+          {p.rifiutataIl
+            ? `${c.attivita.nome} non ha potuto accettare la richiesta.`
+            : p.scadutaIl || (p.stato === "in_attesa" && p.inizio <= adesso)
+              ? "La richiesta è scaduta senza conferma."
+              : p.stato === "annullata"
             ? "Questa prenotazione è annullata."
             : p.inizio <= adesso || p.stato !== "confermata"
               ? "Questa prenotazione è già passata."
@@ -104,7 +110,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
         {disdetta}
         <p className="text-center text-sm text-tenue">
           Puoi farlo fino a{" "}
-          {c.attivita.preavvisoOre
+          {p.stato === "confermata" && c.attivita.preavvisoOre
             ? `${c.attivita.preavvisoOre} ore prima`
             : "quando inizia"}
           . Conserva questo link.
@@ -113,6 +119,11 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
     );
   }
 
+  // cosa succede spostando, se l'attività conferma a mano
+  const avvertenza =
+    c.attivita.confermaManuale || p.stato === "in_attesa"
+      ? " Il nuovo orario dovrà essere confermato."
+      : "";
   const indietro = (
     <Link className="torna self-start" href={base}>
       ← Lascia com&apos;è
@@ -141,7 +152,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
             azione="sposta"
             campi={{ token, data: d.id }}
             testo={quando(d.inizio)}
-            conferma={`Spostare la prenotazione a ${quando(d.inizio)}?`}
+            conferma={`Spostare la prenotazione a ${quando(d.inizio)}?${avvertenza}`}
           />
         ))}
       </PaginaCliente>
@@ -206,7 +217,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
           azione="sposta"
           campi={{ token, inizio: nuovo.inizio.toISOString() }}
           testo={`Sposta alle ${oraRoma(nuovo.inizio)}`}
-          conferma={`Spostare la prenotazione a ${quando(nuovo.inizio)}?`}
+          conferma={`Spostare la prenotazione a ${quando(nuovo.inizio)}?${avvertenza}`}
         />
       )}
     </PaginaCliente>

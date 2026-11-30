@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { CopiaLink } from "../copia-link";
+import { Esito } from "../richieste";
 import { Trappola } from "../trappola";
 import { prenota, type Stato } from "./azioni";
 
@@ -22,6 +23,9 @@ export function Modulo(props: {
   riepilogo: string;
   disponibile: boolean;
   ritorno: string;
+  attivita: string;
+  /** L'attività accetta le richieste a mano. */
+  confermaManuale: boolean;
 } & (
   | { servizio: string; inizio: string }
   // iscrizione a una data di gruppo
@@ -36,15 +40,7 @@ export function Modulo(props: {
   if (esito?.ok) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span
-            aria-hidden
-            className="grid h-16 w-16 place-items-center rounded-full bg-blu text-3xl text-white"
-          >
-            ✓
-          </span>
-          <p className="text-2xl font-bold">Prenotazione confermata</p>
-        </div>
+        <Esito inAttesa={Boolean(esito.inAttesa)} attivita={props.attivita} />
         <div className="carta">
           <p className="text-lg font-semibold">{props.riepilogo}</p>
           <p className="text-tenue">
@@ -56,7 +52,7 @@ export function Modulo(props: {
           Per spostare o disdire usa il tuo link personale. Conservalo.
         </p>
         <Link className="bottone" href={`/prenotazione/${esito.token}`}>
-          Gestisci la prenotazione
+          {esito.inAttesa ? "Controlla la richiesta" : "Gestisci la prenotazione"}
         </Link>
         <CopiaLink
           percorso={`/prenotazione/${esito.token}`}
@@ -159,8 +155,11 @@ export function Modulo(props: {
         </Link>
         . Non scrivere dati sulla salute.
       </p>
+      {props.confermaManuale && (
+        <p className="text-sm font-semibold">La prenotazione vale dopo la conferma dell&apos;attività.</p>
+      )}
       <button disabled={inCorso} className="bottone mt-2">
-        {inCorso ? "Prenoto…" : "Conferma prenotazione"}
+        {inCorso ? "Invio…" : props.confermaManuale ? "Invia la richiesta" : "Conferma prenotazione"}
       </button>
     </form>
   );

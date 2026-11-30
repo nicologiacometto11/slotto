@@ -2,7 +2,7 @@
 import { oggiRoma, oraRoma } from "./tempo";
 
 export type DatiMessaggio = {
-  tipo: "conferma" | "promemoria" | "disdetta" | "spostamento";
+  tipo: "conferma" | "promemoria" | "disdetta" | "spostamento" | "richiesta" | "rifiuto";
   destinatario: "cliente" | "attivita";
   attivita: {
     nome: string;
@@ -18,6 +18,10 @@ export type DatiMessaggio = {
   token: string;
   /** Per le disdette: l'ha chiesta il cliente. */
   dalCliente: boolean;
+  /** La richiesta da confermare viene da uno spostamento. */
+  spostata?: boolean;
+  /** Il rifiuto è una scadenza: nessuno ha risposto. */
+  scaduta?: boolean;
   /** Indirizzo di Slotto, senza barra finale. */
   sito: string;
 };
@@ -154,6 +158,13 @@ export function componi(d: DatiMessaggio) {
       conferma: ["Prenotazione confermata", "La tua prenotazione è confermata."],
       promemoria: ["Promemoria", "Ti ricordiamo la tua prenotazione."],
       spostamento: ["Prenotazione spostata", "La tua prenotazione è stata spostata. Ecco i nuovi dati."],
+      richiesta: [
+        "Richiesta ricevuta",
+        `${nome} deve ancora confermarla: ti scriviamo appena risponde.`,
+      ],
+      rifiuto: d.scaduta
+        ? ["Richiesta scaduta", `${nome} non ha risposto in tempo: la prenotazione non è confermata.`]
+        : ["Richiesta non accettata", `${nome} non ha potuto accettare la tua richiesta.`],
       disdetta: d.dalCliente
         ? ["Prenotazione disdetta", "Hai disdetto questa prenotazione."]
         : ["Prenotazione annullata", `${nome} ha annullato questa prenotazione.`],
@@ -170,9 +181,12 @@ export function componi(d: DatiMessaggio) {
         d.attivita.telefono && `Telefono: ${d.attivita.telefono}`,
       ]),
       link:
-        d.tipo === "disdetta"
+        d.tipo === "disdetta" || d.tipo === "rifiuto"
           ? { testo: "Prenota di nuovo", url: `${d.sito}/${d.attivita.slug}` }
-          : { testo: "Sposta o disdici", url: `${d.sito}/prenotazione/${d.token}` },
+          : {
+              testo: d.tipo === "richiesta" ? "Controlla la richiesta" : "Sposta o disdici",
+              url: `${d.sito}/prenotazione/${d.token}`,
+            },
     });
   }
 
@@ -181,6 +195,8 @@ export function componi(d: DatiMessaggio) {
     promemoria: "Promemoria",
     spostamento: "Prenotazione spostata",
     disdetta: "Disdetta",
+    richiesta: d.spostata ? "Spostamento da confermare" : "Richiesta da confermare",
+    rifiuto: "Richiesta non accettata",
   }[d.tipo];
   return email({
     oggetto: `${titolo}: ${d.cliente.nome}, ${breve.format(d.inizio)} ${oraRoma(d.inizio)}`,

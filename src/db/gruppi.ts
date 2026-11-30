@@ -315,6 +315,7 @@ export async function prenotaGruppo(
         return { ok: false, motivo: "limite" };
 
       const clienteId = await schedaCliente(tx, attivitaId, controllo.cliente);
+      const inAttesa = !manuale && c.attivita.confermaManuale;
       const [prenotazione] = await tx
         .insert(s.prenotazioni)
         .values({
@@ -323,6 +324,7 @@ export async function prenotaGruppo(
           clienteId,
           nPartecipanti: partecipanti,
           note: controllo.cliente.note,
+          stato: inAttesa ? "in_attesa" : "confermata",
         })
         .returning({ id: s.prenotazioni.id, token: s.prenotazioni.tokenDisdetta });
 
@@ -330,12 +332,12 @@ export async function prenotaGruppo(
       await accoda(tx, {
         attivitaId,
         prenotazioneId: prenotazione.id,
-        tipo: "conferma",
+        tipo: inAttesa ? "richiesta" : "conferma",
         avvisaAttivita: !manuale,
-        inizio: data.inizio,
+        inizio: inAttesa ? undefined : data.inizio,
         adesso,
       });
-      return { ok: true, inizio: data.inizio, token: prenotazione.token };
+      return { ok: true, inizio: data.inizio, token: prenotazione.token, inAttesa };
     }),
   );
 }
@@ -381,7 +383,7 @@ export async function annullaSessione(
         and(
           eq(s.prenotazioni.attivitaId, attivitaId),
           eq(s.prenotazioni.appuntamentoId, id),
-          eq(s.prenotazioni.stato, "confermata"),
+          inArray(s.prenotazioni.stato, ["confermata", "in_attesa"]),
         ),
       )
       .returning({ id: s.prenotazioni.id });

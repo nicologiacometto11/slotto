@@ -17,6 +17,7 @@ import {
 import type { Errori } from "@/lib/prenotazione";
 import { oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
 import { Passi } from "../passi";
+import { Esito, InAttesa } from "../richieste";
 import { PaginaCliente } from "../testata";
 import {
   euro,
@@ -55,15 +56,10 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
   if (fatta) {
     return (
       <div role="status" className="flex flex-col gap-4">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <span
-            aria-hidden
-            className="grid h-16 w-16 place-items-center rounded-full bg-blu text-3xl text-white"
-          >
-            ✓
-          </span>
-          <p className="text-2xl font-bold">Prenotazione confermata</p>
-        </div>
+        <Esito
+          inAttesa={stato.attivita.confermaManuale}
+          attivita={stato.attivita.nome}
+        />
         <div className="carta">
           <p className="text-lg font-semibold">{props.riepilogo}</p>
           <p className="text-tenue">
@@ -75,7 +71,7 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
           Per spostare o disdire usa il tuo link personale. Conservalo.
         </p>
         <Link className="bottone" href={`/prenotazione/${fatta.id}`}>
-          Gestisci la prenotazione
+          {stato.attivita.confermaManuale ? "Controlla la richiesta" : "Gestisci la prenotazione"}
         </Link>
         <Link className="torna self-center" href="/demo">
           ← Torna all&apos;inizio
@@ -159,7 +155,12 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
         </Link>
         . Non scrivere dati sulla salute.
       </p>
-      <button className="bottone mt-2">Conferma prenotazione</button>
+      {stato.attivita.confermaManuale && (
+        <p className="text-sm font-semibold">La prenotazione vale dopo la conferma dell&apos;attività.</p>
+      )}
+      <button className="bottone mt-2">
+        {stato.attivita.confermaManuale ? "Invia la richiesta" : "Conferma prenotazione"}
+      </button>
     </form>
   );
 }
@@ -356,6 +357,9 @@ export function Prenotazione({ id }: { id: string }) {
           Prenotazione spostata ✓
         </p>
       )}
+      {p.stato === "in_attesa" && p.inizio > adesso && (
+        <InAttesa spostata={query.get("fatto") === "spostata"} />
+      )}
       <h2 className={titoletto}>La tua prenotazione</h2>
       <div className="carta border-l-6 !border-l-arancio">
         <p className={`text-lg font-semibold ${p.stato === "annullata" ? "line-through opacity-60" : ""}`}>
@@ -375,7 +379,9 @@ export function Prenotazione({ id }: { id: string }) {
       <Pagina>
         {riepilogo}
         <p role="status">
-          {p.stato === "annullata"
+          {p.rifiutataIl
+            ? `${stato.attivita.nome} non ha potuto accettare la richiesta.`
+            : p.stato === "annullata"
             ? "Questa prenotazione è annullata."
             : p.inizio <= adesso || p.stato !== "confermata"
               ? "Questa prenotazione è già passata."
@@ -413,7 +419,7 @@ export function Prenotazione({ id }: { id: string }) {
         {disdetta}
         <p className="text-center text-sm text-tenue">
           Puoi farlo fino a{" "}
-          {stato.attivita.preavvisoOre
+          {p.stato === "confermata" && stato.attivita.preavvisoOre
             ? `${stato.attivita.preavvisoOre} ore prima`
             : "quando inizia"}
           . Conserva questo link.
@@ -423,7 +429,11 @@ export function Prenotazione({ id }: { id: string }) {
   }
 
   const spostaA = (nuovo: { inizio: Date } | { dataId: string }, descrizione: string) => {
-    if (!window.confirm(`Spostare la prenotazione a ${descrizione}?`)) return;
+    const avvertenza =
+      stato.attivita.confermaManuale || p.stato === "in_attesa"
+        ? " Il nuovo orario dovrà essere confermato."
+        : "";
+    if (!window.confirm(`Spostare la prenotazione a ${descrizione}?${avvertenza}`)) return;
     const dopo = sposta(stato, id, nuovo, adesso);
     if (!dopo) return window.alert("Questo orario non è più disponibile.");
     cambia(dopo);

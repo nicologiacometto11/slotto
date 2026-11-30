@@ -14,6 +14,8 @@ import {
   type Prenotazione,
   prenota,
   prenotaGruppo,
+  richieste,
+  rispondi,
   segnaPresenza,
   servizioDi,
   type Sessione,
@@ -81,10 +83,13 @@ function Prenotato({ voce: v, servizio = true }: { voce: Prenotazione; servizio?
         <Etichetta tono="errore">
           {v.disdettaClienteIl
             ? `Disdetta dal cliente il ${quando(v.disdettaClienteIl)}`
-            : "Annullata"}
+            : v.rifiutataIl
+              ? "Richiesta rifiutata"
+              : "Annullata"}
         </Etichetta>
       )}
-      {v.stato === "confermata" && v.spostataClienteIl && (
+      {v.stato === "in_attesa" && <Etichetta tono="avviso">Da confermare</Etichetta>}
+      {(v.stato === "confermata" || v.stato === "in_attesa") && v.spostataClienteIl && (
         <Etichetta tono="avviso">Spostata dal cliente il {quando(v.spostataClienteIl)}</Etichetta>
       )}
       {v.stato === "no_show" && <Etichetta tono="avviso">Non si è presentato</Etichetta>}
@@ -105,6 +110,21 @@ function Prenotato({ voce: v, servizio = true }: { voce: Prenotazione; servizio?
             classe="text-blu-testo"
             fai={() => cambia(segnaPresenza(stato, v.id, true))}
           />
+        )}
+        {v.stato === "in_attesa" && v.inizio > adesso && (
+          <>
+            <Azione
+              testo="Accetta"
+              classe="!border-blu !bg-blu text-white"
+              fai={() => cambia(rispondi(stato, v.id, true, adesso))}
+            />
+            <Azione
+              testo="Rifiuta"
+              classe="text-errore"
+              conferma={`Rifiutare la richiesta di ${v.nome} alle ${oraRoma(v.inizio)}? L'orario torna libero.`}
+              fai={() => cambia(rispondi(stato, v.id, false, adesso))}
+            />
+          </>
         )}
         {v.stato === "confermata" && (
           <>
@@ -231,6 +251,20 @@ export function Agenda() {
     <>
       <Intestazione titolo="Agenda" attivita={stato.attivita.nome} />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-4">
+        {richieste(stato, adesso).length > 0 && (
+          <section aria-label="Da confermare" className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold">Da confermare ({richieste(stato, adesso).length})</h2>
+            <ul className="flex flex-col gap-2">
+              {richieste(stato, adesso).map((v) => (
+                <li key={v.id} className="carta flex flex-col gap-1 !border-arancio">
+                  <p className="font-extrabold first-letter:uppercase">{quando(v.inizio)}</p>
+                  <Prenotato voce={v} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <div className="flex rounded-xl bg-lieve p-1 font-semibold">
           {(
             [

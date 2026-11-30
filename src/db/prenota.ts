@@ -20,7 +20,7 @@ export type Richiesta = {
 
 export type Esito =
   // `token` è il segreto del link con cui il cliente disdice o sposta
-  | { ok: true; inizio: Date; token: string }
+  | { ok: true; inizio: Date; token: string; inAttesa?: boolean }
   | { ok: false; motivo: "occupato" }
   // troppe prenotazioni future con lo stesso telefono
   | { ok: false; motivo: "limite" }
@@ -115,9 +115,12 @@ export async function creaPrenotazione(
           .insert(s.appuntamenti)
           .values({ attivitaId, servizioId, inizio, fine: slot.fine })
           .returning({ id: s.appuntamenti.id });
+        // quelle inserite da chi gestisce sono già accettate
+        const inAttesa = !manuale && c.attivita.confermaManuale;
         const [prenotazione] = await tx
           .insert(s.prenotazioni)
           .values({
+            stato: inAttesa ? "in_attesa" : "confermata",
             attivitaId,
             appuntamentoId: appuntamento.id,
             clienteId,
@@ -136,13 +139,14 @@ export async function creaPrenotazione(
         await accoda(tx, {
           attivitaId,
           prenotazioneId: prenotazione.id,
-          tipo: "conferma",
+          tipo: inAttesa ? "richiesta" : "conferma",
           // ciò che il titolare inserisce da sé non serve segnalarglielo
           avvisaAttivita: !manuale,
-          inizio,
+          // il promemoria si programma solo per ciò che è confermato
+          inizio: inAttesa ? undefined : inizio,
           adesso,
         });
-        return { ok: true, inizio, token: prenotazione.token };
+        return { ok: true, inizio, token: prenotazione.token, inAttesa };
       }),
   );
 }

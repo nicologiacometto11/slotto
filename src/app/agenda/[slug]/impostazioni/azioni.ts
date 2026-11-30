@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
-import { salvaPreavviso } from "@/db/gestione";
+import { salvaConferma, salvaPreavviso } from "@/db/gestione";
 import * as orari from "@/db/orari";
 import * as risorse from "@/db/risorse";
 import * as servizi from "@/db/servizi";
@@ -55,6 +55,7 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
     "attiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: true }),
     "disattiva-risorsa": () => risorse.modificaRisorsa(db, a, id, { attiva: false }),
     preavviso: () => salvaPreavviso(db, a, testo("ore")),
+    conferma: () => salvaConferma(db, a, testo("conferma")),
     "nuova-fascia": () =>
       orari.aggiungiFascia(
         db,

@@ -10,6 +10,8 @@ import {
   prenota,
   prenotaGruppo,
   prenotazioniNelPeriodo,
+  richieste,
+  rispondi,
   sessioni,
   sposta,
   statoIniziale,
@@ -86,6 +88,19 @@ describe("demo", () => {
     const p = stato.prenotazioni.find((x) => x.id === id)!;
     expect(modificabile(stato, p, ADESSO)).toBe(true);
     expect(modificabile(stato, p, alle("11:00"))).toBe(false);
+  });
+
+  it("confermando a mano la richiesta resta in attesa finché non si risponde", () => {
+    const base = statoIniziale(ADESSO);
+    const manuale = { ...base, attivita: { ...base.attivita, confermaManuale: true } };
+    const { stato: s, id } = prenotato(manuale, "12:00", ["sara"]);
+    expect(richieste(s, ADESSO).map((p) => p.id)).toEqual([id]);
+    expect(rispondi(s, id, true, ADESSO).prenotazioni.at(-1)!.stato).toBe("confermata");
+    const no = rispondi(s, id, false, ADESSO);
+    expect(no.prenotazioni.at(-1)).toMatchObject({ stato: "annullata", rifiutataIl: ADESSO });
+    const accettata = rispondi(s, id, true, ADESSO);
+    const spostata = sposta(accettata, id, { inizio: alle("12:30") }, ADESSO)!;
+    expect(richieste(spostata, ADESSO)).toHaveLength(1);
   });
 
   it("le iscrizioni al gruppo consumano i posti e annullare la data le annulla", () => {

@@ -29,6 +29,8 @@ export async function leggiPerToken(db: Db, token: string, adesso: Date) {
       fine: s.appuntamenti.fine,
       servizioId: s.appuntamenti.servizioId,
       nome: s.clienti.nome,
+      rifiutataIl: s.prenotazioni.rifiutataIl,
+      scadutaIl: s.prenotazioni.scadutaIl,
       slug: s.attivita.slug,
     })
     .from(s.prenotazioni)
@@ -44,10 +46,11 @@ export async function leggiPerToken(db: Db, token: string, adesso: Date) {
     ...r,
     c,
     servizio,
+    // una richiesta non ancora accettata si può ritirare fino all'ultimo
     modificabile:
-      r.stato === "confermata" &&
       mancano > 0 &&
-      mancano >= c.attivita.preavvisoOre * ORA_MS,
+      (r.stato === "in_attesa" ||
+        (r.stato === "confermata" && mancano >= c.attivita.preavvisoOre * ORA_MS)),
   };
 }
 
@@ -103,13 +106,16 @@ export function spostaDaCliente(
         const gruppo = p.servizio.capienzaMax > 1;
         if (gruppo !== "data" in a) throw new NonDisponibile();
 
+        // il nuovo orario va approvato, se l'attività conferma a mano
+        const inAttesa = p.c.attivita.confermaManuale || p.stato === "in_attesa";
+        const stato = inAttesa ? ("in_attesa" as const) : ("confermata" as const);
         const avvisa = (inizio: Date) =>
           accoda(tx, {
             attivitaId,
             prenotazioneId: p.id,
-            tipo: "spostamento",
+            tipo: inAttesa ? "richiesta" : "spostamento",
             avvisaAttivita: true,
-            inizio,
+            inizio: inAttesa ? undefined : inizio,
             adesso,
           });
         const questa = and(
@@ -144,11 +150,11 @@ export function spostaDaCliente(
             throw new NonDisponibile();
           await tx
             .update(s.prenotazioni)
-            .set({ appuntamentoId: data.id, spostataClienteIl: adesso })
+            .set({ appuntamentoId: data.id, spostataClienteIl: adesso, stato })
             .where(questa);
           await occupaPartecipanti(tx, attivitaId, p.id, data, p.nPartecipanti, prima);
           await avvisa(data.inizio);
-          return { ok: true, inizio: data.inizio, token };
+          return { ok: true, inizio: data.inizio, token, inAttesa };
         }
 
         const { inizio } = a;
@@ -164,7 +170,7 @@ export function spostaDaCliente(
           .returning({ id: s.appuntamenti.id });
         await tx
           .update(s.prenotazioni)
-          .set({ appuntamentoId: nuovo.id, spostataClienteIl: adesso })
+          .set({ appuntamentoId: nuovo.id, spostataClienteIl: adesso, stato })
           .where(questa);
         await occupaSlot(tx, {
           attivitaId,
@@ -183,7 +189,7 @@ export function spostaDaCliente(
             ),
           );
         await avvisa(inizio);
-        return { ok: true, inizio, token };
+        return { ok: true, inizio, token, inAttesa };
       });
     } catch (e) {
       if (e instanceof NonDisponibile) return OCCUPATO;
@@ -202,6 +208,20 @@ export async function salvaPreavviso(
   await db
     .update(s.attivita)
     .set({ preavvisoOre: n })
+    .where(eq(s.attivita.id, attivitaId));
+  return OK;
+}
+
+export async function salvaConferma(
+  db: Db,
+  attivitaId: string,
+  scelta: string,
+): Promise<Risultato> {
+  if (scelta !== "automatica" && scelta !== "manuale")
+    return errore("Scegli come confermare le prenotazioni.");
+  await db
+    .update(s.attivita)
+    .set({ confermaManuale: scelta === "manuale" })
     .where(eq(s.attivita.id, attivitaId));
   return OK;
 }

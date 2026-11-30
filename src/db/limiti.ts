@@ -1,5 +1,5 @@
 // Protezioni contro lo spam.
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, sql, inArray } from "drizzle-orm";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
@@ -68,7 +68,7 @@ export async function troppeFuture(
     .where(
       and(
         eq(s.prenotazioni.attivitaId, attivitaId),
-        eq(s.prenotazioni.stato, "confermata"),
+        inArray(s.prenotazioni.stato, ["confermata", "in_attesa"]),
         gt(s.appuntamenti.inizio, adesso),
         sql`right(${s.clienti.telefono}, 9) = ${coda}`,
       ),

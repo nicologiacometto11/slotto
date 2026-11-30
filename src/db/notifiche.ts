@@ -12,7 +12,7 @@ const ATTESA_MS = 10 * 60_000;
 export type Evento = {
   attivitaId: string;
   prenotazioneId: string;
-  tipo: "conferma" | "spostamento" | "disdetta";
+  tipo: "conferma" | "spostamento" | "disdetta" | "richiesta" | "rifiuto";
   avvisaAttivita: boolean;
   /** Se c'è, si programma il promemoria. */
   inizio?: Date;
@@ -140,6 +140,8 @@ async function prepara(
       partecipanti: s.prenotazioni.nPartecipanti,
       note: s.prenotazioni.note,
       disdettaClienteIl: s.prenotazioni.disdettaClienteIl,
+      spostataClienteIl: s.prenotazioni.spostataClienteIl,
+      scadutaIl: s.prenotazioni.scadutaIl,
       inizio: s.appuntamenti.inizio,
       servizio: s.servizi.nome,
       cliente: s.clienti,
@@ -159,7 +161,9 @@ async function prepara(
   if (!d) return null;
   // all'attività si racconta cosa è successo; al cliente solo ciò che vale ancora
   if (riga.destinatario === "cliente") {
-    if ((riga.tipo === "disdetta") !== (d.stato === "annullata")) return null;
+    const chiusa = riga.tipo === "disdetta" || riga.tipo === "rifiuto";
+    if (chiusa !== (d.stato === "annullata")) return null;
+    if ((riga.tipo === "richiesta") !== (d.stato === "in_attesa") && !chiusa) return null;
     if (riga.tipo === "promemoria" && d.inizio <= adesso) return null;
   }
   const a =
@@ -184,6 +188,8 @@ async function prepara(
       cliente: { nome: d.cliente.nome, telefono: d.cliente.telefono, note: d.note },
       token: d.token,
       dalCliente: d.disdettaClienteIl !== null,
+      spostata: d.spostataClienteIl !== null,
+      scaduta: d.scadutaIl !== null,
       sito: postino.sito,
     }),
   };
