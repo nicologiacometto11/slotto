@@ -1,4 +1,5 @@
 // Pagina pubblica di prenotazione: servizio → giorno e ora → dati → conferma.
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -39,6 +40,18 @@ function Passi({ passo }: { passo: 1 | 2 | 3 }) {
       ))}
     </div>
   );
+}
+
+/** Titolo della pagina e dell'anteprima condivisa: il nome dell'attività. */
+export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
+  await connection();
+  const { slug } = await params;
+  const c = await leggiConfigurazione(getDb(), slug);
+  if (!c) return {};
+  return {
+    title: `Prenota da ${c.attivita.nome}`,
+    description: `Scegli servizio, giorno e ora: prenoti online da ${c.attivita.nome}.`,
+  };
 }
 
 async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
