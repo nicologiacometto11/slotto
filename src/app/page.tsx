@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GESTORE } from "@/lib/legale";
 import { PiedeLegale } from "./documento";
 import { Marchio } from "./semplice";
 import { SelettoreTema } from "./tema";
@@ -45,6 +46,13 @@ export default function Home() {
             <p className="text-tenue">{spiegazione}</p>
           </section>
         ))}
+        <section className="mt-5 flex flex-col items-center gap-3 text-center">
+          <h2 className="text-xl font-bold">Hai altre domande?</h2>
+          <p className="text-tenue">Contatta Slotto: ti rispondiamo via email.</p>
+          <a className="bottone-bordo break-all sm:!w-auto" href={`mailto:${GESTORE.email}`}>
+            {GESTORE.email}
+          </a>
+        </section>
       </main>
       <footer className="mx-auto flex w-full max-w-md flex-col gap-3 px-5 pb-8">
         <SelettoreTema />
