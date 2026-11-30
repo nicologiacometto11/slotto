@@ -8,6 +8,7 @@ import { conRitentativi } from "./conflitti";
 import { errore, idValido, OK, type Risultato } from "./esito";
 import { leggiSessioni, occupaPartecipanti } from "./gruppi";
 import { type Esito, occupaSlot } from "./prenota";
+import { accoda } from "./notifiche";
 import * as s from "./schema";
 import { leggiSlot } from "./slot";
 import type { Db } from "./tipi";
@@ -67,7 +68,8 @@ export function disdiciDaCliente(db: Db, token: string, adesso: Date): Promise<b
     const p = await bloccata(tx, token, adesso);
     if (!p) return false;
     const attivitaId = p.c.attivita.id;
-    if (!(await cambiaStato(tx, attivitaId, p.id, "annulla", adesso))) return false;
+    if (!(await cambiaStato(tx, attivitaId, p.id, "annulla", adesso, "cliente")))
+      return false;
     await tx
       .update(s.prenotazioni)
       .set({ disdettaClienteIl: adesso })
@@ -101,6 +103,15 @@ export function spostaDaCliente(
         const gruppo = p.servizio.capienzaMax > 1;
         if (gruppo !== "data" in a) throw new NonDisponibile();
 
+        const avvisa = (inizio: Date) =>
+          accoda(tx, {
+            attivitaId,
+            prenotazioneId: p.id,
+            tipo: "spostamento",
+            avvisaAttivita: true,
+            inizio,
+            adesso,
+          });
         const questa = and(
           eq(s.prenotazioni.attivitaId, attivitaId),
           eq(s.prenotazioni.id, p.id),
@@ -136,6 +147,7 @@ export function spostaDaCliente(
             .set({ appuntamentoId: data.id, spostataClienteIl: adesso })
             .where(questa);
           await occupaPartecipanti(tx, attivitaId, p.id, data, p.nPartecipanti, prima);
+          await avvisa(data.inizio);
           return { ok: true, inizio: data.inizio, token };
         }
 
@@ -170,6 +182,7 @@ export function spostaDaCliente(
               eq(s.appuntamenti.id, p.appuntamentoId),
             ),
           );
+        await avvisa(inizio);
         return { ok: true, inizio, token };
       });
     } catch (e) {

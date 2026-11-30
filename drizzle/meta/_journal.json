@@ -43,6 +43,13 @@
       "when": 1796045430691,
       "tag": "0005_telefono",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796050099727,
+      "tag": "0006_email",
+      "breakpoints": true
     }
   ]
 }

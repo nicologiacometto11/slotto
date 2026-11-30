@@ -126,6 +126,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Disdetta e spostamento** (`/prenotazione/[token]`): link personale mostrato alla conferma e copiabile dall'agenda; consentiti fino a N ore prima (predefinito 24, modificabile dall'attività). Lo spostamento mantiene link e, se libere, le stesse risorse, in un'unica transazione; solo stesso servizio. Con abbonamento scaduto si può solo disdire.
 - 30/11/2026 — **Dominio**: acquistato `slotto.eu` su Aruba (dominio con email, 5 caselle). `slotto.it` e `slotto.com` risultano di altri. I DNS si configurano con la messa online e le email (Resend).
 - 30/11/2026 — **Dati dell'attività** (`/agenda/[slug]/dati`): nome, indirizzo, telefono per i clienti (aggiunto allo schema) e logo; il link della pagina non si cambia. Loghi PNG/JPG fino a 2 MB nello spazio file pubblico `loghi` di Supabase Storage, caricati dal server con la secret key (`SUPABASE_SECRET_KEY`) dopo il controllo di accesso.
+- 30/11/2026 — **Email**: coda `notifiche` scritta nella stessa transazione della prenotazione, spedita subito dopo (`after`) e ripresa da `/api/email` (protetta da `CRON_SECRET`) o `npm run email:invia`; massimo 5 tentativi. Al cliente (se ha lasciato l'email): conferma, spostamento, disdetta/annullamento, promemoria 24 ore prima. Ai titolari, all'email di accesso: nuova prenotazione online, spostamento e disdetta del cliente. Mittente `info@slotto.eu` con il nome dell'attività. Per ricevere le risposte serve la casella su Aruba.
+- 30/11/2026 — **Promemoria online**: da decidere alla messa online come chiamare `/api/email` ogni 10 minuti (il piano gratuito di Vercel limita la frequenza dei cron; alternativa: cron di Supabase).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -141,7 +143,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 9. Calendario dei gruppi
 - [x] 10. Disdetta e spostamento dal link del cliente
 - [x] 11. Dati dell'attività: nome, indirizzo, telefono, logo
-- [ ] 8. Email di conferma e promemoria 24h
+- [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [ ] 12. Collaboratori e recupero password
 - [ ] 13. Grafica
 - [ ] 14. Protezioni (antispam, conferma email) e messa online

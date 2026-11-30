@@ -7,6 +7,7 @@ import { prenotaGruppo } from "@/db/gruppi";
 import { creaPrenotazione } from "@/db/prenota";
 import type { DatiCliente, Errori } from "@/lib/prenotazione";
 import { utenteCollegato } from "@/lib/sessione";
+import { spedisciDopo } from "@/lib/spedisci";
 import { oggiRoma } from "@/lib/tempo";
 
 export type Stato = { valori: DatiCliente; errori: Errori; avviso: string | null };
@@ -55,5 +56,6 @@ export async function inserisci(_precedente: Stato, form: FormData): Promise<Sta
     return esito.motivo === "dati"
       ? fallito(null, esito.errori)
       : fallito("Orario o scelta non più disponibili: controlla e riprova.");
+  spedisciDopo();
   redirect(`/agenda/${attivita.slug}?giorno=${oggiRoma(esito.inizio)}`);
 }

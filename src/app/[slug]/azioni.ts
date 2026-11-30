@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { prenotaGruppo } from "@/db/gruppi";
 import { creaPrenotazione, type Esito } from "@/db/prenota";
 import type { DatiCliente } from "@/lib/prenotazione";
+import { spedisciDopo } from "@/lib/spedisci";
 
 export type Stato = {
   valori: DatiCliente;
@@ -43,6 +44,7 @@ export async function prenota(_precedente: Stato, form: FormData): Promise<Stato
           },
           new Date(),
         );
+    spedisciDopo();
     return { valori, esito };
   } catch (errore) {
     console.error(errore);

@@ -1,0 +1,190 @@
+// Coda delle email. Si accoda nella stessa transazione della prenotazione; la
+// spedizione avviene dopo, e si può ripetere senza doppioni.
+import { and, eq, inArray, isNull, lt, lte, sql } from "drizzle-orm";
+import { componi } from "../lib/messaggi";
+import * as s from "./schema";
+import type { Db } from "./tipi";
+
+export const ORE_PROMEMORIA = 24;
+const MAX_TENTATIVI = 5;
+const ATTESA_MS = 10 * 60_000;
+
+export type Evento = {
+  attivitaId: string;
+  prenotazioneId: string;
+  tipo: "conferma" | "spostamento" | "disdetta";
+  avvisaAttivita: boolean;
+  /** Se c'è, si programma il promemoria. */
+  inizio?: Date;
+  adesso: Date;
+};
+
+export async function accoda(db: Db, e: Evento) {
+  const { attivitaId, prenotazioneId, tipo, adesso } = e;
+  // i messaggi al cliente non ancora partiti sono superati
+  if (tipo !== "conferma")
+    await db
+      .delete(s.notifiche)
+      .where(
+        and(
+          eq(s.notifiche.attivitaId, attivitaId),
+          eq(s.notifiche.prenotazioneId, prenotazioneId),
+          eq(s.notifiche.destinatario, "cliente"),
+          isNull(s.notifiche.inviataIl),
+        ),
+      );
+
+  const base = { attivitaId, prenotazioneId };
+  const righe: (typeof s.notifiche.$inferInsert)[] = [
+    { ...base, tipo, destinatario: "cliente", programmataPer: adesso },
+  ];
+  if (e.avvisaAttivita)
+    righe.push({ ...base, tipo, destinatario: "attivita", programmataPer: adesso });
+  if (e.inizio) {
+    const promemoria = new Date(e.inizio.getTime() - ORE_PROMEMORIA * 3_600_000);
+    if (promemoria > adesso)
+      righe.push({
+        ...base,
+        tipo: "promemoria",
+        destinatario: "cliente",
+        programmataPer: promemoria,
+      });
+  }
+  await db.insert(s.notifiche).values(righe);
+}
+
+export type Spedizione = {
+  /** Serve a non spedire due volte lo stesso messaggio. */
+  id: string;
+  a: string[];
+  nomeMittente: string;
+  oggetto: string;
+  testo: string;
+  html: string;
+};
+
+export type Postino = {
+  invia: (m: Spedizione) => Promise<void>;
+  sito: string;
+  titolari?: (attivitaId: string) => Promise<string[]>;
+  /** Limita a un'attività (nei test). */
+  attivitaId?: string;
+};
+
+/** Email di accesso dei titolari (tabella di Supabase Auth). */
+async function emailTitolari(db: Db, attivitaId: string) {
+  const righe: unknown = await db.execute(sql`
+    select u.email from membri m join auth.users u on u.id = m.utente_id
+    where m.attivita_id = ${attivitaId} and m.ruolo = 'titolare' and u.email is not null`);
+  return (righe as { email: string }[]).map((r) => r.email);
+}
+
+/** Spedisce i messaggi scaduti. */
+export async function inviaNotifiche(db: Db, adesso: Date, postino: Postino) {
+  const n = s.notifiche;
+  // prenotazione dei messaggi: chi arriva insieme non prende gli stessi
+  const daFare = db
+    .select({ id: n.id })
+    .from(n)
+    .where(
+      and(
+        isNull(n.inviataIl),
+        lte(n.programmataPer, adesso),
+        lt(n.tentativi, MAX_TENTATIVI),
+        postino.attivitaId ? eq(n.attivitaId, postino.attivitaId) : undefined,
+      ),
+    )
+    .orderBy(n.programmataPer)
+    .limit(50)
+    .for("update", { skipLocked: true });
+  const prese = await db
+    .update(n)
+    .set({
+      tentativi: sql`${n.tentativi} + 1`,
+      programmataPer: new Date(adesso.getTime() + ATTESA_MS),
+    })
+    .where(inArray(n.id, daFare))
+    .returning();
+
+  let spedite = 0;
+  let fallite = 0;
+  for (const riga of prese) {
+    const questa = and(eq(n.attivitaId, riga.attivitaId), eq(n.id, riga.id));
+    try {
+      const messaggio = await prepara(db, riga, adesso, postino);
+      if (!messaggio) {
+        await db.delete(n).where(questa); // non ha più senso o nessuno a cui scrivere
+        continue;
+      }
+      await postino.invia(messaggio);
+      await db.update(n).set({ inviataIl: adesso }).where(questa);
+      spedite++;
+    } catch (errore) {
+      console.error(`Email ${riga.id} non spedita:`, errore);
+      fallite++;
+    }
+  }
+  return { spedite, fallite };
+}
+
+async function prepara(
+  db: Db,
+  riga: typeof s.notifiche.$inferSelect,
+  adesso: Date,
+  postino: Postino,
+): Promise<Spedizione | null> {
+  const [d] = await db
+    .select({
+      stato: s.prenotazioni.stato,
+      token: s.prenotazioni.tokenDisdetta,
+      partecipanti: s.prenotazioni.nPartecipanti,
+      note: s.prenotazioni.note,
+      disdettaClienteIl: s.prenotazioni.disdettaClienteIl,
+      inizio: s.appuntamenti.inizio,
+      servizio: s.servizi.nome,
+      cliente: s.clienti,
+      attivita: s.attivita,
+    })
+    .from(s.prenotazioni)
+    .innerJoin(s.appuntamenti, eq(s.appuntamenti.id, s.prenotazioni.appuntamentoId))
+    .innerJoin(s.servizi, eq(s.servizi.id, s.appuntamenti.servizioId))
+    .innerJoin(s.clienti, eq(s.clienti.id, s.prenotazioni.clienteId))
+    .innerJoin(s.attivita, eq(s.attivita.id, s.prenotazioni.attivitaId))
+    .where(
+      and(
+        eq(s.prenotazioni.attivitaId, riga.attivitaId),
+        eq(s.prenotazioni.id, riga.prenotazioneId),
+      ),
+    );
+  if (!d) return null;
+  // all'attività si racconta cosa è successo; al cliente solo ciò che vale ancora
+  if (riga.destinatario === "cliente") {
+    if ((riga.tipo === "disdetta") !== (d.stato === "annullata")) return null;
+    if (riga.tipo === "promemoria" && d.inizio <= adesso) return null;
+  }
+  const a =
+    riga.destinatario === "cliente"
+      ? d.cliente.email
+        ? [d.cliente.email]
+        : []
+      : await (postino.titolari ?? ((id) => emailTitolari(db, id)))(riga.attivitaId);
+  if (!a.length) return null;
+
+  return {
+    id: riga.id,
+    a,
+    nomeMittente: d.attivita.nome,
+    ...componi({
+      tipo: riga.tipo,
+      destinatario: riga.destinatario,
+      attivita: d.attivita,
+      servizio: d.servizio,
+      inizio: d.inizio,
+      partecipanti: d.partecipanti,
+      cliente: { nome: d.cliente.nome, telefono: d.cliente.telefono, note: d.note },
+      token: d.token,
+      dalCliente: d.disdettaClienteIl !== null,
+      sito: postino.sito,
+    }),
+  };
+}

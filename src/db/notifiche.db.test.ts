@@ -1,0 +1,194 @@
+// Coda delle email: cosa si accoda e cosa si spedisce (con un postino finto).
+import { existsSync } from "node:fs";
+import { and, eq, isNull } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { afterAll, describe, expect, it } from "vitest";
+import { romaInUtc } from "../lib/tempo";
+import { cambiaStato, leggiAgenda } from "./agenda";
+import { leggiConfigurazione } from "./configurazione";
+import { creaAttivitaDemo, DEMO } from "./demo";
+import { disdiciDaCliente, spostaDaCliente } from "./gestione";
+import { annullaSessione, creaSessioni, leggiSessioni, prenotaGruppo } from "./gruppi";
+import { inviaNotifiche, type Spedizione } from "./notifiche";
+import { creaPrenotazione } from "./prenota";
+import * as s from "./schema";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+const client = postgres(process.env.DATABASE_URL!, { max: 1 });
+const db = drizzle(client);
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+class Annulla extends Error {}
+
+function inProva(fn: (tx: Tx) => Promise<void>) {
+  return expect(
+    db.transaction(async (tx) => {
+      await fn(tx);
+      throw new Annulla();
+    }),
+  ).rejects.toThrow(Annulla);
+}
+
+const adesso = new Date("2029-12-01T00:00:00Z");
+const martedi = "2030-01-15";
+const alle = (ora: string) => romaInUtc(martedi, ora)!;
+const giornoPrima = new Date(alle("10:00").getTime() - 24 * 3_600_000);
+
+async function prepara(tx: Tx) {
+  const slug = `prova-${crypto.randomUUID()}`;
+  await creaAttivitaDemo(tx, { ...DEMO.find((d) => d.slug === "ladearanch")!, slug });
+  const c = (await leggiConfigurazione(tx, slug))!;
+  const id = c.attivita.id;
+  const singola = c.servizi.find((x) => x.nome === "Lezione singola")!;
+  const prenota = async (email = "mario@example.com", manuale = false, quando = adesso) => {
+    const r = await creaPrenotazione(
+      tx,
+      {
+        slug,
+        servizioId: singola.id,
+        inizio: alle("10:00"),
+        cliente: { nome: "Mario Rossi", telefono: "3331234567", email, note: "" },
+      },
+      quando,
+      manuale ? { preferite: [] } : undefined,
+    );
+    if (!r.ok) throw new Error("prenotazione non riuscita");
+    return r.token;
+  };
+  const spedite: Spedizione[] = [];
+  const spedisci = async (quando = adesso, fallisce = false) => {
+    spedite.length = 0;
+    const esito = await inviaNotifiche(tx, quando, {
+      attivitaId: id,
+      sito: "https://slotto.eu",
+      titolari: async () => ["titolare@example.com"],
+      invia: async (m) => {
+        if (fallisce) throw new Error("posta giù");
+        spedite.push(m);
+      },
+    });
+    return esito;
+  };
+  const a = () => spedite.map((m) => `${m.a.join(",")} | ${m.oggetto.split(/[-:]/)[0].trim()}`).sort();
+  const inCoda = async () =>
+    (
+      await tx
+        .select()
+        .from(s.notifiche)
+        .where(and(eq(s.notifiche.attivitaId, id), isNull(s.notifiche.inviataIl)))
+    )
+      .map((n) => `${n.destinatario}:${n.tipo}`)
+      .sort();
+  return { slug, c, id, prenota, spedisci, spedite, a, inCoda };
+}
+
+describe("email", () => {
+  afterAll(() => client.end());
+
+  it("alla prenotazione online scrive a cliente e titolare, una volta sola", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      await x.prenota();
+      expect(await x.spedisci()).toEqual({ spedite: 2, fallite: 0 });
+      expect(x.a()).toEqual([
+        "mario@example.com | Prenotazione confermata",
+        "titolare@example.com | Nuova prenotazione",
+      ]);
+      expect(await x.spedisci()).toEqual({ spedite: 0, fallite: 0 });
+      expect(await x.inCoda()).toEqual(["cliente:promemoria"]);
+    }), 60_000);
+
+  it("inserita a mano: solo il cliente; senza email: nessun messaggio a lui", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      await x.prenota("mario@example.com", true);
+      await x.prenota("");
+      await x.spedisci();
+      expect(x.a()).toEqual([
+        "mario@example.com | Prenotazione confermata",
+        "titolare@example.com | Nuova prenotazione",
+      ]);
+    }), 60_000);
+
+  it("il promemoria parte 24 ore prima; non c'è se si prenota più tardi", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      await x.prenota();
+      await x.spedisci();
+      await x.spedisci(new Date(giornoPrima.getTime() - 60_000));
+      expect(x.spedite).toEqual([]);
+      await x.spedisci(giornoPrima);
+      expect(x.a()).toEqual(["mario@example.com | Promemoria"]);
+
+      const y = await prepara(tx);
+      await y.prenota("mario@example.com", false, new Date(giornoPrima.getTime() + 60_000));
+      expect(await y.inCoda()).not.toContain("cliente:promemoria");
+    }), 60_000);
+
+  it("disdetta del cliente: scrive a entrambi e toglie il promemoria", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      const token = await x.prenota();
+      await x.spedisci();
+      await disdiciDaCliente(tx, token, adesso);
+      await x.spedisci();
+      expect(x.a()).toEqual([
+        "mario@example.com | Prenotazione disdetta",
+        "titolare@example.com | Disdetta",
+      ]);
+      expect(await x.inCoda()).toEqual([]);
+    }), 60_000);
+
+  it("spostamento: un solo messaggio aggiornato e nuovo promemoria", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      const token = await x.prenota();
+      // spostata prima che la conferma partisse
+      await spostaDaCliente(tx, token, { inizio: alle("16:00") }, adesso);
+      await x.spedisci();
+      expect(x.a()).toEqual([
+        "mario@example.com | Prenotazione spostata",
+        "titolare@example.com | Nuova prenotazione",
+        "titolare@example.com | Prenotazione spostata",
+      ]);
+      await x.spedisci(giornoPrima);
+      expect(x.spedite).toEqual([]);
+      await x.spedisci(new Date(alle("16:00").getTime() - 24 * 3_600_000));
+      expect(x.spedite).toHaveLength(1);
+    }), 60_000);
+
+  it("annullata dall'attività (singola o data di gruppo): solo i clienti", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      await x.prenota();
+      await x.spedisci();
+      const [voce] = await leggiAgenda(tx, x.c, martedi, "2030-01-16");
+      await cambiaStato(tx, x.id, voce.id, "annulla", adesso);
+      await x.spedisci();
+      expect(x.a()).toEqual(["mario@example.com | Prenotazione annullata"]);
+
+      const gruppo = x.c.servizi.find((v) => v.capienzaMax > 1)!;
+      await creaSessioni(tx, x.c, { servizioId: gruppo.id, giorno: martedi, ora: "17:00", settimane: 1, preferite: [] }, adesso);
+      const [data] = await leggiSessioni(tx, x.c, alle("16:59"), alle("17:01"));
+      await prenotaGruppo(tx, { slug: x.slug, appuntamentoId: data.id, partecipanti: 1, cliente: { nome: "Lia", telefono: "3330000000", email: "lia@example.com", note: "" } }, adesso);
+      await x.spedisci();
+      await annullaSessione(tx, x.id, data.id, adesso);
+      await x.spedisci();
+      expect(x.a()).toEqual(["lia@example.com | Prenotazione annullata"]);
+    }), 60_000);
+
+  it("se l'invio fallisce riprova più tardi, al massimo cinque volte", () =>
+    inProva(async (tx) => {
+      const x = await prepara(tx);
+      await x.prenota("mario@example.com", true);
+      let quando = adesso;
+      for (let i = 0; i < 5; i++) {
+        expect(await x.spedisci(quando, true)).toEqual({ spedite: 0, fallite: 1 });
+        expect(await x.spedisci(quando)).toEqual({ spedite: 0, fallite: 0 });
+        quando = new Date(quando.getTime() + 11 * 60_000);
+      }
+      expect(await x.spedisci(quando)).toEqual({ spedite: 0, fallite: 0 });
+    }), 60_000);
+});

@@ -43,6 +43,11 @@ export const tipoNotifica = pgEnum("tipo_notifica", [
   "conferma",
   "promemoria",
   "disdetta",
+  "spostamento",
+]);
+export const destinatarioNotifica = pgEnum("destinatario_notifica", [
+  "cliente",
+  "attivita",
 ]);
 
 // --- Piattaforma ---
@@ -334,6 +339,8 @@ export const notifiche = pgTable(
     attivitaId: attivitaId(),
     prenotazioneId: uuid("prenotazione_id").notNull(),
     tipo: tipoNotifica("tipo").notNull(),
+    destinatario: destinatarioNotifica("destinatario").notNull().default("cliente"),
+    tentativi: integer("tentativi").notNull().default(0),
     programmataPer: istante("programmata_per").notNull(),
     inviataIl: istante("inviata_il"),
   },

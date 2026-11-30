@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+import { componi, type DatiMessaggio, mittente } from "./messaggi";
+
+const dati: DatiMessaggio = {
+  tipo: "conferma",
+  destinatario: "cliente",
+  attivita: { nome: "La Dea Ranch", indirizzo: "Via Roma 1", telefono: "011 123456", slug: "ladearanch" },
+  servizio: "Lezione singola",
+  inizio: new Date("2027-01-12T09:00:00Z"),
+  partecipanti: 1,
+  cliente: { nome: "Mario Rossi", telefono: "3331234567", note: "Preferisco Luna" },
+  token: "abc",
+  dalCliente: false,
+  sito: "https://slotto.eu",
+};
+
+describe("testi delle email", () => {
+  it("conferma al cliente: quando, dove e link personale", () => {
+    const m = componi(dati);
+    expect(m.oggetto).toBe("Prenotazione confermata - La Dea Ranch");
+    for (const t of ["martedì 12 gennaio", "10:00", "Lezione singola", "Via Roma 1", "011 123456", "https://slotto.eu/prenotazione/abc"])
+      expect(m.testo).toContain(t);
+    expect(m.testo).not.toContain("3331234567");
+  });
+
+  it("promemoria, spostamento e annullamento hanno oggetti diversi", () => {
+    expect(componi({ ...dati, tipo: "promemoria" }).oggetto).toMatch(/^Promemoria/);
+    expect(componi({ ...dati, tipo: "spostamento" }).oggetto).toMatch(/spostata/);
+    const dallAttivita = componi({ ...dati, tipo: "disdetta" });
+    expect(dallAttivita.testo).toContain("La Dea Ranch ha annullato");
+    expect(componi({ ...dati, tipo: "disdetta", dalCliente: true }).testo).toContain("Hai disdetto");
+    // da annullata non c'è più niente da gestire
+    expect(dallAttivita.testo).not.toContain("/prenotazione/abc");
+  });
+
+  it("avviso all'attività: dati del cliente e link all'agenda, non quello personale", () => {
+    const m = componi({ ...dati, destinatario: "attivita", partecipanti: 3 });
+    expect(m.oggetto).toBe("Nuova prenotazione: Mario Rossi, mar 12 gen 10:00");
+    for (const t of ["3331234567", "Preferisco Luna", "3 persone", "https://slotto.eu/agenda/ladearanch?giorno=2027-01-12"])
+      expect(m.testo).toContain(t);
+    expect(m.testo).not.toContain("/prenotazione/abc");
+  });
+
+  it("nell'HTML ciò che scrive il cliente resta testo", () => {
+    const m = componi({
+      ...dati,
+      destinatario: "attivita",
+      cliente: { ...dati.cliente, nome: "<img src=x>", note: '"><script>' },
+    });
+    expect(m.html).not.toContain("<img");
+    expect(m.html).not.toContain("<script");
+    expect(m.html).toContain("&lt;img");
+  });
+
+  it("il nome del mittente non può alterare l'indirizzo", () => {
+    expect(mittente('Pippo" <altro@x.it>\r\nBcc: y', "info@slotto.eu")).toBe(
+      '"Pippo altro@x.it Bcc: y tramite Slotto" <info@slotto.eu>',
+    );
+  });
+});

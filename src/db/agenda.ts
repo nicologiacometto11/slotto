@@ -2,6 +2,7 @@ import { and, asc, eq, gte, inArray, lt } from "drizzle-orm";
 import { romaInUtc } from "../lib/tempo";
 import type { leggiConfigurazione } from "./configurazione";
 import { idValido } from "./esito";
+import { accoda } from "./notifiche";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
@@ -79,6 +80,7 @@ export function cambiaStato(
   prenotazioneId: string,
   azione: Azione,
   adesso: Date,
+  origine: "attivita" | "cliente" = "attivita",
 ): Promise<boolean> {
   if (!idValido(prenotazioneId)) return Promise.resolve(false);
 
@@ -108,6 +110,13 @@ export function cambiaStato(
     if (!cambiate.length) return false;
 
     if (azione === "annulla") {
+      await accoda(tx, {
+        attivitaId,
+        prenotazioneId,
+        tipo: "disdetta",
+        avvisaAttivita: origine === "cliente",
+        adesso,
+      });
       // individuale: si libera tutto; gruppo: solo le risorse di questa persona
       await tx
         .update(s.occupazioni)

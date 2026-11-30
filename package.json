@@ -14,7 +14,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts",
     "db:admin": "tsx src/db/admin.ts",
-    "db:membro": "tsx src/db/membro.ts"
+    "db:membro": "tsx src/db/membro.ts",
+    "email:invia": "tsx src/db/invia.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -5,6 +5,7 @@ import { oggiRoma } from "../lib/tempo";
 import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
 import { conRitentativi } from "./conflitti";
+import { accoda } from "./notifiche";
 import * as s from "./schema";
 import { leggiSlot } from "./slot";
 import type { Db } from "./tipi";
@@ -125,6 +126,15 @@ export async function creaPrenotazione(
           servizio,
           slot,
           preferite,
+        });
+        await accoda(tx, {
+          attivitaId,
+          prenotazioneId: prenotazione.id,
+          tipo: "conferma",
+          // ciò che il titolare inserisce da sé non serve segnalarglielo
+          avvisaAttivita: !manuale,
+          inizio,
+          adesso,
         });
         return { ok: true, inizio, token: prenotazione.token };
       }),

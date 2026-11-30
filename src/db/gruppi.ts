@@ -9,6 +9,7 @@ import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
 import { conflitto, conRitentativi } from "./conflitti";
 import { idValido } from "./esito";
+import { accoda } from "./notifiche";
 import type { Esito, Manuale } from "./prenota";
 import * as s from "./schema";
 import { leggiAmmesse } from "./servizi";
@@ -322,6 +323,14 @@ export async function prenotaGruppo(
         .returning({ id: s.prenotazioni.id, token: s.prenotazioni.tokenDisdetta });
 
       await occupaPartecipanti(tx, attivitaId, prenotazione.id, data, partecipanti);
+      await accoda(tx, {
+        attivitaId,
+        prenotazioneId: prenotazione.id,
+        tipo: "conferma",
+        avvisaAttivita: !manuale,
+        inizio: data.inizio,
+        adesso,
+      });
       return { ok: true, inizio: data.inizio, token: prenotazione.token };
     }),
   );
@@ -361,12 +370,25 @@ export async function annullaSessione(
       return true;
     }
     await tx.update(s.appuntamenti).set({ annullatoIl: adesso }).where(questa);
-    await tx
+    const annullate = await tx
       .update(s.prenotazioni)
       .set({ stato: "annullata" })
       .where(
-        and(eq(s.prenotazioni.attivitaId, attivitaId), eq(s.prenotazioni.appuntamentoId, id)),
-      );
+        and(
+          eq(s.prenotazioni.attivitaId, attivitaId),
+          eq(s.prenotazioni.appuntamentoId, id),
+          eq(s.prenotazioni.stato, "confermata"),
+        ),
+      )
+      .returning({ id: s.prenotazioni.id });
+    for (const p of annullate)
+      await accoda(tx, {
+        attivitaId,
+        prenotazioneId: p.id,
+        tipo: "disdetta",
+        avvisaAttivita: false,
+        adesso,
+      });
     await tx
       .update(s.occupazioni)
       .set({ attiva: false })
