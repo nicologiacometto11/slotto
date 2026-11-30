@@ -22,21 +22,22 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
   // campo "risorsa" vuoto = tutta l'attività
   const risorsa = testo("risorsa") || null;
 
-  // un campo "q-<tipo>" per categoria: 0 o vuoto = non serve
+  // "serve" = gruppi spuntati; quantità e conteggio sono nelle opzioni avanzate
   const datiServizio = (): servizi.DatiServizio => ({
     nome: testo("nome"),
     durata: testo("durata"),
     pausa: testo("pausa"),
     prezzo: testo("prezzo"),
-    posti: testo("posti"),
+    posti: testo("posti") || "1",
     anticipoOre: testo("anticipo"),
-    requisiti: [...form.keys()]
-      .filter((k) => k.startsWith("q-") && Number(testo(k) || 0) !== 0)
-      .map((k) => ({
-        tipoId: k.slice(2),
-        quantita: Number(testo(k)),
-        per: testo(`per-${k.slice(2)}`) as servizi.Requisito["per"],
-      })),
+    requisiti: form.getAll("serve").map((valore) => {
+      const tipoId = String(valore);
+      return {
+        tipoId,
+        quantita: Number(testo(`q-${tipoId}`) || 1),
+        per: (testo(`per-${tipoId}`) || "sessione") as servizi.Requisito["per"],
+      };
+    }),
     ammesse: form.getAll("ammessa").map(String),
   });
 

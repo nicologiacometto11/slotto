@@ -21,21 +21,11 @@ const virgola = (n: number) => String(n).replace(".", ",");
 
 function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[] }) {
   const { c, servizio: s, ammesse } = props;
-  const numero = (
-    nome: string,
-    etichetta: string,
-    valore: string | number,
-    obbligatorio = false,
-  ) => (
+  const requisito = (tipoId: string) => s?.requisiti.find((x) => x.tipoId === tipoId);
+  const numero = (nome: string, etichetta: string, valore: string | number) => (
     <label className="flex flex-col gap-1">
       {etichetta}
-      <input
-        name={nome}
-        inputMode="decimal"
-        defaultValue={valore}
-        required={obbligatorio}
-        className={campo}
-      />
+      <input name={nome} inputMode="decimal" defaultValue={valore} className={campo} />
     </label>
   );
 
@@ -46,54 +36,75 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
         <input name="nome" defaultValue={s?.nome} required maxLength={80} className={campo} />
       </label>
       <div className="grid grid-cols-2 gap-2">
-        {numero("durata", "Durata (minuti)", s?.durataMinuti ?? 60, true)}
-        {numero("pausa", "Pausa dopo (minuti)", s?.bufferMinuti ?? 0)}
+        {numero("durata", "Durata (minuti)", s?.durataMinuti ?? 60)}
         {numero(
           "prezzo",
           "Prezzo in € (facoltativo)",
           s?.prezzoCentesimi != null ? virgola(s.prezzoCentesimi / 100) : "",
         )}
-        {numero("posti", "Posti (1 = individuale)", s?.capienzaMax ?? 1, true)}
-        {numero(
-          "anticipo",
-          "Anticipo minimo (ore)",
-          virgola((s?.anticipoMinimoMinuti ?? 0) / 60),
-        )}
       </div>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-1 font-medium">Cosa serve (0 = non serve)</legend>
-        {c.tipi.map((tipo) => {
-          const r = s?.requisiti.find((x) => x.tipoId === tipo.id);
-          return (
-            <div key={tipo.id} className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <input
-                  name={`q-${tipo.id}`}
-                  type="number"
-                  min={0}
-                  max={20}
-                  defaultValue={r?.quantita ?? 0}
-                  aria-label={`Quantità: ${tipo.nomePlurale}`}
-                  className={`${campo} max-w-20`}
-                />
-                <span className="flex-1">{tipo.nomePlurale}</span>
-                <select
-                  name={`per-${tipo.id}`}
-                  defaultValue={r?.per ?? "sessione"}
-                  aria-label={`${tipo.nomePlurale}: per`}
-                  className={`${campo} max-w-44`}
-                >
-                  <option value="sessione">per appuntamento</option>
-                  <option value="partecipante">per partecipante</option>
-                </select>
-              </div>
-              {tipo.risorse.length > 0 && (
-                <details>
-                  <summary className="cursor-pointer text-zinc-500">
-                    Solo alcuni (facoltativo)
-                  </summary>
-                  <div className="mt-1 flex flex-wrap gap-3">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 font-medium">Cosa serve per questo servizio?</legend>
+        {c.tipi.map((tipo) => (
+          <label key={tipo.id} className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="serve"
+              value={tipo.id}
+              defaultChecked={Boolean(requisito(tipo.id))}
+              className="h-5 w-5"
+            />
+            {tipo.nomeSingolare}
+          </label>
+        ))}
+      </fieldset>
+
+      <details>
+        <summary className="cursor-pointer text-zinc-500">Opzioni avanzate</summary>
+        <div className="mt-3 flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-2">
+            {numero("pausa", "Pausa dopo (minuti)", s?.bufferMinuti ?? 0)}
+            {numero("posti", "Posti (1 = individuale)", s?.capienzaMax ?? 1)}
+            {numero(
+              "anticipo",
+              "Anticipo minimo (ore)",
+              virgola((s?.anticipoMinimoMinuti ?? 0) / 60),
+            )}
+          </div>
+          <p className="text-zinc-500">
+            Le scelte qui sotto valgono solo per ciò che hai spuntato.
+          </p>
+          {c.tipi.map((tipo) => {
+            const r = requisito(tipo.id);
+            return (
+              <fieldset key={tipo.id} className="flex flex-col gap-2">
+                <legend className="mb-1 font-medium">{tipo.nomePlurale}</legend>
+                <div className="flex items-center gap-2">
+                  <label className="flex items-center gap-2">
+                    Quantità
+                    <input
+                      name={`q-${tipo.id}`}
+                      type="number"
+                      min={1}
+                      max={20}
+                      defaultValue={r?.quantita ?? 1}
+                      className={`${campo} max-w-20`}
+                    />
+                  </label>
+                  <select
+                    name={`per-${tipo.id}`}
+                    defaultValue={r?.per ?? "sessione"}
+                    aria-label={`${tipo.nomePlurale}: come si contano`}
+                    className={campo}
+                  >
+                    <option value="sessione">in tutto</option>
+                    <option value="partecipante">per ogni partecipante</option>
+                  </select>
+                </div>
+                {tipo.risorse.length > 0 && (
+                  <div className="flex flex-wrap gap-3">
+                    <span className="text-zinc-500">Solo:</span>
                     {tipo.risorse.map((x) => (
                       <label key={x.id} className="flex items-center gap-1">
                         <input
@@ -107,13 +118,13 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
                       </label>
                     ))}
                   </div>
-                  <p className="text-zinc-500">Nessuna spunta = vanno bene tutti.</p>
-                </details>
-              )}
-            </div>
-          );
-        })}
-      </fieldset>
+                )}
+              </fieldset>
+            );
+          })}
+          <p className="text-zinc-500">Nessun nome spuntato in «Solo» = vanno bene tutti.</p>
+        </div>
+      </details>
     </>
   );
 }
