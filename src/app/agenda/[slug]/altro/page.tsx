@@ -5,8 +5,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
+import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
 import { esci } from "../../../accedi/azioni";
+import { RiquadroAbbonamento } from "../../../riquadro-abbonamento";
 import { SelettoreTema } from "../../../tema";
 import { Modulo } from "../impostazioni/modulo";
 import { Intestazione } from "../intestazione";
@@ -79,6 +81,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
                 <button className="bottone">Salva</button>
               </Modulo>
             </section>
+
+            <RiquadroAbbonamento attivita={a} stato={statoAbbonamento(a, new Date())} />
           </>
         )}
 

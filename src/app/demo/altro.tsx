@@ -4,9 +4,11 @@
 // nella pagina del cliente.
 import Link from "next/link";
 import { useState } from "react";
+import { GIORNI_PROVA } from "@/lib/abbonamento";
 import { nuovoId, type Servizio, type Stato } from "@/lib/demo";
 import { Intestazione } from "../agenda/[slug]/intestazione";
 import { Pagina } from "../agenda/[slug]/pagina";
+import { RiquadroAbbonamento } from "../riquadro-abbonamento";
 import { SelettoreTema } from "../tema";
 import { Testata } from "../testata";
 import { Modulo, testo, useDemo } from "./comuni";
@@ -39,7 +41,7 @@ function Elimina(props: { testo: string; conferma: string; fai: () => void; clas
 }
 
 export function Altro({ ricomincia }: { ricomincia: () => void }) {
-  const { stato, cambia, vai } = useDemo();
+  const { stato, cambia, adesso, vai } = useDemo();
   const [copiato, setCopiato] = useState(false);
   const [salvato, setSalvato] = useState(false);
   return (
@@ -105,6 +107,19 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
             {salvato && <p role="status" className="text-sm text-blu-testo">Salvato ✓</p>}
           </Modulo>
         </section>
+
+        <RiquadroAbbonamento
+          attivita={{ nome: stato.attivita.nome, slug: "studio-chioma" }}
+          // come un'attività appena registrata
+          stato={{
+            tipo: "prova",
+            attivo: true,
+            fino: new Date(adesso.getTime() + GIORNI_PROVA * 86_400_000),
+          }}
+          chiudi={() =>
+            window.alert("Nella demo non si invia niente: nell'app vera si apre un'email per Slotto.")
+          }
+        />
 
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-tenue">Tema</h2>
