@@ -1,5 +1,6 @@
 // Agenda del titolare: vista del giorno o della settimana.
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
@@ -11,6 +12,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { aggiungiGiorni, lunedi, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
 import { esci } from "../../accedi/azioni";
 import { cambia } from "./azioni";
+import { LinkPubblico } from "./link-pubblico";
 import { Pulsante } from "./pulsante";
 
 type Voce = Awaited<ReturnType<typeof leggiAgenda>>[number];
@@ -86,6 +88,9 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
   const c = (await leggiConfigurazione(db, slug))!;
 
   const adesso = new Date();
+  // l'indirizzo con cui è stato raggiunto Slotto (computer o dominio online)
+  const richiesta = await headers();
+  const origine = `${richiesta.get("x-forwarded-proto") ?? "http"}://${richiesta.get("host")}`;
   const oggi = oggiRoma(adesso);
   const settimana = query.vista === "settimana";
   const giorno =
@@ -116,6 +121,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
       </header>
 
       <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
+      <LinkPubblico indirizzo={`${origine}/${slug}`} nome={c.attivita.nome} />
       {(!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
         <div className="rounded-2xl border border-teal-600 p-4 text-sm">
           <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>

@@ -120,6 +120,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Modulo servizi semplificato**: in vista solo nome, durata, prezzo e «cosa serve» a spunte (quantità 1); pausa, posti, anticipo, quantità, conteggio per partecipante e risorse ammesse in «Opzioni avanzate».
 - 30/11/2026 — **Eliminare persone e cose**: con conferma, solo se non hanno occupazioni attive (anche passate) e non sono le uniche ammesse da un servizio; altrimenti si disattivano. Sostituisce «le risorse non si cancellano».
 - 30/11/2026 — **Prenotazioni inserite a mano** (`/agenda/[slug]/prenota`): solo servizi individuali, in orario e non nel passato, senza anticipo minimo; risorse automatiche o scelte tra quelle libere. Non disponibili con abbonamento scaduto.
+- 30/11/2026 — **Link ai clienti**: in agenda un riquadro con il link della pagina pubblica (copia, invia, apri).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
