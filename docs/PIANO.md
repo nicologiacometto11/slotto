@@ -108,6 +108,9 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Agenda** (`/agenda/[slug]`): vista giorno e settimana; annullare libera le risorse (nei gruppi solo quelle della persona); «non si è presentato» solo a lezione iniziata, correggibile. Inserimento manuale e blocco orari in un passo successivo.
 - 30/11/2026 — **Privacy super admin**: il super admin crea e configura le attività ma non vede né modifica le agende dei clienti, salvo che sia aggiunto come membro (`npm run db:membro`). Vale per l'app (dal database i dati restano accessibili): da scrivere nell'informativa/accordo con i clienti.
 - 30/11/2026 — **Registrazione e abbonamento**: l'attività si registra da sola e configura servizi, risorse e orari in autonomia; per usare Slotto serve un abbonamento. Sostituisce la creazione degli account solo da parte del super admin. Da definire: periodo di prova, modalità di pagamento, prezzo, cosa succede senza abbonamento.
+- 30/11/2026 — **Abbonamento, prima versione**: prova gratuita di 14 giorni, poi abbonamento attivato a mano dal super admin (Stripe più avanti). Senza abbonamento la pagina pubblica non accetta prenotazioni; il titolare vede ancora l'agenda e non perde dati. Prezzo da definire.
+- 30/11/2026 — **Ordine dei lavori**: pannello del titolare (7), registrazione e abbonamento (7b), poi prenotazioni manuali e blocco orari (6b) ed email (8).
+- 30/11/2026 — **Risorse nel pannello**: le risorse si disattivano, non si cancellano; le prenotazioni future restano (con avviso). Una categoria si elimina solo se vuota e non richiesta da servizi.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -118,7 +121,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale (solo servizi individuali)
 - [x] 6. Login titolare + agenda (giorno/settimana, annulla, assente)
 - [ ] 6b. Inserimento manuale delle prenotazioni telefoniche + blocco orari
-- [ ] 7. Pannello di configurazione: servizi, risorse, orari
+- [ ] 7. Pannello di configurazione — [x] risorse e categorie, [ ] orari, [ ] servizi
+- [ ] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
 - [ ] 8. Email di conferma e promemoria 24h
 
 Prima di ogni passo: piano breve e conferma di Nicolò.
