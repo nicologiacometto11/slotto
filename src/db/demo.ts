@@ -70,7 +70,12 @@ export function creaAttivitaDemo(db: Db, demo: Demo): Promise<boolean> {
   return db.transaction(async (tx) => {
     const [a] = await tx
       .insert(s.attivita)
-      .values({ slug: demo.slug, nome: demo.nome })
+      // le attività di esempio non scadono
+      .values({
+        slug: demo.slug,
+        nome: demo.nome,
+        abbonamentoFinoAl: new Date("2100-01-01T00:00:00Z"),
+      })
       .onConflictDoNothing({ target: s.attivita.slug })
       .returning({ id: s.attivita.id });
     if (!a) return false;

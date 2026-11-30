@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getDb } from "@/db";
 import { leggiConfigurazione } from "@/db/configurazione";
 import { leggiSlot } from "@/db/slot";
+import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
 
@@ -38,6 +39,15 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   if (!c) notFound();
 
   const titolo = <h1 className="text-2xl font-bold">{c.attivita.nome}</h1>;
+  if (!statoAbbonamento(c.attivita, new Date()).attivo) {
+    return (
+      <>
+        {titolo}
+        <p>Le prenotazioni online non sono al momento disponibili. Contatta l&apos;attività.</p>
+      </>
+    );
+  }
+
   // per ora si prenotano solo i servizi individuali
   const prenotabili = c.servizi.filter((s) => s.attivo && s.capienzaMax === 1);
   const servizio = prenotabili.find((s) => s.id === testo(query.servizio));

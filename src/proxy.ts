@@ -25,4 +25,6 @@ export async function proxy(request: NextRequest) {
   return risposta;
 }
 
-export const config = { matcher: ["/agenda/:path*", "/accedi"] };
+export const config = {
+  matcher: ["/agenda/:path*", "/abbonamenti", "/accedi", "/registrati"],
+};

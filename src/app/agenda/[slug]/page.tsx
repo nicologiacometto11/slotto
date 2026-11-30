@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import { type Azione, leggiAgenda } from "@/db/agenda";
 import { leggiConfigurazione } from "@/db/configurazione";
+import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
 import { aggiungiGiorni, lunedi, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
 import { esci } from "../../accedi/azioni";
@@ -55,6 +56,27 @@ function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date
   );
 }
 
+function Abbonamento({ stato }: { stato: ReturnType<typeof statoAbbonamento> }) {
+  const scadenza = nomeGiorno(oggiRoma(stato.fino));
+  if (stato.tipo === "prova")
+    return (
+      <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+        Prova gratuita fino a {scadenza}.
+      </p>
+    );
+  if (stato.tipo === "scaduto")
+    return (
+      <p
+        role="alert"
+        className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+      >
+        Abbonamento scaduto: la pagina pubblica non accetta prenotazioni. I tuoi dati restano
+        qui. Contatta Slotto per attivarlo.
+      </p>
+    );
+  return null;
+}
+
 async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) {
   const utente = await utenteCollegato();
   const { slug } = await params;
@@ -92,6 +114,27 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
           <button className="text-sm text-zinc-500 underline">Esci</button>
         </form>
       </header>
+
+      <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
+      {(!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
+        <div className="rounded-2xl border border-teal-600 p-4 text-sm">
+          <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>
+          <ol className="list-decimal pl-5">
+            {[
+              ["impostazioni", "Risorse", c.tipi.some((t) => t.risorse.length)],
+              ["orari", "Orari di apertura", c.orari.length > 0],
+              ["servizi", "Servizi", c.servizi.length > 0],
+            ].map(([pagina, nome, fatto]) => (
+              <li key={String(pagina)}>
+                <Link className="text-teal-600 underline" href={`/agenda/${slug}/${pagina}`}>
+                  {nome}
+                </Link>
+                {fatto && " ✓"}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <nav className="flex flex-wrap gap-2">
         <Link href={link(giorno, false)} className={linguetta(!settimana)}>

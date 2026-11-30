@@ -1,0 +1,2 @@
+ALTER TABLE "attivita" ADD COLUMN "prova_fino_al" timestamp with time zone DEFAULT now() + interval '14 days' NOT NULL;--> statement-breakpoint
+ALTER TABLE "attivita" ADD COLUMN "abbonamento_fino_al" timestamp with time zone;

@@ -1,4 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
+import { statoAbbonamento } from "../lib/abbonamento";
 import { controllaCliente, type DatiCliente, type Errori } from "../lib/prenotazione";
 import { oggiRoma } from "../lib/tempo";
 import { leggiConfigurazione } from "./configurazione";
@@ -49,7 +50,8 @@ export async function creaPrenotazione(
     try {
       return await db.transaction(async (tx): Promise<Esito> => {
         const c = await leggiConfigurazione(tx, slug);
-        if (!c) return OCCUPATO;
+        // senza prova né abbonamento la pagina pubblica non accetta prenotazioni
+        if (!c || !statoAbbonamento(c.attivita, adesso).attivo) return OCCUPATO;
         const slot = (await leggiSlot(tx, c, servizioId, oggiRoma(inizio), adesso)).find(
           (x) => x.inizio.getTime() === inizio.getTime(),
         );

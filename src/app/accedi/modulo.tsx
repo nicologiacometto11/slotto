@@ -1,13 +1,18 @@
 "use client";
 
 import { useActionState } from "react";
-import { accedi } from "./azioni";
+import { accedi, registra } from "./azioni";
 
 const campo =
   "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
 
-export function Modulo() {
-  const [stato, invia, inCorso] = useActionState(accedi, { email: "", errore: null });
+export function Modulo({ nuovo = false }: { nuovo?: boolean }) {
+  const [stato, invia, inCorso] = useActionState(nuovo ? registra : accedi, {
+    email: "",
+    errore: null,
+  });
+
+  if (stato.messaggio) return <p role="status">{stato.messaggio}</p>;
 
   return (
     <form action={invia} className="flex flex-col gap-3">
@@ -27,7 +32,8 @@ export function Modulo() {
         <input
           name="password"
           type="password"
-          autoComplete="current-password"
+          autoComplete={nuovo ? "new-password" : "current-password"}
+          minLength={nuovo ? 8 : undefined}
           required
           className={campo}
         />
@@ -41,7 +47,7 @@ export function Modulo() {
         disabled={inCorso}
         className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60"
       >
-        {inCorso ? "Entro…" : "Accedi"}
+        {inCorso ? "Un attimo…" : nuovo ? "Crea account" : "Accedi"}
       </button>
     </form>
   );

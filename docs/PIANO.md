@@ -114,6 +114,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Orari nel pannello** (`/agenda/[slug]/orari`): fasce settimanali per apertura e per singola risorsa, senza sovrapposizioni; chiusure per tutta l'attività o una risorsa, a giornate o a ore. Le prenotazioni già prese non vengono annullate: sono elencate sotto la chiusura. Cambiare l'orario settimanale non tocca le prenotazioni esistenti (nessun avviso per ora). Le chiusure coprono il «blocco orari» del 6b.
 - 30/11/2026 — **Grafica**: rifinita in un passo dedicato, dopo le funzioni principali e prima di andare online, per tutte le pagine insieme. Le pagine attuali sono volutamente essenziali.
 - 30/11/2026 — **Servizi nel pannello** (`/agenda/[slug]/servizi`): si disattivano, non si cancellano; serve almeno una risorsa richiesta; un servizio con prenotazioni non passa da individuale a gruppo. Modificare un servizio non tocca le prenotazioni esistenti. I gruppi si possono definire ma non sono ancora prenotabili: manca il calendario dei gruppi (passo da pianificare).
+- 30/11/2026 — **Registrazione** (`/registrati` → `/agenda/nuova`): prima l'account (Supabase Auth), poi l'attività con indirizzo scelto; una sola attività da titolare per account. Pagine riservate di Slotto escluse dagli indirizzi. Abbonamenti gestiti in `/abbonamenti` (solo super admin): +1 o +12 mesi dalla scadenza più lontana, prova compresa. Le attività demo non scadono.
+- 30/11/2026 — **Conferma email**: in sviluppo disattivata in Supabase (l'invio incluso nel piano gratuito è molto limitato). **Prima di andare online**: SMTP con Resend, conferma email attiva, protezione antispam sulla registrazione, recupero password.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -125,7 +127,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 6. Login titolare + agenda (giorno/settimana, annulla, assente)
 - [ ] 6b. Inserimento manuale delle prenotazioni telefoniche (il blocco orari è nelle chiusure del passo 7)
 - [x] 7. Pannello di configurazione: risorse e categorie, orari e chiusure, servizi
-- [ ] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
+- [x] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
 - [ ] 8. Email di conferma e promemoria 24h
 
 Prima di ogni passo: piano breve e conferma di Nicolò.

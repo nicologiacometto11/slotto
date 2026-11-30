@@ -53,6 +53,11 @@ export const attivita = pgTable("attivita", {
   nome: text("nome").notNull(),
   logoUrl: text("logo_url"),
   indirizzo: text("indirizzo"),
+  provaFinoAl: istante("prova_fino_al")
+    .notNull()
+    .default(sql`now() + interval '14 days'`),
+  // vuoto = mai attivato un abbonamento a pagamento
+  abbonamentoFinoAl: istante("abbonamento_fino_al"),
   creatoIl: istante("creato_il").notNull().defaultNow(),
 }).enableRLS();
 

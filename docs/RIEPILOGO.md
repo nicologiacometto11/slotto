@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–7 fatti (fino al pannello completo). Prossimo: 7b (registrazione e abbonamento), poi 6b, 8; da pianificare calendario dei gruppi, grafica e messa online.
+**Avanzamento**: passi 1–7b fatti (fino a registrazione e abbonamento). Prossimo: 6b e 8 (email); da pianificare calendario dei gruppi, grafica e messa online.
