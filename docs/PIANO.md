@@ -102,13 +102,14 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Supabase creato**: regione Francoforte (eu-central-1), connessione via Session pooler. **Data API disattivata** (al database si accede solo dal server con Drizzle), RLS attiva su tutte le tabelle senza policy.
 - 30/11/2026 — **Dati demo**: finché non c'è il pannello di configurazione si usano due attività con dati inventati (`ladearanch` e `salone-demo`, la seconda per verificare che il prodotto resti generico). I dati veri de La Dea Ranch si inseriscono più avanti.
 - 30/11/2026 — **Pannello di configurazione** (servizi, risorse, orari): passo a sé dopo il login del titolare; all'inizio lo usa il super admin.
+- 30/11/2026 — **Regole degli slot** (`src/lib/slot.ts`): un inizio proposto ogni 30 minuti allineato all'orologio (poi configurabile). Il servizio deve stare nell'apertura dell'attività; una risorsa con orari propri è disponibile solo in quelli (dentro l'apertura), altrimenti segue l'attività. La pausa dopo il servizio è inclusa nell'occupazione, ma può superare l'orario di chiusura. Le risorse ammesse di un servizio limitano solo il tipo a cui appartengono. Slot generati solo per i servizi individuali (`capienza_max` = 1).
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
 - [x] 1. Next.js + TypeScript + Tailwind + Vitest, home Slotto su localhost:3000
 - [x] 2. Drizzle + Supabase: `.env.example`, schema in `src/db/`, migrazioni in `drizzle/` (con `EXCLUDE`), test dei vincoli, pagina di sviluppo `/stato`
 - [x] 3. Dati demo (`npm run db:seed`) + pagine di sviluppo `/interno` con risorse, servizi e orari
-- [ ] 4. Calcolo slot (test prima) + pagina di prova
+- [x] 4. Calcolo slot (test prima) + pagina di prova `/interno/[slug]/orari`
 - [ ] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale
 - [ ] 6. Login titolare + agenda
 - [ ] 7. Pannello di configurazione: servizi, risorse, orari

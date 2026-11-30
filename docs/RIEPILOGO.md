@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1 (home), 2 (database) e 3 (dati demo, `/interno`) fatti. Prossimo: passo 4 (calcolo slot).
+**Avanzamento**: passi 1–4 fatti (home, database, dati demo, calcolo slot). Prossimo: passo 5 (pagina pubblica e prenotazione; l'occupazione deve includere la pausa).

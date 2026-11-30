@@ -154,7 +154,8 @@ export const serviziRequisiti = pgTable(
   ],
 ).enableRLS();
 
-// Facoltativa: se per un servizio non ci sono righe, vanno bene tutte le risorse.
+// Facoltativa: se per un servizio non ci sono righe di un tipo, vanno bene
+// tutte le risorse di quel tipo.
 export const serviziRisorseAmmesse = pgTable(
   "servizi_risorse_ammesse",
   {

@@ -19,6 +19,12 @@ async function Configurazione({ params }: { params: Promise<{ slug: string }> })
   return (
     <>
       <h1 className="text-2xl font-bold">{c.attivita.nome}</h1>
+      <Link
+        className="font-medium text-teal-600 underline"
+        href={`/interno/${slug}/orari`}
+      >
+        Prova gli orari liberi →
+      </Link>
 
       {c.tipi.map((tipo) => (
         <section key={tipo.id}>
