@@ -112,6 +112,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Ordine dei lavori**: pannello del titolare (7), registrazione e abbonamento (7b), poi prenotazioni manuali e blocco orari (6b) ed email (8).
 - 30/11/2026 — **Risorse nel pannello**: le risorse si disattivano, non si cancellano; le prenotazioni future restano (con avviso). Una categoria si elimina solo se vuota e non richiesta da servizi.
 - 30/11/2026 — **Orari nel pannello** (`/agenda/[slug]/orari`): fasce settimanali per apertura e per singola risorsa, senza sovrapposizioni; chiusure per tutta l'attività o una risorsa, a giornate o a ore. Le prenotazioni già prese non vengono annullate: sono elencate sotto la chiusura. Cambiare l'orario settimanale non tocca le prenotazioni esistenti (nessun avviso per ora). Le chiusure coprono il «blocco orari» del 6b.
+- 30/11/2026 — **Grafica**: rifinita in un passo dedicato, dopo le funzioni principali e prima di andare online, per tutte le pagine insieme. Le pagine attuali sono volutamente essenziali.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
