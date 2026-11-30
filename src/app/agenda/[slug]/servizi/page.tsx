@@ -131,8 +131,6 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
 
 /** Motivo per cui un servizio attivo non avrà mai orari, se c'è. */
 function problema(s: Servizio, c: Configurazione, ammesse: string[]) {
-  if (s.capienzaMax > 1)
-    return "I servizi di gruppo non sono ancora prenotabili online: arriveranno con il calendario dei gruppi.";
   for (const r of s.requisiti) {
     const tipo = c.tipi.find((t) => t.id === r.tipoId)!;
     const scelte = tipo.risorse.filter((x) => ammesse.includes(x.id));
@@ -202,6 +200,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
               {s.capienzaMax > 1 && ` · ${s.capienzaMax} posti`}
             </p>
             {avviso && <p className="text-amber-600">{avviso}</p>}
+            {s.attivo && s.capienzaMax > 1 && (
+              <p>
+                Servizio di gruppo: i clienti vedono solo le date che programmi.{" "}
+                <Link className="text-teal-600 underline" href={`/agenda/${slug}/gruppi`}>
+                  Programma le date
+                </Link>
+              </p>
+            )}
             <details>
               <summary className="cursor-pointer text-teal-600">Modifica</summary>
               <Modulo

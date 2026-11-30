@@ -7,15 +7,24 @@ import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import { type Azione, leggiAgenda } from "@/db/agenda";
 import { leggiConfigurazione } from "@/db/configurazione";
+import { leggiSessioni } from "@/db/gruppi";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
-import { aggiungiGiorni, lunedi, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import {
+  aggiungiGiorni,
+  lunedi,
+  oggiRoma,
+  oraRoma,
+  romaInUtc,
+  validaGiorno,
+} from "@/lib/tempo";
 import { esci } from "../../accedi/azioni";
-import { cambia } from "./azioni";
+import { annullaData, cambia } from "./azioni";
 import { LinkPubblico } from "./link-pubblico";
 import { Pulsante } from "./pulsante";
 
 type Voce = Awaited<ReturnType<typeof leggiAgenda>>[number];
+type Data = Awaited<ReturnType<typeof leggiSessioni>>[number];
 
 const dataLunga = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
@@ -53,6 +62,101 @@ function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date
         "Annulla",
         "text-red-600",
         `Annullare la prenotazione di ${voce.cliente} alle ${oraRoma(voce.inizio)}? L'orario torna libero.`,
+      )}
+    </div>
+  );
+}
+
+function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: boolean }) {
+  const { voce: v, servizio = true } = props;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className={v.stato === "annullata" ? "line-through opacity-50" : ""}>
+        <p className="font-medium">
+          {v.cliente}
+          {v.nPartecipanti > 1 && ` (${v.nPartecipanti} persone)`}
+        </p>
+        <p className="text-sm text-zinc-500">
+          {[servizio && v.servizio, v.risorse.join(", ")].filter(Boolean).join(" · ")}
+        </p>
+        <p className="text-sm">
+          {v.telefono && (
+            <a href={`tel:${v.telefono}`} className="text-teal-600 underline">
+              {v.telefono}
+            </a>
+          )}
+          {v.email && ` · ${v.email}`}
+        </p>
+        {v.note && <p className="text-sm italic">“{v.note}”</p>}
+      </div>
+      {v.stato === "annullata" && <p className="text-sm text-red-600">Annullata</p>}
+      {v.stato === "no_show" && <p className="text-sm text-amber-600">Non si è presentato</p>}
+      <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
+    </div>
+  );
+}
+
+function Gruppo(props: { slug: string; data: Data; iscritti: Voce[]; adesso: Date }) {
+  const { slug, data: d, iscritti, adesso } = props;
+  const futura = d.inizio > adesso;
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-teal-600/50 p-3">
+      <div>
+        <p className={`font-semibold ${d.annullata ? "line-through opacity-50" : ""}`}>
+          {d.servizio.nome} · gruppo
+        </p>
+        {d.risorse.length > 0 && (
+          <p className="text-sm text-zinc-500">{d.risorse.join(", ")}</p>
+        )}
+        {d.annullata ? (
+          <p className="text-sm text-red-600">Data annullata: avvisa gli iscritti.</p>
+        ) : (
+          <p className="text-sm">
+            {d.iscritti} / {d.servizio.capienzaMax} iscritti
+            {futura && !d.bloccata && ` · ${d.posti} posti liberi`}
+          </p>
+        )}
+        {d.bloccata && futura && (
+          <p className="text-sm text-amber-600">
+            C&apos;è una chiusura o chi la tiene non è disponibile: non accetta iscrizioni.
+          </p>
+        )}
+      </div>
+
+      {iscritti.length > 0 && (
+        <ul className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          {iscritti.map((v) => (
+            <li key={v.id} className="py-2">
+              <Prenotato slug={slug} voce={v} adesso={adesso} servizio={false} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {futura && !d.annullata && (
+        <div className="flex flex-wrap gap-4 text-sm">
+          {d.posti > 0 && (
+            <Link
+              className="text-teal-600 underline"
+              href={`/agenda/${slug}/prenota?servizio=${d.servizio.id}&giorno=${oggiRoma(d.inizio)}&data=${d.id}`}
+            >
+              Iscrivi qualcuno
+            </Link>
+          )}
+          <form action={annullaData}>
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="id" value={d.id} />
+            <Pulsante
+              testo="Annulla questa data"
+              classe="text-red-600"
+              conferma={
+                d.iscritti
+                  ? `Annullare la data del ${nomeGiorno(oggiRoma(d.inizio))} alle ${oraRoma(d.inizio)}? Ci sono ${d.iscritti} iscritti da avvisare.`
+                  : `Togliere la data del ${nomeGiorno(oggiRoma(d.inizio))} alle ${oraRoma(d.inizio)}?`
+              }
+            />
+          </form>
+        </div>
       )}
     </div>
   );
@@ -98,7 +202,20 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
   const da = settimana ? lunedi(giorno) : giorno;
   const quanti = settimana ? 7 : 1;
   const voci = await leggiAgenda(db, c, da, aggiungiGiorni(da, quanti));
+  const date = await leggiSessioni(
+    db,
+    c,
+    romaInUtc(da, "00:00")!,
+    romaInUtc(aggiungiGiorni(da, quanti), "00:00")!,
+  );
   const giorni = Array.from({ length: quanti }, (_, i) => aggiungiGiorni(da, i));
+  // prenotazioni singole e date di gruppo, in ordine di orario
+  const righe = [
+    ...voci
+      .filter((v) => !date.some((d) => d.id === v.appuntamentoId))
+      .map((voce) => ({ inizio: voce.inizio, fine: voce.fine, voce, data: null })),
+    ...date.map((data) => ({ inizio: data.inizio, fine: data.fine, voce: null, data })),
+  ].sort((a, b) => a.inizio.getTime() - b.inizio.getTime());
   const link = (g: string, vista = settimana) =>
     `/agenda/${slug}?giorno=${g}${vista ? "&vista=settimana" : ""}`;
 
@@ -142,12 +259,22 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
         </div>
       )}
 
-      <Link
-        href={`/agenda/${slug}/prenota?giorno=${giorno}`}
-        className="self-start rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
-      >
-        + Nuova prenotazione
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/agenda/${slug}/prenota?giorno=${giorno}`}
+          className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white"
+        >
+          + Nuova prenotazione
+        </Link>
+        {c.servizi.some((s) => s.attivo && s.capienzaMax > 1) && (
+          <Link
+            href={`/agenda/${slug}/gruppi?giorno=${giorno}`}
+            className="rounded-lg border border-teal-600 px-4 py-2 font-medium text-teal-600"
+          >
+            + Date di gruppo
+          </Link>
+        )}
+      </div>
 
       <nav className="flex flex-wrap gap-2">
         <Link href={link(giorno, false)} className={linguetta(!settimana)}>
@@ -169,7 +296,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
       </nav>
 
       {giorni.map((g) => {
-        const delGiorno = voci.filter((v) => oggiRoma(v.inizio) === g);
+        const delGiorno = righe.filter((r) => oggiRoma(r.inizio) === g);
         return (
           <section key={g}>
             <h2 className="border-b border-zinc-300 pb-1 font-semibold first-letter:uppercase dark:border-zinc-700">
@@ -179,36 +306,23 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
               <p className="py-2 text-sm text-zinc-500">Nessuna prenotazione.</p>
             )}
             <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {delGiorno.map((v) => (
-                <li key={v.id} className="flex gap-4 py-3">
+              {delGiorno.map((r) => (
+                <li key={r.voce?.id ?? r.data!.id} className="flex gap-4 py-3">
                   <div className="font-mono">
-                    <p className="font-medium">{oraRoma(v.inizio)}</p>
-                    <p className="text-sm text-zinc-500">{oraRoma(v.fine)}</p>
+                    <p className="font-medium">{oraRoma(r.inizio)}</p>
+                    <p className="text-sm text-zinc-500">{oraRoma(r.fine)}</p>
                   </div>
-                  <div className="flex flex-1 flex-col gap-1">
-                    <div className={v.stato === "annullata" ? "line-through opacity-50" : ""}>
-                      <p className="font-medium">
-                        {v.cliente}
-                        {v.nPartecipanti > 1 && ` (${v.nPartecipanti} persone)`}
-                      </p>
-                      <p className="text-sm text-zinc-500">
-                        {v.servizio} · {v.risorse.join(", ")}
-                      </p>
-                      <p className="text-sm">
-                        {v.telefono && (
-                          <a href={`tel:${v.telefono}`} className="text-teal-600 underline">
-                            {v.telefono}
-                          </a>
-                        )}
-                        {v.email && ` · ${v.email}`}
-                      </p>
-                      {v.note && <p className="text-sm italic">“{v.note}”</p>}
-                    </div>
-                    {v.stato === "annullata" && <p className="text-sm text-red-600">Annullata</p>}
-                    {v.stato === "no_show" && (
-                      <p className="text-sm text-amber-600">Non si è presentato</p>
+                  <div className="flex-1">
+                    {r.voce ? (
+                      <Prenotato slug={slug} voce={r.voce} adesso={adesso} />
+                    ) : (
+                      <Gruppo
+                        slug={slug}
+                        data={r.data!}
+                        iscritti={voci.filter((v) => v.appuntamentoId === r.data!.id)}
+                        adesso={adesso}
+                      />
                     )}
-                    <Azioni slug={slug} voce={v} adesso={adesso} />
                   </div>
                 </li>
               ))}

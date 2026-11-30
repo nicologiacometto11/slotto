@@ -121,6 +121,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Eliminare persone e cose**: con conferma, solo se non hanno occupazioni attive (anche passate) e non sono le uniche ammesse da un servizio; altrimenti si disattivano. Sostituisce «le risorse non si cancellano».
 - 30/11/2026 — **Prenotazioni inserite a mano** (`/agenda/[slug]/prenota`): solo servizi individuali, in orario e non nel passato, senza anticipo minimo; risorse automatiche o scelte tra quelle libere. Non disponibili con abbonamento scaduto.
 - 30/11/2026 — **Link ai clienti**: in agenda un riquadro con il link della pagina pubblica (copia, invia, apri).
+- 30/11/2026 — **Calendario dei gruppi**: chi gestisce programma le date (`/agenda/[slug]/gruppi`), anche ripetute ogni settimana (max 26); le date impossibili si saltano e si segnalano. Le date non sono limitate dall'orario di apertura; contano chiusure, occupazioni e, per le risorse a partecipante, i loro orari propri. Chi tiene la data è impegnato da subito; le risorse a partecipante si assegnano in automatico all'iscrizione (blocco `FOR UPDATE` sulla data). Annullare una data senza iscritti la toglie; con iscritti li annulla e li lascia in agenda per avvisarli. I posti per partecipante non sono riservati in anticipo: una lezione singola può usare un cavallo non ancora assegnato al gruppo.
+- 30/11/2026 — **Priorità**: completare tutte le funzioni prima della messa online: gruppi, disdetta/spostamento dal link, dati dell'attività, email, accessi (collaboratori e recupero password), grafica, protezioni e online.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -133,6 +135,12 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 6b. Inserimento manuale delle prenotazioni telefoniche (il blocco orari è nelle chiusure del passo 7)
 - [x] 7. Pannello di configurazione: risorse e categorie, orari e chiusure, servizi
 - [x] 7b. Registrazione autonoma delle attività, prova di 14 giorni, stato dell'abbonamento
+- [x] 9. Calendario dei gruppi
+- [ ] 10. Disdetta e spostamento dal link del cliente
+- [ ] 11. Dati dell'attività: nome, indirizzo, logo
 - [ ] 8. Email di conferma e promemoria 24h
+- [ ] 12. Collaboratori e recupero password
+- [ ] 13. Grafica
+- [ ] 14. Protezioni (antispam, conferma email) e messa online
 
 Prima di ogni passo: piano breve e conferma di Nicolò.

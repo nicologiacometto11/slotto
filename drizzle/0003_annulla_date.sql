@@ -1,0 +1,1 @@
+ALTER TABLE "appuntamenti" ADD COLUMN "annullato_il" timestamp with time zone;

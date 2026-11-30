@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import { leggiConfigurazione } from "@/db/configurazione";
+import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
-import { oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { aggiungiGiorni, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
 
 const dataLunga = new Intl.DateTimeFormat("it-IT", {
@@ -33,8 +34,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
   const chiesto = testo(query.giorno);
   const oggi = oggiRoma(adesso);
   const giorno = chiesto && validaGiorno(chiesto) && chiesto >= oggi ? chiesto : oggi;
-  const singoli = c.servizi.filter((s) => s.attivo && s.capienzaMax === 1);
-  const servizio = singoli.find((s) => s.id === testo(query.servizio)) ?? singoli[0];
+  const attivi = c.servizi.filter((s) => s.attivo);
+  const servizio = attivi.find((s) => s.id === testo(query.servizio)) ?? attivi[0];
   const intestazione = (
     <>
       <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}?giorno=${giorno}`}>
@@ -51,8 +52,79 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
         <p>
           {servizio
             ? "Abbonamento scaduto: non si possono inserire nuove prenotazioni."
-            : "Non c'è nessun servizio individuale attivo."}
+            : "Non c'è nessun servizio attivo."}
         </p>
+      </>
+    );
+  }
+
+  const selettore = (
+    <form key={`${servizio.id}-${giorno}`} className="flex flex-col gap-2 text-sm">
+      <label className="flex flex-col gap-1">
+        Servizio
+        <select name="servizio" defaultValue={servizio.id} className={campo}>
+          {attivi.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nome} ({s.durataMinuti} min{s.capienzaMax > 1 ? ", gruppo" : ""})
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        Giorno
+        <input type="date" name="giorno" min={oggi} defaultValue={giorno} className={campo} />
+      </label>
+      <button className="self-start rounded-lg border border-teal-600 px-3 py-1.5 font-medium text-teal-600">
+        {servizio.capienzaMax > 1 ? "Mostra date" : "Mostra orari"}
+      </button>
+    </form>
+  );
+
+  if (servizio.capienzaMax > 1) {
+    // dal giorno scelto, per qualche mese
+    const date = (
+      await leggiSessioni(
+        db,
+        c,
+        romaInUtc(giorno, "00:00")!,
+        romaInUtc(aggiungiGiorni(giorno, 200), "00:00")!,
+      )
+    ).filter((d) => d.servizio.id === servizio.id && d.posti > 0 && d.inizio > adesso);
+    const scelta = date.find((d) => d.id === testo(query.data));
+    return (
+      <>
+        {intestazione}
+        {selettore}
+        {!date.length && (
+          <p>
+            Nessuna data con posti liberi.{" "}
+            <Link className="text-teal-600 underline" href={`/agenda/${slug}/gruppi`}>
+              Programma delle date
+            </Link>
+          </p>
+        )}
+        <ul className="flex flex-col gap-2">
+          {date.slice(0, 20).map((d) => (
+            <li key={d.id}>
+              <Link
+                href={`/agenda/${slug}/prenota?servizio=${servizio.id}&giorno=${giorno}&data=${d.id}`}
+                aria-current={d === scelta ? "true" : undefined}
+                className={`flex justify-between rounded-lg border px-3 py-2 ${
+                  d === scelta
+                    ? "border-teal-600 bg-teal-600 text-white"
+                    : "border-zinc-300 hover:border-teal-600 dark:border-zinc-700"
+                }`}
+              >
+                <span className="first-letter:uppercase">
+                  {dataLunga.format(new Date(`${oggiRoma(d.inizio)}T12:00:00Z`))},{" "}
+                  {oraRoma(d.inizio)}
+                </span>
+                <span>{d.posti} liberi</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {scelta && <Modulo key={scelta.id} slug={slug} data={scelta.id} posti={scelta.posti} />}
       </>
     );
   }
@@ -70,25 +142,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
   return (
     <>
       {intestazione}
-      <form key={`${servizio.id}-${giorno}`} className="flex flex-col gap-2 text-sm">
-        <label className="flex flex-col gap-1">
-          Servizio
-          <select name="servizio" defaultValue={servizio.id} className={campo}>
-            {singoli.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nome} ({s.durataMinuti} min)
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          Giorno
-          <input type="date" name="giorno" min={oggi} defaultValue={giorno} className={campo} />
-        </label>
-        <button className="self-start rounded-lg border border-teal-600 px-3 py-1.5 font-medium text-teal-600">
-          Mostra orari
-        </button>
-      </form>
+      {selettore}
 
       <h2 className="font-semibold first-letter:uppercase">
         {dataLunga.format(new Date(`${giorno}T12:00:00Z`))}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { prenota, type Stato } from "./azioni";
 
 const INIZIALE: Stato = {
@@ -20,14 +20,18 @@ const campo =
 
 export function Modulo(props: {
   slug: string;
-  servizio: string;
-  inizio: string;
   riepilogo: string;
   disponibile: boolean;
   ritorno: string;
-}) {
+} & (
+  | { servizio: string; inizio: string }
+  // iscrizione a una data di gruppo
+  | { data: string; posti: number }
+)) {
   const [stato, invia, inCorso] = useActionState(prenota, INIZIALE);
   const { esito, valori } = stato;
+  // per ricordare la scelta dopo un errore e mostrarla nella conferma
+  const [persone, setPersone] = useState(1);
   const errori = esito && !esito.ok && esito.motivo === "dati" ? esito.errori : {};
 
   if (esito?.ok) {
@@ -35,7 +39,10 @@ export function Modulo(props: {
       <div role="status" className="rounded-2xl bg-teal-50 p-5 dark:bg-teal-950">
         <p className="text-lg font-bold">Prenotazione confermata ✓</p>
         <p>{props.riepilogo}</p>
-        <p className="mt-2 text-sm">A nome di {valori.nome}.</p>
+        <p className="mt-2 text-sm">
+          A nome di {valori.nome}
+          {persone > 1 && `, per ${persone} persone`}.
+        </p>
         <Link className="mt-4 inline-block text-teal-600 underline" href={`/${props.slug}`}>
           Torna all&apos;inizio
         </Link>
@@ -46,9 +53,13 @@ export function Modulo(props: {
   if (!props.disponibile || (esito && !esito.ok && esito.motivo === "occupato")) {
     return (
       <div role="alert" className="flex flex-col gap-2">
-        <p className="font-medium">Questo orario non è più disponibile.</p>
+        <p className="font-medium">
+          {"data" in props
+            ? "In questa data non ci sono abbastanza posti."
+            : "Questo orario non è più disponibile."}
+        </p>
         <Link className="text-teal-600 underline" href={props.ritorno}>
-          Scegline un altro
+          {"data" in props ? "Torna alle date" : "Scegline un altro"}
         </Link>
       </div>
     );
@@ -58,8 +69,32 @@ export function Modulo(props: {
     <form action={invia} className="flex flex-col gap-3">
       <p className="font-medium">{props.riepilogo}</p>
       <input type="hidden" name="slug" value={props.slug} />
-      <input type="hidden" name="servizio" value={props.servizio} />
-      <input type="hidden" name="inizio" value={props.inizio} />
+      {"data" in props ? (
+        <>
+          <input type="hidden" name="data" value={props.data} />
+          <label className="flex flex-col gap-1 text-sm">
+            Quante persone?
+            <select
+              key={`${props.posti}-${persone}`}
+              name="partecipanti"
+              defaultValue={persone}
+              onChange={(e) => setPersone(Number(e.target.value))}
+              className={campo}
+            >
+              {Array.from({ length: props.posti }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : (
+        <>
+          <input type="hidden" name="servizio" value={props.servizio} />
+          <input type="hidden" name="inizio" value={props.inizio} />
+        </>
+      )}
       {CAMPI.map((c) => (
         <label key={c.nome} className="flex flex-col gap-1 text-sm">
           {c.etichetta}

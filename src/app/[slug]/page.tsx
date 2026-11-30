@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { leggiConfigurazione } from "@/db/configurazione";
+import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
@@ -48,8 +49,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
     );
   }
 
-  // per ora si prenotano solo i servizi individuali
-  const prenotabili = c.servizi.filter((s) => s.attivo && s.capienzaMax === 1);
+  const prenotabili = c.servizi.filter((s) => s.attivo);
   const servizio = prenotabili.find((s) => s.id === testo(query.servizio));
 
   if (!servizio) {
@@ -62,6 +62,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
           <Link key={s.id} href={`/${slug}?servizio=${s.id}`} className={scelta}>
             <span className="block font-medium">{s.nome}</span>
             <span className="text-sm text-zinc-500">
+              {s.capienzaMax > 1 && "Di gruppo · "}
               {s.durataMinuti} min
               {s.prezzoCentesimi !== null && ` · ${euro.format(s.prezzoCentesimi / 100)}`}
             </span>
@@ -72,6 +73,69 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   }
 
   const adesso = new Date();
+
+  if (servizio.capienzaMax > 1) {
+    const primaUtile = new Date(adesso.getTime() + servizio.anticipoMinimoMinuti * 60_000);
+    const sue = (
+      await leggiSessioni(db, c, primaUtile, new Date(adesso.getTime() + 200 * 86_400_000))
+    ).filter((d) => d.servizio.id === servizio.id && !d.annullata);
+    const chiesta = testo(query.data);
+    const data = sue.find((d) => d.id === chiesta);
+    const quando = (d: (typeof sue)[number]) =>
+      `${dataLunga.format(mezzogiorno(oggiRoma(d.inizio)))} alle ${oraRoma(d.inizio)}`;
+    const elenco = `/${slug}?servizio=${servizio.id}`;
+
+    if (chiesta) {
+      return (
+        <>
+          {titolo}
+          <Link className="text-sm text-teal-600 underline" href={elenco}>
+            ← Cambia data
+          </Link>
+          <Modulo
+            key={chiesta}
+            slug={slug}
+            data={chiesta}
+            posti={data?.posti ?? 0}
+            riepilogo={data ? `${servizio.nome} · ${quando(data)}` : servizio.nome}
+            disponibile={Boolean(data && data.posti > 0)}
+            ritorno={elenco}
+          />
+        </>
+      );
+    }
+
+    return (
+      <>
+        {titolo}
+        <Link className="text-sm text-teal-600 underline" href={`/${slug}`}>
+          ← Cambia servizio
+        </Link>
+        <h2 className="font-semibold">{servizio.nome}: scegli una data</h2>
+        {!sue.length && <p>Al momento non ci sono date in programma.</p>}
+        {sue.slice(0, 20).map((d) => {
+          const contenuto = (
+            <>
+              <span className="block font-medium first-letter:uppercase">{quando(d)}</span>
+              <span className="text-sm text-zinc-500">
+                {d.posti === 0 ? "Completo" : d.posti === 1 ? "1 posto libero" : `${d.posti} posti liberi`}
+              </span>
+            </>
+          );
+          return d.posti > 0 ? (
+            <Link key={d.id} href={`${elenco}&data=${d.id}`} className={scelta}>
+              {contenuto}
+            </Link>
+          ) : (
+            <div key={d.id} className={`${scelta} opacity-50 hover:border-zinc-300`}>
+              {contenuto}
+            </div>
+          );
+        })}
+      </>
+    );
+  }
+
   const oggi = oggiRoma(adesso);
   // prossimi giorni in cui l'attività è aperta
   const aperti = Array.from({ length: GIORNI_PROPOSTI }, (_, i) =>

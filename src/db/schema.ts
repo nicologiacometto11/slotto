@@ -247,6 +247,8 @@ export const appuntamenti = pgTable(
     servizioId: uuid("servizio_id").notNull(),
     inizio: istante("inizio").notNull(),
     fine: istante("fine").notNull(),
+    // solo per le date di gruppo annullate (restano per avvisare gli iscritti)
+    annullatoIl: istante("annullato_il"),
     creatoIl: istante("creato_il").notNull().defaultNow(),
   },
   (t) => [

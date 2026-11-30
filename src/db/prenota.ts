@@ -1,8 +1,9 @@
-import { and, eq, isNull } from "drizzle-orm";
 import { statoAbbonamento } from "../lib/abbonamento";
 import { controllaCliente, type DatiCliente, type Errori } from "../lib/prenotazione";
 import { oggiRoma } from "../lib/tempo";
+import { schedaCliente } from "./clienti";
 import { leggiConfigurazione } from "./configurazione";
+import { conRitentativi } from "./conflitti";
 import * as s from "./schema";
 import { leggiSlot } from "./slot";
 import type { Db } from "./tipi";
@@ -20,15 +21,6 @@ export type Esito =
   | { ok: false; motivo: "dati"; errori: Errori };
 
 const OCCUPATO = { ok: false, motivo: "occupato" } as const;
-const TENTATIVI = 5;
-// 23P01: l'EXCLUDE ha trovato una sovrapposizione; 40P01: due inserimenti incrociati
-const CONFLITTI = ["23P01", "40P01"];
-
-function conflitto(errore: unknown): boolean {
-  if (typeof errore !== "object" || errore === null) return false;
-  const e = errore as { code?: string; cause?: unknown };
-  return CONFLITTI.includes(e.code ?? "") || conflitto(e.cause);
-}
 
 /** Solo per chi gestisce l'attività: mai da richieste della pagina pubblica. */
 export type Manuale = {
@@ -49,13 +41,12 @@ export async function creaPrenotazione(
 ): Promise<Esito> {
   const controllo = controllaCliente(richiesta.cliente);
   if (!controllo.ok) return { ok: false, motivo: "dati", errori: controllo.errori };
-  const { nome, telefono, email, note } = controllo.cliente;
+  const { note } = controllo.cliente;
   const { slug, servizioId, inizio } = richiesta;
   if (Number.isNaN(inizio.getTime())) return OCCUPATO;
 
-  for (let tentativo = 1; tentativo <= TENTATIVI; tentativo++) {
-    try {
-      return await db.transaction(async (tx): Promise<Esito> => {
+  return conRitentativi(OCCUPATO, () =>
+    db.transaction(async (tx): Promise<Esito> => {
         let c = await leggiConfigurazione(tx, slug);
         // senza prova né abbonamento la pagina pubblica non accetta prenotazioni
         if (!c || !statoAbbonamento(c.attivita, adesso).attivo) return OCCUPATO;
@@ -73,25 +64,7 @@ export async function creaPrenotazione(
         const libere = Object.values(slot.libere).flat();
         if (!preferite.every((id) => libere.includes(id))) return OCCUPATO;
 
-        // stessa persona (nome, telefono, email uguali) = stessa scheda cliente
-        let [cliente] = await tx
-          .select({ id: s.clienti.id })
-          .from(s.clienti)
-          .where(
-            and(
-              eq(s.clienti.attivitaId, attivitaId),
-              eq(s.clienti.telefono, telefono),
-              eq(s.clienti.nome, nome),
-              email ? eq(s.clienti.email, email) : isNull(s.clienti.email),
-            ),
-          )
-          .limit(1);
-        if (!cliente) {
-          [cliente] = await tx
-            .insert(s.clienti)
-            .values({ attivitaId, nome, telefono, email })
-            .returning({ id: s.clienti.id });
-        }
+        const clienteId = await schedaCliente(tx, attivitaId, controllo.cliente);
 
         const [appuntamento] = await tx
           .insert(s.appuntamenti)
@@ -102,7 +75,7 @@ export async function creaPrenotazione(
           .values({
             attivitaId,
             appuntamentoId: appuntamento.id,
-            clienteId: cliente.id,
+            clienteId,
             note,
           })
           .returning({ id: s.prenotazioni.id });
@@ -126,10 +99,6 @@ export async function creaPrenotazione(
           ),
         );
         return { ok: true, inizio };
-      });
-    } catch (errore) {
-      if (!conflitto(errore)) throw errore;
-    }
-  }
-  return OCCUPATO;
+      }),
+  );
 }

@@ -4,7 +4,7 @@ import { giornoSettimana, romaInUtc } from "./tempo";
 export const PASSO_MINUTI = 30;
 const MINUTO = 60_000;
 
-type Intervallo = { inizio: Date; fine: Date };
+export type Intervallo = { inizio: Date; fine: Date };
 
 export type DatiSlot = {
   giorno: string; // AAAA-MM-GG, calendario italiano
@@ -31,12 +31,24 @@ export type Slot = Intervallo & {
   libere: Record<string, string[]>;
 };
 
-const sovrapposti = (a: Intervallo, b: Intervallo) => a.inizio < b.fine && b.inizio < a.fine;
-const dentro = (a: Intervallo, fasce: Intervallo[]) =>
+export const sovrapposti = (a: Intervallo, b: Intervallo) =>
+  a.inizio < b.fine && b.inizio < a.fine;
+export const dentro = (a: Intervallo, fasce: Intervallo[]) =>
   fasce.some((f) => f.inizio <= a.inizio && a.fine <= f.fine);
 
+/** Risorse attive di un tipo; se tra le ammesse ce n'è di quel tipo, solo quelle. */
+export function candidate<R extends { id: string; tipoId: string; attiva: boolean }>(
+  risorse: R[],
+  ammesse: string[],
+  tipoId: string,
+) {
+  const delTipo = risorse.filter((r) => r.tipoId === tipoId);
+  const scelte = delTipo.filter((r) => ammesse.includes(r.id));
+  return (scelte.length ? scelte : delTipo).filter((r) => r.attiva);
+}
+
 /** Fasce di un giorno come istanti, unendo quelle attaccate o sovrapposte. */
-function fasceDelGiorno(giorno: string, orari: DatiSlot["orari"]): Intervallo[] {
+export function fasceDelGiorno(giorno: string, orari: DatiSlot["orari"]): Intervallo[] {
   const settimana = giornoSettimana(giorno);
   // un estremo nell'ora inesistente si sposta avanti di un'ora
   const istante = (ora: string) => {
@@ -66,12 +78,8 @@ export function calcolaSlot(d: DatiSlot): Slot[] {
   const primoUtile = d.adesso.getTime() + anticipoMinimoMinuti * MINUTO;
   const chiusureAttivita = d.chiusure.filter((c) => c.risorsaId === null);
 
-  const candidate = requisiti.map(({ tipoId, quantita }) => {
-    const delTipo = d.risorse.filter((r) => r.tipoId === tipoId);
-    const ammesse = delTipo.filter((r) => d.risorseAmmesse.includes(r.id));
-    const risorse = (ammesse.length ? ammesse : delTipo)
-      .filter((r) => r.attiva)
-      .map((r) => {
+  const richieste = requisiti.map(({ tipoId, quantita }) => {
+    const risorse = candidate(d.risorse, d.risorseAmmesse, tipoId).map((r) => {
         const propri = d.orari.filter((o) => o.risorsaId === r.id);
         return {
           id: r.id,
@@ -96,7 +104,7 @@ export function calcolaSlot(d: DatiSlot): Slot[] {
     if (chiusureAttivita.some((c) => sovrapposti(servizio, c))) continue;
 
     const libere: Slot["libere"] = {};
-    const bastano = candidate.every(({ tipoId, quantita, risorse }) => {
+    const bastano = richieste.every(({ tipoId, quantita, risorse }) => {
       libere[tipoId] = risorse
         .filter(
           (r) =>

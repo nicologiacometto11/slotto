@@ -14,10 +14,12 @@ const CAMPI = [
 
 export function Modulo(props: {
   slug: string;
-  servizio: string;
-  inizio: string;
-  scelte: { etichetta: string; opzioni: { id: string; nome: string }[] }[];
-}) {
+  scelte?: { etichetta: string; opzioni: { id: string; nome: string }[] }[];
+} & (
+  | { servizio: string; inizio: string }
+  // iscrizione a una data di gruppo
+  | { data: string; posti: number }
+)) {
   const [stato, invia, inCorso] = useActionState(inserisci, {
     valori: { nome: "", telefono: "", email: "", note: "" },
     errori: {},
@@ -36,8 +38,26 @@ export function Modulo(props: {
       className="flex flex-col gap-3"
     >
       <input type="hidden" name="slug" value={props.slug} />
-      <input type="hidden" name="servizio" value={props.servizio} />
-      <input type="hidden" name="inizio" value={props.inizio} />
+      {"data" in props ? (
+        <>
+          <input type="hidden" name="data" value={props.data} />
+          <label className="flex flex-col gap-1 text-sm">
+            Quante persone?
+            <select name="partecipanti" className={campo}>
+              {Array.from({ length: props.posti }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : (
+        <>
+          <input type="hidden" name="servizio" value={props.servizio} />
+          <input type="hidden" name="inizio" value={props.inizio} />
+        </>
+      )}
       {CAMPI.map((c) => (
         <label key={c.nome} className="flex flex-col gap-1 text-sm">
           {c.etichetta}
@@ -53,7 +73,7 @@ export function Modulo(props: {
           {stato.errori[c.nome] && <span className="text-red-600">{stato.errori[c.nome]}</span>}
         </label>
       ))}
-      {props.scelte.map((s, i) => (
+      {props.scelte?.map((s, i) => (
         <label key={i} className="flex flex-col gap-1 text-sm">
           {s.etichetta}
           <select name="scelta" className={campo}>
