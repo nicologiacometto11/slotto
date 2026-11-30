@@ -9,6 +9,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { Testata } from "../../testata";
 import { Modulo } from "./modulo";
 
 // il link è personale: non deve finire nei motori di ricerca
@@ -41,7 +42,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
 
   const riepilogo = (
     <>
-      <h1 className="text-2xl font-bold">{c.attivita.nome}</h1>
+      <Testata attivita={c.attivita} />
       {fatto === "spostata" && p.stato === "confermata" && (
         <p role="status" className="font-medium text-teal-600">
           Prenotazione spostata ✓
@@ -74,7 +75,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
             ? "Questa prenotazione è annullata."
             : p.inizio <= adesso || p.stato !== "confermata"
               ? "Questa prenotazione è già passata."
-              : `Non si può più modificare online (serve un preavviso di ${c.attivita.preavvisoOre} ore). Contatta ${c.attivita.nome}.`}
+              : `Non si può più modificare online (serve un preavviso di ${c.attivita.preavvisoOre} ore). Contatta ${c.attivita.nome}${c.attivita.telefono ? ` al ${c.attivita.telefono}` : ""}.`}
         </p>
         {prenotaAncora}
       </>

@@ -53,6 +53,7 @@ export const attivita = pgTable("attivita", {
   nome: text("nome").notNull(),
   logoUrl: text("logo_url"),
   indirizzo: text("indirizzo"),
+  telefono: text("telefono"),
   provaFinoAl: istante("prova_fino_al")
     .notNull()
     .default(sql`now() + interval '14 days'`),

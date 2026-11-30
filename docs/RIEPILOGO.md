@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–7b, 6b, 9 e 10 fatti. Prossimo: 11 (dati attività), 8 (email), 12 (accessi), 13 (grafica), 14 (protezioni e online).
+**Avanzamento**: passi 1–7b, 6b, 9, 10 e 11 fatti. Prossimo: 8 (email), 12 (accessi), 13 (grafica), 14 (protezioni e online).

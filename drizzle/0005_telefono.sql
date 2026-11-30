@@ -1,0 +1,1 @@
+ALTER TABLE "attivita" ADD COLUMN "telefono" text;

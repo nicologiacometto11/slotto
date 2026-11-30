@@ -36,6 +36,13 @@
       "when": 1796044682489,
       "tag": "0004_disdetta",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796045430691,
+      "tag": "0005_telefono",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { Testata } from "../testata";
 import { Modulo } from "./modulo";
 
 const GIORNI_PROPOSTI = 14;
@@ -39,7 +40,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   const c = await leggiConfigurazione(db, slug);
   if (!c) notFound();
 
-  const titolo = <h1 className="text-2xl font-bold">{c.attivita.nome}</h1>;
+  const titolo = <Testata attivita={c.attivita} />;
   if (!statoAbbonamento(c.attivita, new Date()).attivo) {
     return (
       <>
