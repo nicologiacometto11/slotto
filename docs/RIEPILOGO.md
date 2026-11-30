@@ -12,8 +12,8 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Prenotazione**: transazione con `SELECT … FOR UPDATE` sull'appuntamento, ricontrollo, insert; errore 23P01 = slot occupato. Il calcolo slot è una funzione pura, test prima del codice.
 
-**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`.
+**Comandi**: `npm run dev` (localhost:3000), `build`, `lint`, `typecheck`, `npm test`, `test:db`, `db:generate`, `db:migrate`.
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passo 1 fatto (home). Prossimo: passo 2 (Drizzle + Supabase + migrazioni). Servono da Nicolò: Project URL, anon key e connection string (Session pooler) del progetto Supabase `slotto`.
+**Avanzamento**: passi 1 (home) e 2 (database, `/stato`) fatti. Prossimo: passo 3 (seed La Dea Ranch).

@@ -99,11 +99,12 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Fuori dall'MVP**: livelli del cavaliere (cavalli adatti per livello), ore massime al giorno per cavallo, nomi dei singoli partecipanti (si salva solo il numero).
 
 - 30/11/2026 — **Supabase**: piano gratuito (organizzazione "Slotto", progetto `slotto`, regione UE) per sviluppo e demo. Prima di mettere La Dea Ranch in produzione si passa al piano Pro (~25 $/mese per progetto): il gratuito mette in pausa il progetto dopo ~1 settimana di inattività e non ha backup automatici. Un solo progetto Supabase serve tutte le attività (multi-tenant). Nessuna modifica al codice al passaggio.
+- 30/11/2026 — **Supabase creato**: regione Francoforte (eu-central-1), connessione via Session pooler. **Data API disattivata** (al database si accede solo dal server con Drizzle), RLS attiva su tutte le tabelle senza policy.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
 - [x] 1. Next.js + TypeScript + Tailwind + Vitest, home Slotto su localhost:3000
-- [ ] 2. Drizzle + Supabase: `.env`, `.env.example`, migrazioni dello schema (con `EXCLUDE`) — in corso: serve il progetto Supabase (URL, anon key, connection string Session pooler)
+- [x] 2. Drizzle + Supabase: `.env.example`, schema in `src/db/`, migrazioni in `drizzle/` (con `EXCLUDE`), test dei vincoli, pagina di sviluppo `/stato`
 - [ ] 3. Seed La Dea Ranch + pagina interna con risorse e servizi
 - [ ] 4. Calcolo slot (test prima) + pagina di prova
 - [ ] 5. Pagina pubblica `/ladearanch` + prenotazione transazionale
