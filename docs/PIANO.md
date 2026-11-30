@@ -145,5 +145,6 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [ ] 12. Collaboratori e recupero password
 - [ ] 13. Grafica
 - [ ] 14. Protezioni (antispam, conferma email) e messa online
+  - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
 
 Prima di ogni passo: piano breve e conferma di Nicolò.
