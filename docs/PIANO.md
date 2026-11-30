@@ -13,10 +13,11 @@ Un'unica applicazione: ogni attività ha il suo spazio, i suoi dati e la sua pag
 
 ## Modello dati principale
 - Attività: nome, logo, indirizzo, orari di apertura, giorni di chiusura
-- Staff/risorse: chi o cosa si prenota (persona, campo, cavallo...)
-- Servizi: nome, durata, prezzo, staff abilitato
-- Disponibilità: orari per staff, pause, ferie
-- Prenotazioni: cliente, servizio, staff, data/ora, stato (confermata/annullata/no-show)
+- Risorse: chi o cosa si prenota, con un tipo libero definito dall'attività (istruttore, cavallo, campo, poltrona...)
+- Servizi: nome, durata, prezzo, capienza (singolo o gruppo), risorse richieste (una o più insieme, es. istruttore + cavallo)
+- Etichette personalizzabili per attività (es. "Istruttori", "Cavalli" invece di "Staff")
+- Disponibilità: orari per risorsa, pause, ferie
+- Prenotazioni: cliente, servizio, risorse, data/ora, stato (confermata/annullata/no-show)
 - Clienti: nome, telefono, email, storico
 
 ## Punto critico
@@ -60,13 +61,12 @@ abbonamento mensile per le attività, app/PWA per lo staff, widget incorporabile
 
 ## Posizionamento
 Concorrenti: Fresha, Treatwell, Calendly (alcuni gratuiti).
-Differenziarsi con: una nicchia precisa e funzioni fatte per lei, italiano, WhatsApp,
-semplicità, e supporto diretto (lo configuro io per i clienti).
+Differenziarsi con: prodotto configurabile per ogni tipo di attività, italiano, WhatsApp,
+semplicità, supporto diretto (lo configuro io per i clienti) e pacchetto sito + prenotazioni.
 Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esigenze, poi allargare.
 
 ## Decisioni aperte
 - Verificare dominio (slotto.it / .com), marchio e social per "Slotto"
-- Nicchia di partenza e primo cliente pilota (proposta: maneggio, es. La Dea Ranch)
 - Stack definitivo e hosting
 - Modello di prezzo (abbonamento mensile? per numero di staff? + quota di configurazione iniziale?)
 
@@ -82,6 +82,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Distribuzione**: SaaS unico multi-tenant; integrazione nei siti dei clienti via link, widget, QR e canali social; configurazione iniziale fatta da me.
 - 30/11/2026 — **Strumenti**: decisioni su claude.ai, codice con Claude Code da terminale.
 - 30/11/2026 — **Repo** creato su GitHub (privato) e aperto in Fork.
+- 30/11/2026 — **Nicchia**: prodotto generico e configurabile, nessuna logica specifica di settore nel codice. Cliente pilota e banco di prova: un maneggio (La Dea Ranch); l'MVP si valida sul suo caso reale.
 
 ## Primo passo
-Scegliere la nicchia e il cliente pilota, poi definire lo stack e lo schema del database.
+Definire lo stack e lo schema del database (generico, validato sul caso maneggio).
