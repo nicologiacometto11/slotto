@@ -107,7 +107,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
                       <span className="font-mono">
                         {o.dalle.slice(0, 5)}–{o.alle.slice(0, 5)}
                       </span>
-                      {titolare && <Pulsante testo="togli" classe="text-red-600" />}
+                      {titolare && <Pulsante testo="togli" classe="text-errore" />}
                     </Modulo>
                   ))}
                 </span>
@@ -162,7 +162,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
                   {x.motivo && <span className="text-zinc-500"> · {x.motivo}</span>}
                 </p>
                 <Modulo slug={slug} operazione="elimina-chiusura" id={x.id}>
-                  <Pulsante testo="togli" classe="text-red-600" conferma="Togliere questa chiusura?" />
+                  <Pulsante testo="togli" classe="text-errore" conferma="Togliere questa chiusura?" />
                 </Modulo>
               </div>
               {x.prenotazioni.length > 0 && (

@@ -10,9 +10,9 @@ import { utenteCollegato } from "@/lib/sessione";
 import { Pulsante } from "../pulsante";
 import { Modulo } from "./modulo";
 
-const campo =
-  "min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700";
-const aggiungi = "rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white";
+const campo = "campo min-w-0 flex-1";
+const aggiungi =
+  "min-h-12 cursor-pointer rounded-xl bg-blu px-4 text-sm font-bold text-white";
 
 const riquadro = "flex flex-col gap-3 rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800";
 
@@ -76,13 +76,13 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
           {tipo.risorse.map((r) => {
             const quanti = impegni.get(r.id) ?? 0;
             return (
-              <div key={r.id} className="flex flex-col gap-1">
-                <div className="flex items-center gap-3">
+              <div key={r.id} className="flex flex-col gap-2 border-b border-linea pb-3">
+                <div className="flex flex-wrap items-center gap-2">
                   <Modulo
                     slug={slug}
                     operazione="rinomina-risorsa"
                     id={r.id}
-                    classe="flex flex-1 flex-wrap items-center gap-2"
+                    classe="flex w-full items-center gap-2"
                   >
                     <input
                       key={r.nome}
@@ -93,7 +93,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
                       maxLength={60}
                       className={`${campo} ${r.attiva ? "" : "line-through opacity-50"}`}
                     />
-                    <Pulsante testo="Salva" classe="text-teal-600" />
+                    <Pulsante testo="Salva" classe="text-blu-testo" />
                   </Modulo>
                   <Modulo
                     key={String(r.attiva)}
@@ -104,7 +104,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
                     {r.attiva ? (
                       <Pulsante
                         testo="Disattiva"
-                        classe="text-red-600"
+                        classe="text-errore"
                         conferma={
                           quanti
                             ? `${r.nome} ha ${quanti} prenotazioni future, che NON vengono annullate. Disattivare comunque?`
@@ -112,14 +112,14 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
                         }
                       />
                     ) : (
-                      <Pulsante testo="Riattiva" classe="text-teal-600" />
+                      <Pulsante testo="Riattiva" classe="text-blu-testo" />
                     )}
                   </Modulo>
                   {!conStorico.has(r.id) && (
                     <Modulo slug={slug} operazione="elimina-risorsa" id={r.id}>
                       <Pulsante
                         testo="Elimina"
-                        classe="text-red-600"
+                        classe="text-errore"
                         conferma={`Eliminare ${r.nome}? Si cancellano anche i suoi orari e le sue assenze. Non si può annullare.`}
                       />
                     </Modulo>
@@ -152,13 +152,13 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
               <Modulo slug={slug} operazione="modifica-tipo" id={tipo.id}>
                 <input key={`s-${tipo.nomeSingolare}`} name="singolare" aria-label="Nome per uno" defaultValue={tipo.nomeSingolare} required maxLength={60} className={campo} />
                 <input key={`p-${tipo.nomePlurale}`} name="plurale" aria-label="Nome per più di uno" defaultValue={tipo.nomePlurale} required maxLength={60} className={campo} />
-                <Pulsante testo="Salva" classe="text-teal-600" />
+                <Pulsante testo="Salva" classe="text-blu-testo" />
               </Modulo>
               {!tipo.risorse.length && (
                 <Modulo slug={slug} operazione="elimina-tipo" id={tipo.id}>
                   <Pulsante
                     testo="Elimina gruppo"
-                    classe="text-red-600"
+                    classe="text-errore"
                     conferma={`Eliminare il gruppo ${tipo.nomePlurale}?`}
                   />
                 </Modulo>

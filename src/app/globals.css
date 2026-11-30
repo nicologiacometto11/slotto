@@ -128,6 +128,10 @@
   .collegamento {
     @apply inline-flex min-h-11 items-center font-semibold text-blu-testo underline-offset-4 hover:underline;
   }
+  /* azioni su una singola voce: bottoni compatti, colore dato dal testo */
+  .azione {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-current px-4 text-sm font-semibold hover:bg-lieve disabled:opacity-60;
+  }
   .carta {
     @apply rounded-2xl border-[1.5px] border-linea bg-carta p-4;
   }

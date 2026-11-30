@@ -35,8 +35,6 @@ const nomeGiorno = (g: string) => dataLunga.format(new Date(`${g}T12:00:00Z`));
 
 const quandoFu = (d: Date) => `${nomeGiorno(oggiRoma(d))} alle ${oraRoma(d)}`;
 
-const piccolo =
-  "inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline underline-offset-4";
 const quadrato =
   "flex h-12 min-w-12 items-center justify-center rounded-xl border-[1.5px] border-linea bg-carta px-3 font-semibold";
 
@@ -90,7 +88,11 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
         <p className="text-sm text-tenue">
           {[servizio && v.servizio, v.risorse.join(", ")].filter(Boolean).join(" · ")}
         </p>
-        {v.email && <p className="text-sm break-all text-tenue">{v.email}</p>}
+        {(v.telefono || v.email) && (
+          <p className="text-sm break-all text-tenue">
+            {[v.telefono, v.email].filter(Boolean).join(" · ")}
+          </p>
+        )}
         {v.note && <p className="mt-1 rounded-lg bg-lieve px-3 py-1.5 text-sm">“{v.note}”</p>}
       </div>
       {v.stato === "annullata" && (
@@ -106,22 +108,17 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
         </Etichetta>
       )}
       {v.stato === "no_show" && <Etichetta tono="avviso">Non si è presentato</Etichetta>}
-      <div className="flex flex-wrap gap-x-5">
-        {v.telefono && v.stato !== "annullata" && (
-          <a href={`tel:${v.telefono}`} className={`${piccolo} text-blu-testo`}>
-            {v.telefono}
-          </a>
-        )}
-        {v.telefono && v.stato === "annullata" && (
-          <a href={`tel:${v.telefono}`} className={`${piccolo} text-tenue`}>
-            Chiama {v.telefono}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {v.telefono && (
+          <a href={`tel:${v.telefono}`} className="azione text-blu-testo">
+            Chiama
           </a>
         )}
         {v.stato === "confermata" && v.inizio > props.adesso && (
           <CopiaLink
             percorso={`/prenotazione/${v.token}`}
             testo="Copia link"
-            classe={`${piccolo} text-blu-testo`}
+            classe="azione text-blu-testo"
           />
         )}
         <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
@@ -178,10 +175,10 @@ function Gruppo(props: { slug: string; data: Data; iscritti: Voce[]; adesso: Dat
       )}
 
       {futura && !d.annullata && (
-        <div className="flex flex-wrap gap-x-5">
+        <div className="flex flex-wrap gap-2">
           {d.posti > 0 && (
             <Link
-              className={`${piccolo} text-blu-testo`}
+              className="azione text-blu-testo"
               href={`/agenda/${slug}/prenota?servizio=${d.servizio.id}&giorno=${oggiRoma(d.inizio)}&data=${d.id}`}
             >
               Iscrivi qualcuno
@@ -330,13 +327,13 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
                 {delGiorno.map((r) => (
                   <li
                     key={r.voce?.id ?? r.data!.id}
-                    className={`carta flex gap-3 ${r.data ? "border-l-6 !border-l-arancio" : ""}`}
+                    className={`carta flex flex-col gap-1 ${r.data ? "border-l-6 !border-l-arancio" : ""}`}
                   >
-                    <div className="tabular-nums">
-                      <p className="text-lg font-extrabold">{oraRoma(r.inizio)}</p>
-                      <p className="text-sm text-tenue">{oraRoma(r.fine)}</p>
-                    </div>
-                    <div className="min-w-0 flex-1">
+                    <p className="tabular-nums">
+                      <span className="text-xl font-extrabold">{oraRoma(r.inizio)}</span>
+                      <span className="text-sm text-tenue"> – {oraRoma(r.fine)}</span>
+                    </p>
+                    <div className="min-w-0">
                       {r.voce ? (
                         <Prenotato slug={slug} voce={r.voce} adesso={adesso} />
                       ) : (

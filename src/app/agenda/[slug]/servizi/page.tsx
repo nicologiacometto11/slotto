@@ -187,11 +187,11 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
                 {s.attivo ? (
                   <Pulsante
                     testo="Disattiva"
-                    classe="text-red-600"
+                    classe="text-errore"
                     conferma={`Disattivare ${s.nome}? Non sarà più prenotabile; le prenotazioni già prese restano.`}
                   />
                 ) : (
-                  <Pulsante testo="Riattiva" classe="text-teal-600" />
+                  <Pulsante testo="Riattiva" classe="text-blu-testo" />
                 )}
               </Modulo>
             </div>

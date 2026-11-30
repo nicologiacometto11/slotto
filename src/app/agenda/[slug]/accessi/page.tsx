@@ -31,7 +31,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/accessi">) {
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="cosa" value={cosa} />
       <input type="hidden" name="id" value={id} />
-      <Pulsante testo={testo} classe="text-red-600" conferma={conferma} />
+      <Pulsante testo={testo} classe="text-errore" conferma={conferma} />
     </form>
   );
 
