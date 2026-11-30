@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { ritornoValido } from "@/lib/permessi";
 import { clientSupabase } from "@/lib/supabase";
 
 export type Stato = { email: string; errore: string | null; messaggio?: string };
@@ -20,7 +21,7 @@ export async function accedi(_precedente: Stato, form: FormData): Promise<Stato>
           : "Accesso non riuscito, riprova tra poco.",
     };
   }
-  redirect("/agenda");
+  redirect(ritornoValido(form.get("ritorno")) ?? "/agenda");
 }
 
 export async function registra(_precedente: Stato, form: FormData): Promise<Stato> {
@@ -49,7 +50,7 @@ export async function registra(_precedente: Stato, form: FormData): Promise<Stat
       errore: null,
       messaggio: "Controlla la posta e conferma l'email, poi accedi.",
     };
-  redirect("/agenda/nuova");
+  redirect(ritornoValido(form.get("ritorno")) ?? "/agenda/nuova");
 }
 
 export async function esci() {

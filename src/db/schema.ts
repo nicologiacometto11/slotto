@@ -88,6 +88,20 @@ export const membri = pgTable(
   ],
 ).enableRLS();
 
+// Inviti ai collaboratori. Del segreto nel link si salva solo l'impronta.
+export const inviti = pgTable(
+  "inviti",
+  {
+    id: id(),
+    attivitaId: attivitaId(),
+    email: text("email").notNull(),
+    improntaToken: text("impronta_token").notNull().unique(),
+    scadeIl: istante("scade_il").notNull(),
+    accettatoIl: istante("accettato_il"),
+  },
+  (t) => [unique().on(t.attivitaId, t.email)],
+).enableRLS();
+
 // --- Risorse ---
 
 export const tipiRisorsa = pgTable(

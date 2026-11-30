@@ -26,5 +26,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/agenda/:path*", "/abbonamenti", "/accedi", "/registrati"],
+  matcher: [
+    "/agenda/:path*",
+    "/abbonamenti",
+    "/accedi",
+    "/registrati",
+    "/invito/:path*",
+    "/password/:path*",
+  ],
 };

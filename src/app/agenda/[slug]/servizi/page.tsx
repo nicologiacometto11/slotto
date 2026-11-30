@@ -145,7 +145,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
   const utente = await utenteCollegato();
   const { slug } = await params;
   const db = getDb();
-  if (!(await attivitaSeAccessibile(db, utente, slug))) notFound();
+  // configurazione: solo il titolare
+  if ((await attivitaSeAccessibile(db, utente, slug))?.ruolo !== "titolare") notFound();
   const c = (await leggiConfigurazione(db, slug))!;
   const ammesse = await leggiAmmesse(db, c.attivita.id);
 

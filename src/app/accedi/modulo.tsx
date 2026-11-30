@@ -6,9 +6,18 @@ import { accedi, registra } from "./azioni";
 const campo =
   "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
 
-export function Modulo({ nuovo = false }: { nuovo?: boolean }) {
+export function Modulo({
+  nuovo = false,
+  email = "",
+  ritorno,
+}: {
+  nuovo?: boolean;
+  email?: string;
+  /** Pagina di invito a cui tornare dopo. */
+  ritorno?: string;
+}) {
   const [stato, invia, inCorso] = useActionState(nuovo ? registra : accedi, {
-    email: "",
+    email,
     errore: null,
   });
 
@@ -16,6 +25,7 @@ export function Modulo({ nuovo = false }: { nuovo?: boolean }) {
 
   return (
     <form action={invia} className="flex flex-col gap-3">
+      {ritorno && <input type="hidden" name="ritorno" value={ritorno} />}
       <label className="flex flex-col gap-1 text-sm">
         Email
         <input

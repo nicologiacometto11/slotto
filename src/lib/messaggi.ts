@@ -34,8 +34,39 @@ const unaRiga = (t: string) => t.replace(/\s+/g, " ").trim();
 
 /** `"Nome tramite Slotto" <indirizzo>`: dal nome si tolgono i caratteri speciali. */
 export function mittente(nome: string, indirizzo: string) {
-  return `"${unaRiga(nome.replace(/["<>\\]/g, ""))} tramite Slotto" <${indirizzo}>`;
+  const pulito = unaRiga(nome.replace(/["<>\\]/g, ""));
+  return `"${pulito === "Slotto" ? pulito : `${pulito} tramite Slotto`}" <${indirizzo}>`;
 }
+
+function conLink(oggetto: string, righe: string[], link: { testo: string; url: string }) {
+  return {
+    oggetto: unaRiga(oggetto),
+    testo: `${righe.join("\n")}\n\n${link.testo}: ${link.url}\n`,
+    html:
+      righe.map((r) => `<p>${proteggi(r)}</p>`).join("") +
+      `<p><a href="${proteggi(link.url)}">${proteggi(link.testo)}</a></p>`,
+  };
+}
+
+export const componiInvito = (attivita: string, url: string, giorni: number) =>
+  conLink(
+    `Invito a collaborare con ${attivita}`,
+    [
+      `${attivita} ti invita a usare la sua agenda su Slotto.`,
+      `L'invito vale ${giorni} giorni, solo per questa email.`,
+    ],
+    { testo: "Accetta l'invito", url },
+  );
+
+export const componiPassword = (url: string) =>
+  conLink(
+    "Scegli una nuova password",
+    [
+      "Hai chiesto di reimpostare la password di Slotto.",
+      "Il link vale per poco tempo e una volta sola. Se non sei stato tu, ignora questa email.",
+    ],
+    { testo: "Nuova password", url },
+  );
 
 export function componi(d: DatiMessaggio) {
   const quando = `${lunga.format(d.inizio)} alle ${oraRoma(d.inizio)}`;
@@ -89,12 +120,9 @@ export function componi(d: DatiMessaggio) {
     };
   }
 
-  const pulite = righe.filter((r): r is string => Boolean(r));
-  return {
-    oggetto: unaRiga(oggetto),
-    testo: `${pulite.join("\n")}\n\n${link.testo}: ${link.url}\n`,
-    html:
-      pulite.map((r) => `<p>${proteggi(r)}</p>`).join("") +
-      `<p><a href="${proteggi(link.url)}">${proteggi(link.testo)}</a></p>`,
-  };
+  return conLink(
+    oggetto,
+    righe.filter((r): r is string => Boolean(r)),
+    link,
+  );
 }

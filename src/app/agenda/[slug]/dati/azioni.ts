@@ -13,9 +13,10 @@ export type Stato = { errore: string | null; salvato?: boolean };
 // chiamabili da chiunque: prima di tutto si controlla chi è
 async function propria(form: FormData) {
   const utente = await utenteCollegato();
-  return attivitaSeAccessibile(getDb(), utente, String(form.get("slug")));
+  const a = await attivitaSeAccessibile(getDb(), utente, String(form.get("slug")));
+  return a?.ruolo === "titolare" ? a : null;
 }
-const NEGATO = { errore: "Non hai accesso a questa attività." };
+const NEGATO = { errore: "Solo il titolare può modificare questi dati." };
 
 export async function salva(_precedente: Stato, form: FormData): Promise<Stato> {
   const attivita = await propria(form);

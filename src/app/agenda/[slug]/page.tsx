@@ -208,7 +208,9 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
   const { slug } = await params;
   const query = await searchParams;
   const db = getDb();
-  if (!(await attivitaSeAccessibile(db, utente, slug))) notFound();
+  const accesso = await attivitaSeAccessibile(db, utente, slug);
+  if (!accesso) notFound();
+  const titolare = accesso.ruolo === "titolare";
   const c = (await leggiConfigurazione(db, slug))!;
 
   const adesso = new Date();
@@ -243,18 +245,25 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
     <>
       <header className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="flex-1 text-2xl font-bold">{c.attivita.nome}</h1>
-        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/dati`}>
-          Dati attività
-        </Link>
-        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/impostazioni`}>
-          Persone e cose
-        </Link>
-        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/orari`}>
-          Orari
-        </Link>
-        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/servizi`}>
-          Servizi
-        </Link>
+        {(
+          [
+            ["dati", "Dati attività"],
+            ["impostazioni", "Persone e cose"],
+            ["orari", titolare ? "Orari" : "Orari e chiusure"],
+            ["servizi", "Servizi"],
+            ["accessi", "Collaboratori (facoltativo)"],
+          ] as const
+        )
+          .filter(([pagina]) => titolare || pagina === "orari")
+          .map(([pagina, nome]) => (
+            <Link
+              key={pagina}
+              className="text-sm text-teal-600 underline"
+              href={`/agenda/${slug}/${pagina}`}
+            >
+              {nome}
+            </Link>
+          ))}
         <form action={esci}>
           <button className="text-sm text-zinc-500 underline">Esci</button>
         </form>
@@ -262,7 +271,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
 
       <Abbonamento stato={statoAbbonamento(c.attivita, adesso)} />
       <LinkPubblico indirizzo={`${origine}/${slug}`} nome={c.attivita.nome} />
-      <details className="text-sm">
+      {titolare && <details className="text-sm">
         <summary className="cursor-pointer text-zinc-500">
           I clienti possono disdire o spostare fino a {c.attivita.preavvisoOre} ore prima ·
           Modifica
@@ -290,8 +299,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
             Salva
           </button>
         </Modulo>
-      </details>
-      {(!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
+      </details>}
+      {titolare && (!c.tipi.some((t) => t.risorse.length) || !c.orari.length || !c.servizi.length) && (
         <div className="rounded-2xl border border-teal-600 p-4 text-sm">
           <p className="font-medium">Per ricevere prenotazioni completa questi passi:</p>
           <ol className="list-decimal pl-5">

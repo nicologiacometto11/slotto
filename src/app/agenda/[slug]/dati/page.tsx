@@ -15,7 +15,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
   const utente = await utenteCollegato();
   const { slug } = await params;
   const a = await attivitaSeAccessibile(getDb(), utente, slug);
-  if (!a) notFound();
+  if (a?.ruolo !== "titolare") notFound();
 
   return (
     <>

@@ -36,7 +36,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/impostazioni">) {
   const utente = await utenteCollegato();
   const { slug } = await params;
   const db = getDb();
-  if (!(await attivitaSeAccessibile(db, utente, slug))) notFound();
+  // configurazione: solo il titolare
+  if ((await attivitaSeAccessibile(db, utente, slug))?.ruolo !== "titolare") notFound();
   const c = (await leggiConfigurazione(db, slug))!;
   const impegni = await impegniFuturi(db, c.attivita.id, new Date());
   // anche quelle passate: chi ne ha non si può eliminare

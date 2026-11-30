@@ -44,7 +44,10 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
   const { slug } = await params;
   const query = await searchParams;
   const db = getDb();
-  if (!(await attivitaSeAccessibile(db, utente, slug))) notFound();
+  const accesso = await attivitaSeAccessibile(db, utente, slug);
+  if (!accesso) notFound();
+  // il collaboratore vede gli orari ma gestisce solo le chiusure
+  const titolare = accesso.ruolo === "titolare";
   const c = (await leggiConfigurazione(db, slug))!;
   const risorse = c.tipi.flatMap((t) => t.risorse).filter((r) => r.attiva);
   const scelta = risorse.find((r) => r.id === query.risorsa);
@@ -104,7 +107,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
                       <span className="font-mono">
                         {o.dalle.slice(0, 5)}–{o.alle.slice(0, 5)}
                       </span>
-                      <Pulsante testo="togli" classe="text-red-600" />
+                      {titolare && <Pulsante testo="togli" classe="text-red-600" />}
                     </Modulo>
                   ))}
                 </span>
@@ -113,35 +116,37 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
           })}
         </ul>
 
-        <Modulo
-          key={scelta?.id ?? "apertura"}
-          slug={slug}
-          operazione="nuova-fascia"
-          classe="flex flex-col gap-2"
-        >
-          <input type="hidden" name="risorsa" value={scelta?.id ?? ""} />
-          <fieldset className="flex flex-wrap gap-3 text-sm">
-            <legend className="mb-1 font-medium">Aggiungi una fascia nei giorni:</legend>
-            {GIORNI.map((nome, i) => (
-              <label key={nome} className="flex items-center gap-1">
-                <input type="checkbox" name="giorno" value={i + 1} />
-                {nome.slice(0, 3)}
+        {titolare && (
+          <Modulo
+            key={scelta?.id ?? "apertura"}
+            slug={slug}
+            operazione="nuova-fascia"
+            classe="flex flex-col gap-2"
+          >
+            <input type="hidden" name="risorsa" value={scelta?.id ?? ""} />
+            <fieldset className="flex flex-wrap gap-3 text-sm">
+              <legend className="mb-1 font-medium">Aggiungi una fascia nei giorni:</legend>
+              {GIORNI.map((nome, i) => (
+                <label key={nome} className="flex items-center gap-1">
+                  <input type="checkbox" name="giorno" value={i + 1} />
+                  {nome.slice(0, 3)}
+                </label>
+              ))}
+            </fieldset>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <label>
+                dalle <input type="time" name="dalle" required className={campo} />
               </label>
-            ))}
-          </fieldset>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <label>
-              dalle <input type="time" name="dalle" required className={campo} />
-            </label>
-            <label>
-              alle <input type="time" name="alle" required className={campo} />
-            </label>
-            <button className={aggiungi}>Aggiungi</button>
-          </div>
-          <p className="text-sm text-zinc-500">
-            Per la pausa pranzo aggiungi due fasce (es. 09:00–13:00 e 15:00–19:00).
-          </p>
-        </Modulo>
+              <label>
+                alle <input type="time" name="alle" required className={campo} />
+              </label>
+              <button className={aggiungi}>Aggiungi</button>
+            </div>
+            <p className="text-sm text-zinc-500">
+              Per la pausa pranzo aggiungi due fasce (es. 09:00–13:00 e 15:00–19:00).
+            </p>
+          </Modulo>
+        )}
       </section>
 
       <section className={riquadro}>

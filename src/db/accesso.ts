@@ -6,7 +6,7 @@ import type { Db } from "./tipi";
 
 function delMembro(db: Db, utenteId: string, slug?: string) {
   return db
-    .select(getTableColumns(s.attivita))
+    .select({ ...getTableColumns(s.attivita), ruolo: s.membri.ruolo })
     .from(s.attivita)
     .innerJoin(s.membri, eq(s.membri.attivitaId, s.attivita.id))
     .where(

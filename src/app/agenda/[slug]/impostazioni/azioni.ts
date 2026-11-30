@@ -7,6 +7,7 @@ import { salvaPreavviso } from "@/db/gestione";
 import * as orari from "@/db/orari";
 import * as risorse from "@/db/risorse";
 import * as servizi from "@/db/servizi";
+import { operazionePermessa } from "@/lib/permessi";
 import { utenteCollegato } from "@/lib/sessione";
 
 export type Stato = { errore: string | null; salvato?: boolean };
@@ -85,6 +86,8 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
   };
   const operazione = testo("operazione");
   if (!Object.hasOwn(operazioni, operazione)) return { errore: "Operazione sconosciuta." };
+  if (!operazionePermessa(attivita.ruolo, operazione))
+    return { errore: "Solo il titolare può fare questa modifica." };
 
   const esito = await operazioni[operazione]();
   if (!esito.ok) return { errore: esito.errore };
