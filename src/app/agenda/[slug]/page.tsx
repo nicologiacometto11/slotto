@@ -56,7 +56,7 @@ function Azioni({ slug, voce, adesso }: { slug: string; voce: Voce; adesso: Date
 }
 
 async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) {
-  const utente = await utenteCollegato(); // legge i cookie: solo a richiesta
+  const utente = await utenteCollegato();
   const { slug } = await params;
   const query = await searchParams;
   const db = getDb();
