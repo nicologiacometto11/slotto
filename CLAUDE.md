@@ -19,7 +19,7 @@ Il piano completo, con decisioni e priorità, è in `docs/PIANO.md`: leggilo pri
 - Segreti solo in `.env` (mai committato); tieni aggiornato `.env.example`.
 
 ## Stack
-Da confermare (vedi `docs/PIANO.md` → "Stack proposto"). Finché non è deciso, non inizializzare il progetto.
+Deciso (vedi `docs/PIANO.md` → "Decisioni prese"): Next.js + TypeScript, PostgreSQL su Supabase, Drizzle, Supabase Auth, Resend, Vercel (Cron), Vitest. Il progetto non è ancora inizializzato: prima proponi il piano di inizializzazione e aspetta conferma.
 
 ## Comandi
 (da compilare quando il progetto è inizializzato: dev, test, migrazioni, lint)

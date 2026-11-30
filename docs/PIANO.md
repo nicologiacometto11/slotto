@@ -67,7 +67,6 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 
 ## Decisioni aperte
 - Verificare dominio (slotto.it / .com), marchio e social per "Slotto"
-- Stack definitivo e hosting
 - Modello di prezzo (abbonamento mensile? per numero di staff? + quota di configurazione iniziale?)
 
 ## Metodo di lavoro
@@ -84,5 +83,20 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Repo** creato su GitHub (privato) e aperto in Fork.
 - 30/11/2026 — **Nicchia**: prodotto generico e configurabile, nessuna logica specifica di settore nel codice. Cliente pilota e banco di prova: un maneggio (La Dea Ranch); l'MVP si valida sul suo caso reale.
 
+- 30/11/2026 — **Stack definitivo**: Next.js (App Router) + TypeScript, PostgreSQL su Supabase, Drizzle (migrazioni SQL a mano per gli `EXCLUDE`), Supabase Auth per titolari/staff, Resend per le email, Vercel Cron ogni 10 min per i promemoria (legge la tabella `notifiche`), Vitest, deploy su Vercel. Isolamento tra attività: helper che filtra per `attivita_id` + foreign key composte `(attivita_id, id)`; RLS come seconda barriera più avanti.
+- 30/11/2026 — **Schema database** (nomi in italiano, orari in UTC):
+  - Piattaforma: `attivita`, `profili` (super admin), `membri` (titolare/staff).
+  - Risorse: `tipi_risorsa` (nome singolare/plurale = le etichette personalizzate), `risorse`.
+  - Servizi: `servizi` (durata, buffer, prezzo, `capienza_max`, anticipo minimo), `servizi_requisiti` (tipo risorsa, quantità, `per` = sessione|partecipante), `servizi_risorse_ammesse` (opzionale).
+  - Disponibilità: `orari` (settimanali, per risorsa o attività; più righe al giorno = pause), `chiusure` (ferie, festivi, blocchi).
+  - Prenotazioni: `clienti`, `appuntamenti` (evento in calendario), `prenotazioni` (cliente in un appuntamento, `n_partecipanti`, stato, token disdetta), `occupazioni` (risorsa + intervallo `tstzrange`).
+  - `occupazioni` ha `EXCLUDE USING gist (risorsa_id WITH =, durante WITH &&) WHERE attiva`: il DB impedisce la doppia prenotazione di una risorsa.
+  - Notifiche: `notifiche` (conferma/promemoria/disdetta, programmata_per, inviata_il).
+- 30/11/2026 — **Caso maneggio**: lezione singola = requisiti Istruttore (1, per sessione) + Cavallo (1, per partecipante). Gruppo = stessi requisiti con `capienza_max` > 1: 1 occupazione istruttore per appuntamento, 1 occupazione cavallo per partecipante; capienza reale = min(capienza_max, cavalli liberi).
+- 30/11/2026 — **Prenotazione**: transazione con `SELECT … FOR UPDATE` sull'appuntamento, ricontrollo di capienza/chiusure/orari, poi insert; errore 23P01 dell'`EXCLUDE` = "slot appena occupato". Il calcolo slot è una funzione pura con test.
+- 30/11/2026 — **Cavalli nei gruppi**: li assegna il maneggio (o il sistema in automatico), il cliente non sceglie.
+- 30/11/2026 — **Lezioni**: i gruppi sono a calendario fisso creato dal titolare (con ripetizione settimanale); le lezioni singole sono generate dagli slot liberi.
+- 30/11/2026 — **Fuori dall'MVP**: livelli del cavaliere (cavalli adatti per livello), ore massime al giorno per cavallo, nomi dei singoli partecipanti (si salva solo il numero).
+
 ## Primo passo
-Definire lo stack e lo schema del database (generico, validato sul caso maneggio).
+Inizializzare il progetto (Next.js + Drizzle + Supabase) e scrivere le migrazioni dello schema sopra. Prima di scrivere codice: piano breve e conferma.
