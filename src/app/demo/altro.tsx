@@ -397,7 +397,7 @@ function Campi({ servizio: s }: { servizio?: Servizio }) {
       <label className="flex flex-col gap-1">
         Ogni quanto può iniziare?
         <select name="passo" defaultValue={s?.passoMinuti ?? ""} className={"campo"}>
-          <option value="">Secondo la durata (uno dopo l&apos;altro)</option>
+          <option value="">Secondo la durata</option>
           {[15, 30, 60].map((m) => (
             <option key={m} value={m}>
               Ogni {m} minuti
