@@ -107,6 +107,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Accesso**: Supabase Auth con email e password (`@supabase/ssr`, `src/proxy.ts` per rinnovare la sessione). Gli utenti si creano da Supabase, nessuna registrazione pubblica. Il controllo dei permessi è in ogni pagina e azione: solo i `membri` vedono l'agenda della propria attività.
 - 30/11/2026 — **Agenda** (`/agenda/[slug]`): vista giorno e settimana; annullare libera le risorse (nei gruppi solo quelle della persona); «non si è presentato» solo a lezione iniziata, correggibile. Inserimento manuale e blocco orari in un passo successivo.
 - 30/11/2026 — **Privacy super admin**: il super admin crea e configura le attività ma non vede né modifica le agende dei clienti, salvo che sia aggiunto come membro (`npm run db:membro`). Vale per l'app (dal database i dati restano accessibili): da scrivere nell'informativa/accordo con i clienti.
+- 30/11/2026 — **Registrazione e abbonamento**: l'attività si registra da sola e configura servizi, risorse e orari in autonomia; per usare Slotto serve un abbonamento. Sostituisce la creazione degli account solo da parte del super admin. Da definire: periodo di prova, modalità di pagamento, prezzo, cosa succede senza abbonamento.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
