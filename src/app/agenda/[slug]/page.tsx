@@ -77,13 +77,16 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
 
   return (
     <>
-      <header className="flex items-baseline justify-between gap-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="flex-1 text-2xl font-bold">{c.attivita.nome}</h1>
         <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/impostazioni`}>
           Risorse
         </Link>
         <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/orari`}>
           Orari
+        </Link>
+        <Link className="text-sm text-teal-600 underline" href={`/agenda/${slug}/servizi`}>
+          Servizi
         </Link>
         <form action={esci}>
           <button className="text-sm text-zinc-500 underline">Esci</button>

@@ -5,9 +5,10 @@ import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import * as orari from "@/db/orari";
 import * as risorse from "@/db/risorse";
+import * as servizi from "@/db/servizi";
 import { utenteCollegato } from "@/lib/sessione";
 
-export type Stato = { errore: string | null };
+export type Stato = { errore: string | null; salvato?: boolean };
 
 export async function salva(_precedente: Stato, form: FormData): Promise<Stato> {
   // chiamabile da chiunque: prima di tutto si controlla chi è
@@ -20,6 +21,24 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
   const id = testo("id");
   // campo "risorsa" vuoto = tutta l'attività
   const risorsa = testo("risorsa") || null;
+
+  // un campo "q-<tipo>" per categoria: 0 o vuoto = non serve
+  const datiServizio = (): servizi.DatiServizio => ({
+    nome: testo("nome"),
+    durata: testo("durata"),
+    pausa: testo("pausa"),
+    prezzo: testo("prezzo"),
+    posti: testo("posti"),
+    anticipoOre: testo("anticipo"),
+    requisiti: [...form.keys()]
+      .filter((k) => k.startsWith("q-") && Number(testo(k) || 0) !== 0)
+      .map((k) => ({
+        tipoId: k.slice(2),
+        quantita: Number(testo(k)),
+        per: testo(`per-${k.slice(2)}`) as servizi.Requisito["per"],
+      })),
+    ammesse: form.getAll("ammessa").map(String),
+  });
 
   const operazioni: Record<string, () => Promise<risorse.Risultato>> = {
     "nuovo-tipo": () => risorse.aggiungiTipo(db, a, testo("singolare"), testo("plurale")),
@@ -55,6 +74,10 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
         new Date(),
       ),
     "elimina-chiusura": () => orari.eliminaChiusura(db, a, id),
+    "nuovo-servizio": () => servizi.salvaServizio(db, a, null, datiServizio()),
+    "modifica-servizio": () => servizi.salvaServizio(db, a, id, datiServizio()),
+    "attiva-servizio": () => servizi.attivaServizio(db, a, id, true),
+    "disattiva-servizio": () => servizi.attivaServizio(db, a, id, false),
   };
   const operazione = testo("operazione");
   if (!Object.hasOwn(operazioni, operazione)) return { errore: "Operazione sconosciuta." };
@@ -62,5 +85,5 @@ export async function salva(_precedente: Stato, form: FormData): Promise<Stato> 
   const esito = await operazioni[operazione]();
   if (!esito.ok) return { errore: esito.errore };
   refresh();
-  return { errore: null };
+  return { errore: null, salvato: true };
 }
