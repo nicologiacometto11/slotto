@@ -1,103 +1,147 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ESEMPI, statoIniziale } from "@/lib/demo";
-import { Attivita } from "./attivita";
-import { Cliente, INIZIO, type Percorso } from "./cliente";
+// La demo a schermo intero: le schermate vere di Slotto con dati che restano sul
+// dispositivo. I link interni non cambiano pagina: li intercetta questo componente.
+import Link from "next/link";
+import { type MouseEvent, useEffect, useState, useSyncExternalStore } from "react";
+import { statoIniziale } from "@/lib/demo";
+import { Agenda, Gruppi, NuovaPrenotazione } from "./agenda";
+import { Altro, Collaboratori, DatiAttivita, PersoneECose, Servizi } from "./altro";
+import { Cliente, Prenotazione, PrivacyDemo } from "./cliente";
+import { type Contesto, DemoContesto } from "./comuni";
+import { Orari } from "./orari";
+import { BarraSezioni } from "../agenda/[slug]/barra";
 
-type Esempio = keyof typeof ESEMPI;
-type Vista = "cliente" | "attivita";
+const INIZIO = "/demo";
+const interno = (href: string) =>
+  /^\/(demo(?=$|[/?])|agenda\/demo|prenotazione\/)/.test(href);
+
+const mai = () => () => {};
 
 export function Demo() {
-  const [stato, setStato] = useState(() => statoIniziale("maneggio"));
-  const [vista, setVista] = useState<Vista>("cliente");
-  const [percorso, setPercorso] = useState<Percorso>(INIZIO);
-  const cima = useRef<HTMLDivElement>(null);
+  // le date dipendono da quando la si apre: si disegna solo nel browser
+  const pronto = useSyncExternalStore(mai, () => true, () => false);
+  return pronto ? <Interno /> : <p className="p-6 text-center text-tenue">Carico…</p>;
+}
 
-  const mostra = (v: Vista) => {
-    setVista(v);
-    cima.current?.scrollIntoView({ block: "start" });
+function Interno() {
+  const [stato, cambia] = useState(() => statoIniziale(new Date()));
+  const [adesso, setAdesso] = useState(() => new Date());
+  const [url, setUrl] = useState(INIZIO);
+  // quante prenotazioni c'erano all'inizio: le successive le ha fatte chi prova
+  const [iniziali, setIniziali] = useState(() => stato.prenotazioni.length);
+  // il giro serve a svuotare i moduli quando si ricomincia
+  const [giro, setGiro] = useState(0);
+
+  const mostra = (nuovo: string) => {
+    setAdesso(new Date());
+    setUrl(nuovo);
+    window.scrollTo(0, 0);
   };
-  const ricomincia = (esempio: Esempio) => {
-    setStato(statoIniziale(esempio));
-    setPercorso(INIZIO);
-    setVista("cliente");
+  const vai = (nuovo: string) => {
+    // così il tasto "indietro" del telefono torna alla schermata prima
+    window.history.pushState({ demo: nuovo }, "");
+    mostra(nuovo);
   };
 
-  const fatta = stato.prenotazioni.some((p) => p.nuova && p.daSito);
-  const suggerimento =
-    vista === "cliente"
-      ? fatta
-        ? "Prenotazione fatta! Ora passa a «Sono l'attività»: la trovi in agenda."
-        : "Sei un cliente: scegli un servizio e prenota. Ci vogliono pochi secondi."
-      : fatta
-        ? "La tua prenotazione è evidenziata in arancione. L'orario non è più disponibile per gli altri."
-        : "Questa è l'agenda di chi gestisce. Prova ad annullare, a inserire una telefonata o a chiudere un pomeriggio.";
+  useEffect(() => {
+    const indietro = (e: PopStateEvent) => mostra(e.state?.demo ?? INIZIO);
+    window.addEventListener("popstate", indietro);
+    return () => window.removeEventListener("popstate", indietro);
+  }, []);
+
+  const clic = (e: MouseEvent) => {
+    const href = (e.target as Element).closest("a")?.getAttribute("href");
+    if (!href || !interno(href)) return;
+    e.preventDefault();
+    vai(href);
+  };
+  const ricomincia = () => {
+    if (!window.confirm("Ricominciare la demo da capo?")) return;
+    const daCapo = statoIniziale(new Date());
+    cambia(daCapo);
+    setIniziali(daCapo.prenotazioni.length);
+    setGiro((n) => n + 1);
+    vai(INIZIO);
+  };
+
+  const { pathname, searchParams: query } = new URL(url, "http://demo");
+  const [, prima, seconda, terza = ""] = pathname.split("/");
+  const gestione = prima === "agenda";
+  const ctx: Contesto = { stato, cambia, adesso, vai, query };
+
+  const schermata = () => {
+    if (prima === "prenotazione") return <Prenotazione id={seconda} />;
+    if (!gestione) return seconda === "privacy" ? <PrivacyDemo /> : <Cliente />;
+    const pagine: Record<string, React.ReactNode> = {
+      "": <Agenda />,
+      prenota: <NuovaPrenotazione />,
+      gruppi: <Gruppi />,
+      orari: <Orari />,
+      altro: <Altro ricomincia={ricomincia} />,
+      dati: <DatiAttivita />,
+      impostazioni: <PersoneECose />,
+      servizi: <Servizi />,
+      accessi: <Collaboratori />,
+    };
+    return pagine[terza] ?? <Agenda />;
+  };
+
+  // passando all'agenda si apre il giorno dell'ultima prenotazione fatta da cliente
+  const versoAgenda = () => {
+    const nuova = stato.prenotazioni.slice(iniziali).at(-1);
+    vai(nuova ? `/agenda/demo?evidenzia=${nuova.id}` : "/agenda/demo");
+  };
 
   return (
-    <div ref={cima} className="flex scroll-mt-2 flex-col gap-4">
-      <p className="text-center text-sm text-tenue">
-        Dimostrazione con dati inventati: resta sul tuo dispositivo, non salva né invia niente.
-      </p>
-
-      <fieldset>
-        <legend className="mb-2 text-sm font-semibold">Scegli un esempio</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(ESEMPI) as Esempio[]).map((nome) => (
-            <button
-              key={nome}
-              type="button"
-              aria-pressed={stato.esempio === nome}
-              onClick={() => ricomincia(nome)}
-              className="gettone capitalize aria-pressed:border-blu aria-pressed:bg-blu aria-pressed:text-white"
-            >
-              {nome}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      {/* resta in vista mentre si scorre: è il passaggio che convince */}
-      <div className="sticky top-2 z-10 grid grid-cols-2 gap-1 rounded-2xl border border-linea bg-lieve p-1 shadow-md">
-        {(
-          [
-            ["cliente", "Sono un cliente"],
-            ["attivita", "Sono l'attività"],
-          ] as const
-        ).map(([v, nome]) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={vista === v}
-            onClick={() => mostra(v)}
-            className={`min-h-12 cursor-pointer rounded-xl px-2 text-sm font-bold ${
-              vista === v ? "bg-blu text-white" : "text-tenue"
-            }`}
+    <DemoContesto value={ctx}>
+      <div className="sticky top-0 z-20 border-b border-linea bg-carta">
+        <div className="mx-auto flex w-full max-w-lg items-center gap-2 px-3 py-2">
+          <span className="rounded-md bg-arancio px-1.5 py-1 text-xs font-extrabold text-[#0f172a]">
+            DEMO
+          </span>
+          <div role="group" aria-label="Chi sei" className="flex flex-1 rounded-xl bg-lieve p-1">
+            {(
+              [
+                [false, "Cliente", () => vai(INIZIO)],
+                [true, "Attività", versoAgenda],
+              ] as const
+            ).map(([lato, nome, apri]) => (
+              <button
+                key={nome}
+                type="button"
+                aria-pressed={lato === gestione}
+                onClick={apri}
+                className={`min-h-10 flex-1 cursor-pointer rounded-lg text-sm font-bold ${
+                  lato === gestione ? "bg-blu text-white" : "text-tenue"
+                }`}
+              >
+                {nome}
+              </button>
+            ))}
+          </div>
+          <Link
+            href="/"
+            aria-label="Esci dalla demo"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl font-bold text-tenue hover:bg-lieve"
           >
-            {nome}
-          </button>
-        ))}
+            ✕
+          </Link>
+        </div>
       </div>
 
-      <p aria-live="polite" className="rounded-xl bg-avviso-sfondo px-4 py-3 text-sm font-semibold text-avviso">
-        {suggerimento}
-      </p>
-
-      {vista === "cliente" ? (
-        <Cliente
-          stato={stato}
-          cambia={setStato}
-          percorso={percorso}
-          vai={setPercorso}
-          versoAttivita={() => mostra("attivita")}
-        />
-      ) : (
-        <Attivita key={stato.esempio} stato={stato} cambia={setStato} />
+      <div
+        key={`${giro}-${url}`}
+        onClickCapture={clic}
+        className={`flex flex-1 flex-col ${gestione ? "pb-24" : ""}`}
+      >
+        {schermata()}
+      </div>
+      {gestione && (
+        <div onClickCapture={clic}>
+          <BarraSezioni slug="demo" qui={terza} />
+        </div>
       )}
-
-      <button type="button" className="collegamento cursor-pointer self-center" onClick={() => ricomincia(stato.esempio)}>
-        Ricomincia la demo
-      </button>
-    </div>
+    </DemoContesto>
   );
 }

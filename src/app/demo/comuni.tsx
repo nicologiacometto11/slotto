@@ -1,75 +1,62 @@
-// Pezzi condivisi dalle due viste della demo.
-import type { ReactNode } from "react";
-import { ESEMPI, GIORNI_DEMO, type StatoDemo } from "@/lib/demo";
+"use client";
 
-export type Cambia = (nuovo: StatoDemo) => void;
+import { createContext, type ReactNode, useContext, useState } from "react";
+import type { Stato } from "@/lib/demo";
+import { oggiRoma, oraRoma } from "@/lib/tempo";
 
-export const dati = (stato: StatoDemo) => ESEMPI[stato.esempio];
-export const servizioDi = (stato: StatoDemo, id: string) =>
-  dati(stato).servizi.find((s) => s.id === id)!;
-export const nomeGiorno = (data: string) => GIORNI_DEMO.find((g) => g.data === data)!.nome;
+export type Contesto = {
+  stato: Stato;
+  cambia: (nuovo: Stato) => void;
+  adesso: Date;
+  vai: (url: string) => void;
+  /** I parametri dell'indirizzo della schermata. */
+  query: URLSearchParams;
+};
 
-/** La cornice che imita lo schermo di un telefono. */
-export function Schermo(props: {
-  titolo: string;
-  sotto: string;
+export const DemoContesto = createContext<Contesto | null>(null);
+export const useDemo = () => useContext(DemoContesto)!;
+
+const formato = (opzioni: Intl.DateTimeFormatOptions) => {
+  const f = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", ...opzioni });
+  return (giorno: string) => f.format(new Date(`${giorno}T12:00:00Z`));
+};
+export const giornoLungo = formato({ weekday: "long", day: "numeric", month: "long" });
+export const giornoMedio = formato({ weekday: "short", day: "numeric", month: "short" });
+export const giornoConAnno = formato({ weekday: "short", day: "numeric", month: "short", year: "numeric" });
+export const settimanaBreve = formato({ weekday: "short" });
+export const meseBreve = formato({ month: "short" });
+export const quando = (d: Date) => `${giornoLungo(oggiRoma(d))} alle ${oraRoma(d)}`;
+export const euro = (centesimi: number) =>
+  new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(centesimi / 100);
+
+export const testo = (dati: FormData, nome: string) => String(dati.get(nome) ?? "");
+
+/** Un modulo che resta nel browser: `salva` torna l'errore da mostrare, se c'è. */
+export function Modulo(props: {
+  salva: (dati: FormData) => string | null | void;
+  classe?: string;
+  /** Svuota i campi quando va a buon fine. */
+  svuota?: boolean;
   children: ReactNode;
-  barra?: ReactNode;
 }) {
+  const [errore, setErrore] = useState<string | null>(null);
   return (
-    <div className="overflow-hidden rounded-[2rem] border-4 border-linea bg-sfondo shadow-xl">
-      <div className="flex items-center gap-3 bg-banner px-5 py-4 text-su-banner">
-        <span
-          aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl font-extrabold text-[#1e40af]"
-        >
-          {props.titolo.slice(0, 1)}
-        </span>
-        <div className="min-w-0">
-          <p className="text-lg leading-tight font-bold">{props.titolo}</p>
-          <p className="text-sm text-banner-tenue">{props.sotto}</p>
-        </div>
-      </div>
-      <div className="flex min-h-96 flex-col gap-3 p-4">{props.children}</div>
-      {props.barra}
-    </div>
-  );
-}
-
-export function Giorni(props: { scelto: string; scegli: (data: string) => void }) {
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {GIORNI_DEMO.map((g) => (
-        <button
-          key={g.data}
-          type="button"
-          aria-pressed={g.data === props.scelto}
-          onClick={() => props.scegli(g.data)}
-          className={`scelta cursor-pointer !px-1 text-center text-sm font-semibold ${
-            g.data === props.scelto ? "scelta-attiva" : ""
-          }`}
-        >
-          {g.nome}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Orari(props: { orari: string[]; scegli: (ora: string) => void }) {
-  if (!props.orari.length) return <p>Nessun orario libero in questo giorno.</p>;
-  return (
-    <div className="grid grid-cols-3 gap-2">
-      {props.orari.map((ora) => (
-        <button
-          key={ora}
-          type="button"
-          onClick={() => props.scegli(ora)}
-          className="scelta cursor-pointer text-center text-lg font-semibold tabular-nums"
-        >
-          {ora}
-        </button>
-      ))}
-    </div>
+    <form
+      className={props.classe}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const modulo = e.currentTarget;
+        const esito = props.salva(new FormData(modulo)) ?? null;
+        setErrore(esito);
+        if (!esito && props.svuota) modulo.reset();
+      }}
+    >
+      {props.children}
+      {errore && (
+        <p role="alert" className="w-full text-sm text-errore">
+          {errore}
+        </p>
+      )}
+    </form>
   );
 }

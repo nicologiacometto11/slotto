@@ -16,6 +16,11 @@ const VOCI = [
 export function Barra() {
   const { slug } = useParams<{ slug: string }>();
   const qui = usePathname().split("/")[3] ?? "";
+  return <BarraSezioni slug={slug} qui={qui} />;
+}
+
+/** La barra in basso, per l'agenda vera e per la demo. */
+export function BarraSezioni({ slug, qui }: { slug: string; qui: string }) {
   const attiva = qui === "prenota" ? "" : ALTRO.includes(qui) ? "altro" : qui;
 
   return (

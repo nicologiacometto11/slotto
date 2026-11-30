@@ -10,6 +10,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { Passi } from "../passi";
 import { PaginaCliente } from "../testata";
 import { Modulo } from "./modulo";
 
@@ -27,20 +28,6 @@ const testo = (v: string | string[] | undefined) => (typeof v === "string" ? v :
 const titoletto = "text-xl font-bold tracking-tight";
 const giornoBreve = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", weekday: "short" });
 const meseBreve = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", month: "short" });
-
-/** Le tre tappe: servizio, quando, dati. */
-function Passi({ passo }: { passo: 1 | 2 | 3 }) {
-  return (
-    <div role="img" aria-label={`Passo ${passo} di 3`} className="flex gap-1.5">
-      {[1, 2, 3].map((n) => (
-        <span
-          key={n}
-          className={`h-1.5 flex-1 rounded-full ${n <= passo ? "bg-arancio" : "bg-linea"}`}
-        />
-      ))}
-    </div>
-  );
-}
 
 /** Titolo della pagina e dell'anteprima condivisa: il nome dell'attività. */
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {

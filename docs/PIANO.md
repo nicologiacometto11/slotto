@@ -140,6 +140,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Demo** (`/demo`, pulsante in home): nel browser, senza account né database; due esempi (maneggio, parrucchiere), vista cliente e attività collegate. Calcolo orari vero (`src/lib/slot.ts`), dati in `src/lib/demo.ts`. Mostra solo funzioni esistenti: da aggiornare quando cambia l'app.
 - 30/11/2026 — **Promemoria online**: cron di Supabase (`pg_cron` + `pg_net`) ogni 10 minuti su `https://slotto.eu/api/email`, segreto nel Vault; si configura con `npm run db:cron` (da rieseguire se cambiano `CRON_SECRET` o l'indirizzo). Sostituisce l'idea di Vercel Cron.
 - 30/11/2026 — **Online**: Slotto è pubblicato su https://slotto.eu.
+- 30/11/2026 — **Demo a schermo intero**: `/demo` ricopia le schermate vere (cliente e attività) con un parrucchiere inventato; i dati restano nel browser. Tolto l'esempio maneggio. Se cambiano le schermate vere va aggiornata anche la demo.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento

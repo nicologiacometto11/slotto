@@ -1,81 +1,126 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggiungiChiusura,
+  aggiungiFascia,
   annulla,
-  chiudiPomeriggio,
-  ESEMPI,
-  GIORNI_DEMO,
+  annullaSessione,
+  creaSessioni,
+  modificabile,
   orariLiberi,
-  postiGruppo,
   prenota,
+  prenotaGruppo,
+  prenotazioniNelPeriodo,
+  sessioni,
   sposta,
   statoIniziale,
+  type Stato,
 } from "./demo";
+import { aggiungiGiorni, oraRoma, oggiRoma, romaInUtc } from "./tempo";
 
-const domani = GIORNI_DEMO[0].data;
+// lunedì mattina presto
+const ADESSO = romaInUtc("2030-01-14", "07:00")!;
+const DOMANI = "2030-01-15";
+const CLIENTE = { nome: "Mario Rossi", telefono: "333 111 2222", email: "", note: "" };
+const ore = (s: Stato, servizio: string, giorno = DOMANI) =>
+  orariLiberi(s, servizio, giorno, ADESSO).map((x) => oraRoma(x.inizio));
+const alle = (ora: string, giorno = DOMANI) => romaInUtc(giorno, ora)!;
+const futura = (s: Stato) => sessioni(s, ADESSO, alle("00:00", "2030-03-01"))[0];
 
-describe.each(["maneggio", "parrucchiere"] as const)("demo %s", (nome) => {
-  const esempio = ESEMPI[nome];
-  const singolo = esempio.servizi.find((s) => s.posti === 1)!;
-  const iniziale = statoIniziale(nome);
-  const ore = (stato = iniziale) => orariLiberi(stato, singolo.id, domani).map((o) => o.ora);
+function prenotato(s: Stato, ora: string, preferite: string[] = []) {
+  const esito = prenota(s, { servizioId: "taglio", inizio: alle(ora), cliente: CLIENTE, preferite }, ADESSO);
+  if (!esito.ok) throw new Error("non prenotata");
+  return esito;
+}
 
-  it("parte con un'agenda già piena ma con orari ancora liberi", () => {
-    expect(iniziale.prenotazioni.filter((p) => p.giorno === domani).length).toBeGreaterThanOrEqual(2);
-    expect(ore().length).toBeGreaterThan(3);
+describe("demo", () => {
+  it("parte con un'agenda piena di oggi e una data di gruppo con posti", () => {
+    const s = statoIniziale(ADESSO);
+    expect(s.prenotazioni.some((p) => oggiRoma(p.inizio) === "2030-01-14")).toBe(true);
+    expect(futura(s).posti).toBeGreaterThan(0);
+    expect(futura(s).iscritti).toBeGreaterThan(0);
   });
 
-  it("i dati di partenza non si sovrappongono", () => {
-    for (const p of iniziale.prenotazioni) expect(p.risorse.length).toBeGreaterThan(0);
-    const impegni = iniziale.prenotazioni.flatMap((p) =>
-      p.risorse.map((r) => `${p.giorno} ${p.ora} ${r}`),
+  it("di domenica l'agenda comincia dal lunedì", () => {
+    const s = statoIniziale(romaInUtc("2030-01-13", "10:00")!);
+    expect(s.prenotazioni.some((p) => oggiRoma(p.inizio) === "2030-01-14")).toBe(true);
+    expect(s.prenotazioni.every((p) => oggiRoma(p.inizio) !== "2030-01-13")).toBe(true);
+  });
+
+  it("chi prenota occupa operatore e poltrona: finiti quelli l'orario sparisce", () => {
+    let s = statoIniziale(ADESSO);
+    expect(ore(s, "taglio")).toContain("12:00");
+    s = prenotato(s, "12:00").stato;
+    s = prenotato(s, "12:00").stato;
+    expect(ore(s, "taglio")).not.toContain("12:00");
+    const terza = prenota(s, { servizioId: "taglio", inizio: alle("12:00"), cliente: CLIENTE }, ADESSO);
+    expect(terza).toEqual({ ok: false, motivo: "occupato" });
+  });
+
+  it("rispetta l'operatore scelto a mano", () => {
+    const { stato, id } = prenotato(statoIniziale(ADESSO), "12:00", ["davide"]);
+    expect(stato.prenotazioni.find((p) => p.id === id)!.risorse).toContain("davide");
+  });
+
+  it("controlla i dati del cliente come l'app vera", () => {
+    const esito = prenota(
+      statoIniziale(ADESSO),
+      { servizioId: "taglio", inizio: alle("12:00"), cliente: { ...CLIENTE, telefono: "abc" } },
+      ADESSO,
     );
-    expect(new Set(impegni).size).toBe(impegni.length);
+    expect(esito).toMatchObject({ ok: false, motivo: "dati", errori: { telefono: expect.any(String) } });
   });
 
-  it("una prenotazione compare in agenda e occupa l'orario, annullarla lo libera", () => {
-    let stato = iniziale;
-    const ora = ore()[0];
-    // si riempie l'orario finché non sparisce
-    let aggiunte = 0;
-    while (ore(stato).includes(ora) && aggiunte < 10) {
-      stato = prenota(stato, { servizioId: singolo.id, giorno: domani, ora, nome: "Prova", daSito: true });
-      aggiunte++;
-    }
-    expect(aggiunte).toBeGreaterThan(0);
-    expect(ore(stato)).not.toContain(ora);
-    const mia = stato.prenotazioni.at(-1)!;
-    expect(mia).toMatchObject({ nome: "Prova", ora, stato: "confermata", nuova: true });
-    expect(ore(annulla(stato, mia.id))).toContain(ora);
+  it("disdetta e spostamento liberano il vecchio orario", () => {
+    const primo = prenotato(statoIniziale(ADESSO), "12:00", ["sara"]);
+    const id = primo.id;
+    let s = primo.stato;
+    const spostata = sposta(s, id, { inizio: alle("12:30") }, ADESSO)!;
+    expect(spostata.prenotazioni.find((p) => p.id === id)!.spostataClienteIl).toEqual(ADESSO);
+    s = annulla(spostata, id, ADESSO, true);
+    expect(s.prenotazioni.find((p) => p.id === id)!.disdettaClienteIl).toEqual(ADESSO);
+    expect(ore(s, "taglio")).toContain("12:30");
   });
 
-  it("non prenota un orario non disponibile", () => {
-    const stato = prenota(iniziale, { servizioId: singolo.id, giorno: domani, ora: "03:00", nome: "X", daSito: true });
-    expect(stato).toBe(iniziale);
+  it("si modifica solo entro il preavviso", () => {
+    const { stato, id } = prenotato(statoIniziale(ADESSO), "12:00");
+    const p = stato.prenotazioni.find((x) => x.id === id)!;
+    expect(modificabile(stato, p, ADESSO)).toBe(true);
+    expect(modificabile(stato, p, alle("11:00"))).toBe(false);
   });
 
-  it("sposta la prenotazione mantenendola la stessa", () => {
-    const [prima, seconda] = [ore()[0], ore().at(-1)!];
-    const con = prenota(iniziale, { servizioId: singolo.id, giorno: domani, ora: prima, nome: "Prova", daSito: true });
-    const id = con.prenotazioni.at(-1)!.id;
-    const dopo = sposta(con, id, domani, seconda);
-    expect(dopo.prenotazioni.find((p) => p.id === id)).toMatchObject({ ora: seconda, spostata: true });
-    expect(dopo.prenotazioni).toHaveLength(con.prenotazioni.length);
+  it("le iscrizioni al gruppo consumano i posti e annullare la data le annulla", () => {
+    let s = statoIniziale(ADESSO);
+    const data = futura(s);
+    const esito = prenotaGruppo(s, { dataId: data.id, partecipanti: data.posti, cliente: CLIENTE }, ADESSO);
+    if (!esito.ok) throw new Error("non iscritta");
+    s = esito.stato;
+    expect(futura(s).posti).toBe(0);
+    expect(prenotaGruppo(s, { dataId: data.id, partecipanti: 1, cliente: CLIENTE }, ADESSO).ok).toBe(false);
+    s = annullaSessione(s, data.id, ADESSO);
+    expect(futura(s).annullata).toBe(true);
+    expect(s.prenotazioni.filter((p) => p.dataId === data.id).every((p) => p.stato === "annullata")).toBe(true);
   });
 
-  it("chiudere il pomeriggio toglie gli orari di quel pomeriggio", () => {
-    expect(ore().some((o) => o >= "13:00")).toBe(true);
-    const chiuso = chiudiPomeriggio(iniziale, true);
-    expect(ore(chiuso).some((o) => o >= "13:00")).toBe(false);
-    expect(ore(chiudiPomeriggio(chiuso, false))).toEqual(ore());
+  it("programma date ripetute saltando quelle già in programma", () => {
+    const s = statoIniziale(ADESSO);
+    const serie = { servizioId: "corso", giorno: aggiungiGiorni(DOMANI, 3), ora: "09:00", settimane: 3 };
+    const prima = creaSessioni(s, serie, ADESSO);
+    expect(prima.create).toBe(3);
+    expect(creaSessioni(prima.stato, serie, ADESSO)).toMatchObject({ create: 0 });
   });
 
-  it("nei gruppi i posti calano e non vanno sotto zero", () => {
-    const gruppo = esempio.servizi.find((s) => s.posti > 1);
-    if (!gruppo) return;
-    let stato = iniziale;
-    const liberi = postiGruppo(stato, gruppo.id);
-    for (let i = 0; i < liberi + 3; i++)
-      stato = prenota(stato, { servizioId: gruppo.id, giorno: esempio.gruppo!.giorno, ora: esempio.gruppo!.ora, nome: `P${i}`, daSito: true });
-    expect(postiGruppo(stato, gruppo.id)).toBe(0);
+  it("una chiusura toglie gli orari ed elenca chi va avvisato", () => {
+    let { stato: s } = prenotato(statoIniziale(ADESSO), "12:00");
+    const esito = aggiungiChiusura(s, { risorsaId: null, dal: DOMANI, al: "", dalle: "", alle: "", motivo: "Ferie" }, ADESSO);
+    if (!esito.ok) throw new Error(esito.errore);
+    s = esito.stato;
+    expect(ore(s, "taglio")).toEqual([]);
+    expect(prenotazioniNelPeriodo(s, s.chiusure[0]).map((p) => p.nome)).toContain("Mario Rossi");
+  });
+
+  it("rifiuta fasce sovrapposte", () => {
+    const s = statoIniziale(ADESSO);
+    expect(aggiungiFascia(s, null, [2], "10:00", "11:00").ok).toBe(false);
+    expect(aggiungiFascia(s, null, [7], "10:00", "11:00").ok).toBe(true);
   });
 });
