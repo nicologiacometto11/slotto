@@ -3,10 +3,8 @@
 import { useActionState } from "react";
 import { cambia, chiedi } from "./azioni";
 
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
-const pulsante =
-  "rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60";
+const campo = "campo font-normal";
+const pulsante = "bottone";
 
 export function Richiesta() {
   const [stato, invia, inCorso] = useActionState(chiedi, { errore: null });
@@ -19,12 +17,12 @@ export function Richiesta() {
     );
   return (
     <form action={invia} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 font-semibold">
         Email del tuo account
         <input type="email" name="email" autoComplete="username" required className={campo} />
       </label>
       {stato.errore && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="font-semibold text-errore">
           {stato.errore}
         </p>
       )}
@@ -40,7 +38,7 @@ export function NuovaPassword({ token }: { token: string }) {
   return (
     <form action={invia} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 font-semibold">
         Nuova password (almeno 8 caratteri)
         <input
           type="password"
@@ -52,7 +50,7 @@ export function NuovaPassword({ token }: { token: string }) {
         />
       </label>
       {stato.errore && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="font-semibold text-errore">
           {stato.errore}
         </p>
       )}

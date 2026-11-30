@@ -147,7 +147,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 11. Dati dell'attività: nome, indirizzo, telefono, logo
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
-- [ ] 13. Grafica — [x] pagina del cliente e temi, [x] agenda con barra in basso e pagina «Altro», [x] pagine interne, [ ] accesso e home
+- [x] 13. Grafica: pagina del cliente e temi, agenda con barra in basso, pagine interne, accesso e home
 - [ ] 14. Protezioni (antispam, conferma email) e messa online
   - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
 

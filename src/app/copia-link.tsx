@@ -8,7 +8,7 @@ export function CopiaLink(props: { percorso: string; testo?: string; classe?: st
   return (
     <button
       type="button"
-      className={props.classe ?? "text-sm text-teal-600 underline"}
+      className={props.classe ?? "collegamento cursor-pointer text-sm"}
       onClick={() => {
         const indirizzo = `${window.location.origin}${props.percorso}`;
         navigator.clipboard.writeText(indirizzo).then(

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { utenteCollegato } from "@/lib/sessione";
 import { esci } from "../../accedi/azioni";
+import { PaginaSemplice } from "../../semplice";
 import { Modulo } from "./modulo";
 
 export const metadata = { title: "Nuova attività — Slotto" };
@@ -10,8 +11,8 @@ async function Contenuto() {
   return (
     <>
       <Modulo />
-      <form action={esci}>
-        <button className="text-sm text-zinc-500 underline">Esci</button>
+      <form action={esci} className="self-center">
+        <button className="collegamento cursor-pointer">Esci</button>
       </form>
     </>
   );
@@ -19,11 +20,10 @@ async function Contenuto() {
 
 export default function Nuova() {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-4 px-6 py-16">
-      <h1 className="text-2xl font-bold">La tua attività</h1>
-      <Suspense fallback={<p>Carico…</p>}>
+    <PaginaSemplice titolo="La tua attività" sottotitolo="Come si chiama?">
+      <Suspense fallback={<p className="text-tenue">Carico…</p>}>
         <Contenuto />
       </Suspense>
-    </main>
+    </PaginaSemplice>
   );
 }

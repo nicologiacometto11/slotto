@@ -9,6 +9,7 @@ import { attivita } from "@/db/schema";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
 import { Pulsante } from "../agenda/[slug]/pulsante";
+import { PaginaSemplice } from "../semplice";
 import { cambiaAbbonamento } from "./azioni";
 
 export const metadata = { title: "Abbonamenti — Slotto" };
@@ -42,23 +43,23 @@ async function Elenco() {
   );
 
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="flex flex-col gap-3">
       {elenco.map((a) => {
         const stato = statoAbbonamento(a, adesso);
         return (
-          <li key={a.id} className="flex flex-col gap-1 py-3">
-            <p className="font-medium">
-              {a.nome} <span className="text-sm text-zinc-500">/{a.slug}</span>
+          <li key={a.id} className="carta flex flex-col gap-2">
+            <p className="text-lg font-bold break-words">
+              {a.nome} <span className="text-sm font-normal text-tenue">/{a.slug}</span>
             </p>
-            <p className={`text-sm ${stato.attivo ? "text-teal-600" : "text-amber-600"}`}>
+            <p className={`text-sm font-semibold ${stato.attivo ? "text-blu-testo" : "text-avviso"}`}>
               {{ prova: "In prova", abbonamento: "Abbonato", scaduto: "Scaduto" }[stato.tipo]} ·{" "}
               {stato.attivo ? "fino al" : "dal"} {data.format(stato.fino)}
             </p>
-            <div className="flex gap-4">
-              {bottone(a.id, a.nome, 1, "1 mese", "text-teal-600")}
-              {bottone(a.id, a.nome, 12, "12 mesi", "text-teal-600")}
+            <div className="flex flex-wrap gap-2">
+              {bottone(a.id, a.nome, 1, "1 mese", "text-blu-testo")}
+              {bottone(a.id, a.nome, 12, "12 mesi", "text-blu-testo")}
               {a.abbonamentoFinoAl &&
-                bottone(a.id, a.nome, 0, "Togli abbonamento", "text-red-600")}
+                bottone(a.id, a.nome, 0, "Togli abbonamento", "text-errore")}
             </div>
           </li>
         );
@@ -69,14 +70,13 @@ async function Elenco() {
 
 export default function Abbonamenti() {
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-6 py-10">
-      <Link className="text-sm text-teal-600 underline" href="/agenda">
+    <PaginaSemplice titolo="Abbonamenti">
+      <Link className="collegamento self-start" href="/agenda">
         ← Le tue attività
       </Link>
-      <h1 className="text-2xl font-bold">Abbonamenti</h1>
-      <Suspense fallback={<p>Carico…</p>}>
+      <Suspense fallback={<p className="text-tenue">Carico…</p>}>
         <Elenco />
       </Suspense>
-    </main>
+    </PaginaSemplice>
   );
 }

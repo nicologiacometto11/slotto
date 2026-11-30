@@ -6,6 +6,7 @@ import { superAdmin } from "@/db/abbonamento";
 import { attivitaAccessibili } from "@/db/accesso";
 import { utenteCollegato } from "@/lib/sessione";
 import { esci } from "../accedi/azioni";
+import { PaginaSemplice } from "../semplice";
 
 export const metadata = { title: "Agenda — Slotto" };
 
@@ -22,7 +23,7 @@ async function Scelta() {
   return (
     <>
       {!elenco.length && (
-        <Link href="/agenda/nuova" className="font-medium text-teal-600 underline">
+        <Link href="/agenda/nuova" className="bottone">
           Crea la tua attività
         </Link>
       )}
@@ -30,18 +31,21 @@ async function Scelta() {
         <Link
           key={a.id}
           href={`/agenda/${a.slug}`}
-          className="font-medium text-teal-600 underline"
+          className="scelta flex items-center justify-between gap-3"
         >
-          {a.nome}
+          <span className="text-lg font-semibold">{a.nome}</span>
+          <span aria-hidden className="text-2xl text-arancio">
+            ›
+          </span>
         </Link>
       ))}
       {admin && (
-        <Link href="/abbonamenti" className="text-sm text-teal-600 underline">
+        <Link href="/abbonamenti" className="bottone-bordo">
           Gestione abbonamenti
         </Link>
       )}
-      <form action={esci}>
-        <button className="text-sm text-zinc-500 underline">Esci</button>
+      <form action={esci} className="self-center">
+        <button className="collegamento cursor-pointer">Esci</button>
       </form>
     </>
   );
@@ -49,11 +53,10 @@ async function Scelta() {
 
 export default function Agenda() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-6 py-16">
-      <h1 className="text-2xl font-bold">Le tue attività</h1>
-      <Suspense fallback={<p>Carico…</p>}>
+    <PaginaSemplice titolo="Le tue attività">
+      <Suspense fallback={<p className="text-tenue">Carico…</p>}>
         <Scelta />
       </Suspense>
-    </main>
+    </PaginaSemplice>
   );
 }

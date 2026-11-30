@@ -4,8 +4,7 @@ import { useActionState, useState } from "react";
 import { slugDaNome } from "@/lib/abbonamento";
 import { crea } from "./azioni";
 
-const campo =
-  "rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700";
+const campo = "campo font-normal";
 
 export function Modulo() {
   const [stato, invia, inCorso] = useActionState(crea, { nome: "", slug: "", errore: null });
@@ -16,7 +15,7 @@ export function Modulo() {
 
   return (
     <form action={invia} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 font-semibold">
         Nome dell&apos;attività
         <input
           name="nome"
@@ -27,7 +26,7 @@ export function Modulo() {
           className={campo}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 font-semibold">
         Link della tua pagina
         <input
           name="slug"
@@ -37,16 +36,16 @@ export function Modulo() {
           onChange={(e) => setScelto(e.target.value.toLowerCase())}
           className={campo}
         />
-        <span className="text-zinc-500">I clienti prenoteranno su …/{slug || "nome"}</span>
+        <span className="text-sm font-normal text-tenue">I clienti prenoteranno su …/{slug || "nome"}</span>
       </label>
       {stato.errore && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="font-semibold text-errore">
           {stato.errore}
         </p>
       )}
       <button
         disabled={inCorso}
-        className="rounded-lg bg-teal-600 px-4 py-2 font-medium text-white disabled:opacity-60"
+        className="bottone"
       >
         {inCorso ? "Creo…" : "Crea attività"}
       </button>
