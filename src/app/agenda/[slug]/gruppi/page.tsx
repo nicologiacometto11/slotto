@@ -1,5 +1,4 @@
 // Programmazione delle date di gruppo.
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getDb } from "@/db";
@@ -12,6 +11,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { oggiRoma, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
 import { Pagina } from "../pagina";
+import { Vuoto } from "../vuoto";
 
 async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/gruppi">) {
   const utente = await utenteCollegato();
@@ -57,13 +57,13 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/gru
           massimo={MAX_SETTIMANE}
         />
       ) : (
-        <p>
-          Prima crea un servizio di gruppo: in{" "}
-          <Link className="text-blu-testo underline" href={`/agenda/${slug}/servizi`}>
-            Servizi
-          </Link>
-          , nelle opzioni avanzate, metti più di 1 posto.
-        </p>
+        <Vuoto
+          titolo="Non hai ancora un servizio di gruppo"
+          href={`/agenda/${slug}/servizi`}
+          azione="Vai ai Servizi"
+        >
+          Creane uno e, nelle opzioni avanzate, metti più di 1 posto.
+        </Vuoto>
       )}
     </Pagina>
   );

@@ -133,7 +133,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/ora
                 {GIORNI.map((nome, i) => (
                   <label
                     key={nome}
-                    className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-linea text-sm font-semibold has-checked:border-blu has-checked:bg-blu has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-arancio"
+                    className="gettone !px-1"
                   >
                     <input type="checkbox" name="giorno" value={i + 1} className="sr-only" />
                     {nome.slice(0, 3)}

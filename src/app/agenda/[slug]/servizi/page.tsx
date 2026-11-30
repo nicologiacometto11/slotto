@@ -10,6 +10,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { Modulo } from "../impostazioni/modulo";
 import { Pulsante } from "../pulsante";
 import { Pagina } from "../pagina";
+import { Vuoto } from "../vuoto";
 
 type Configurazione = NonNullable<Awaited<ReturnType<typeof leggiConfigurazione>>>;
 type Servizio = Configurazione["servizi"][number];
@@ -44,20 +45,22 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
         )}
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-medium">Cosa serve per questo servizio?</legend>
-        {c.tipi.map((tipo) => (
-          <label key={tipo.id} className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              name="serve"
-              value={tipo.id}
-              defaultChecked={Boolean(requisito(tipo.id))}
-              className="h-5 w-5"
-            />
-            {tipo.nomeSingolare}
-          </label>
-        ))}
+      <fieldset>
+        <legend className="mb-2 font-semibold">Cosa serve per questo servizio?</legend>
+        <div className="flex flex-wrap gap-2">
+          {c.tipi.map((tipo) => (
+            <label key={tipo.id} className="gettone">
+              <input
+                type="checkbox"
+                name="serve"
+                value={tipo.id}
+                defaultChecked={Boolean(requisito(tipo.id))}
+                className="sr-only"
+              />
+              {tipo.nomeSingolare}
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       <details>
@@ -78,51 +81,62 @@ function Campi(props: { c: Configurazione; servizio?: Servizio; ammesse: string[
           {c.tipi.map((tipo) => {
             const r = requisito(tipo.id);
             return (
-              <fieldset key={tipo.id} className="flex flex-col gap-2">
-                <legend className="mb-1 font-medium">{tipo.nomePlurale}</legend>
-                <div className="flex items-center gap-2">
-                  <label className="flex items-center gap-2">
+              <fieldset
+                key={tipo.id}
+                className="flex flex-col gap-3 rounded-xl bg-lieve p-3"
+              >
+                <legend className="float-left w-full text-base font-bold">
+                  {tipo.nomePlurale}
+                </legend>
+                <div className="grid grid-cols-[6rem_1fr] gap-2">
+                  <label className="flex flex-col gap-1 font-semibold">
                     Quantità
                     <input
                       name={`q-${tipo.id}`}
                       type="number"
+                      inputMode="numeric"
                       min={1}
                       max={20}
                       defaultValue={r?.quantita ?? 1}
-                      className={`${campo} max-w-20`}
+                      className={`${campo} !px-3 text-center`}
                     />
                   </label>
-                  <select
-                    name={`per-${tipo.id}`}
-                    defaultValue={r?.per ?? "sessione"}
-                    aria-label={`${tipo.nomePlurale}: come si contano`}
-                    className={campo}
-                  >
-                    <option value="sessione">in tutto</option>
-                    <option value="partecipante">per ogni partecipante</option>
-                  </select>
+                  <label className="flex min-w-0 flex-col gap-1 font-semibold">
+                    Si conta
+                    <select
+                      name={`per-${tipo.id}`}
+                      defaultValue={r?.per ?? "sessione"}
+                      className={campo}
+                    >
+                      <option value="sessione">in tutto</option>
+                      <option value="partecipante">per ogni partecipante</option>
+                    </select>
+                  </label>
                 </div>
                 {tipo.risorse.length > 0 && (
-                  <div className="flex flex-wrap gap-3">
-                    <span className="text-tenue">Solo:</span>
-                    {tipo.risorse.map((x) => (
-                      <label key={x.id} className="flex items-center gap-1">
-                        <input
-                          type="checkbox"
-                          name="ammessa"
-                          value={x.id}
-                          defaultChecked={ammesse.includes(x.id)}
-                        />
-                        {x.nome}
-                        {!x.attiva && " (disattivato)"}
-                      </label>
-                    ))}
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold">Solo questi (facoltativo)</span>
+                    <div className="flex flex-wrap gap-2">
+                      {tipo.risorse.map((x) => (
+                        <label key={x.id} className="gettone bg-carta">
+                          <input
+                            type="checkbox"
+                            name="ammessa"
+                            value={x.id}
+                            defaultChecked={ammesse.includes(x.id)}
+                            className="sr-only"
+                          />
+                          {x.nome}
+                          {!x.attiva && " (disattivato)"}
+                        </label>
+                      ))}
+                    </div>
                   </div>
                 )}
               </fieldset>
             );
           })}
-          <p className="text-tenue">Nessun nome spuntato in «Solo» = vanno bene tutti.</p>
+          <p className="text-tenue">Se non ne scegli nessuno, vanno bene tutti.</p>
         </div>
       </details>
     </>
@@ -156,13 +170,13 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/servizi">) {
         Vedi la pagina di prenotazione →
       </Link>
       {!c.tipi.length && (
-        <p className="text-avviso">
-          Prima aggiungi{" "}
-          <Link className="underline" href={`/agenda/${slug}/impostazioni`}>
-            persone e cose
-          </Link>
-          .
-        </p>
+        <Vuoto
+          titolo="Prima aggiungi persone e cose"
+          href={`/agenda/${slug}/impostazioni`}
+          azione="Aggiungi persone e cose"
+        >
+          Servono per dire cosa richiede ogni servizio.
+        </Vuoto>
       )}
 
       {c.servizi.map((s) => {

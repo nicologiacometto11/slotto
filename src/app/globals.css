@@ -128,6 +128,19 @@
   .collegamento {
     @apply inline-flex min-h-11 items-center font-semibold text-blu-testo underline-offset-4 hover:underline;
   }
+  /* tendine come gli altri campi: Safari altrimenti le disegna piccole */
+  select.campo {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+  }
+  /* una spunta grande, toccabile col pollice */
+  .gettone {
+    @apply flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-linea px-4 text-sm font-semibold break-all has-checked:border-blu has-checked:bg-blu has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-arancio;
+  }
   /* azioni su una singola voce: bottoni compatti, colore dato dal testo */
   .azione {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-current px-4 text-sm font-semibold hover:bg-lieve disabled:opacity-60;

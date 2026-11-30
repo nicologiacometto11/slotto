@@ -12,6 +12,7 @@ import { utenteCollegato } from "@/lib/sessione";
 import { aggiungiGiorni, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "@/lib/tempo";
 import { Modulo } from "./modulo";
 import { Pagina } from "../pagina";
+import { Vuoto } from "../vuoto";
 
 const dataLunga = new Intl.DateTimeFormat("it-IT", {
   timeZone: "UTC",
@@ -86,12 +87,11 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]/pre
       <Pagina titolo="Nuova prenotazione" attivita={c.attivita.nome} ritorno={{ href: `/agenda/${slug}?giorno=${giorno}`, testo: "Agenda" }}>
         {selettore}
         {!date.length && (
-          <p>
-            Nessuna data con posti liberi.{" "}
-            <Link className="text-blu-testo underline" href={`/agenda/${slug}/gruppi`}>
-              Programma delle date
-            </Link>
-          </p>
+          <Vuoto
+            titolo="Nessuna data con posti liberi"
+            href={`/agenda/${slug}/gruppi`}
+            azione="Programma delle date"
+          />
         )}
         <ul className="flex flex-col gap-2">
           {date.slice(0, 20).map((d) => (

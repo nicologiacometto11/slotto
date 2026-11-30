@@ -20,7 +20,9 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/dati">) {
   return (
     <Pagina titolo="Dati attività" attivita={a.nome} ritorno={{ href: `/agenda/${slug}/altro`, testo: "Altro" }}>
       <h2 className="text-sm text-tenue">Così ti vedono i clienti:</h2>
-      <Testata attivita={a} />
+      <div className="overflow-hidden rounded-2xl">
+        <Testata attivita={a} />
+      </div>
 
       <section className={riquadro}>
         <h2 className="font-semibold">Dati dell&apos;attività</h2>
