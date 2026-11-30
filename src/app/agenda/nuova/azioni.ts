@@ -12,7 +12,8 @@ export async function crea(_precedente: Stato, form: FormData): Promise<Stato> {
   const utente = await utenteCollegato();
   const nome = String(form.get("nome") ?? "");
   const slug = String(form.get("slug") ?? "").trim();
-  const esito = await creaAttivita(getDb(), utente, nome, slug, new Date());
+  const accordo = form.get("accordo") === "si";
+  const esito = await creaAttivita(getDb(), utente, nome, slug, new Date(), accordo);
   if (!esito.ok) return { nome, slug, errore: esito.errore };
   redirect(`/agenda/${slug}`);
 }

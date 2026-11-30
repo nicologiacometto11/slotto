@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { slugDaNome } from "@/lib/abbonamento";
 import { crea } from "./azioni";
@@ -37,6 +38,16 @@ export function Modulo() {
           className={campo}
         />
         <span className="text-sm font-normal text-tenue">I clienti prenoteranno su …/{slug || "nome"}</span>
+      </label>
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="accordo" value="si" required className="mt-0.5 h-6 w-6 shrink-0" />
+        <span>
+          Accetto l&apos;
+          <Link className="font-semibold text-blu-testo underline" href="/trattamento-dati" target="_blank">
+            accordo sul trattamento dei dati
+          </Link>{" "}
+          dei miei clienti.
+        </span>
       </label>
       {stato.errore && (
         <p role="alert" className="font-semibold text-errore">

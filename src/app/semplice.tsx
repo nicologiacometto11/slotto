@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PiedeLegale } from "./documento";
 import { SelettoreTema } from "./tema";
 
 /** Il marchio di Slotto, per i banner blu. */
@@ -37,8 +38,9 @@ export function PaginaSemplice(props: {
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 py-5">
         {props.children}
       </main>
-      <footer className="mx-auto w-full max-w-md px-5 pt-4 pb-8">
+      <footer className="mx-auto flex w-full max-w-md flex-col gap-3 px-5 pt-4 pb-8">
         <SelettoreTema />
+        <PiedeLegale />
       </footer>
     </>
   );

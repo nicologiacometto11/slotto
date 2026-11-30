@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Trappola } from "../trappola";
 import { accedi, registra } from "./azioni";
@@ -49,6 +50,15 @@ export function Modulo({
             className={campo}
           />
         </label>
+      )}
+      {nuovo && (
+        <p className="text-sm text-tenue">
+          Usiamo la tua email per creare l&apos;account.{" "}
+          <Link className="font-semibold text-blu-testo underline" href="/privacy" target="_blank">
+            Informativa privacy
+          </Link>
+          .
+        </p>
       )}
       {stato.errore && (
         <p role="alert" className="font-semibold text-errore">

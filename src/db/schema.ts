@@ -76,6 +76,9 @@ export const attivita = pgTable("attivita", {
   provaFinoAl: istante("prova_fino_al")
     .notNull()
     .default(sql`now() + interval '14 days'`),
+  // accordo sul trattamento dei dati accettato alla creazione
+  accordoVersione: text("accordo_versione"),
+  accordoAccettatoIl: istante("accordo_accettato_il"),
   // fino a quante ore prima il cliente può disdire o spostare
   preavvisoOre: integer("preavviso_ore").notNull().default(24),
   // vuoto = mai attivato un abbonamento a pagamento

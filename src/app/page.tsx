@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PiedeLegale } from "./documento";
 import { Marchio } from "./semplice";
 import { SelettoreTema } from "./tema";
 
@@ -45,8 +46,9 @@ export default function Home() {
           </section>
         ))}
       </main>
-      <footer className="mx-auto w-full max-w-md px-5 pb-8">
+      <footer className="mx-auto flex w-full max-w-md flex-col gap-3 px-5 pb-8">
         <SelettoreTema />
+        <PiedeLegale />
       </footer>
     </>
   );

@@ -27,13 +27,16 @@ const RISERVATI = [
   "admin",
   "agenda",
   "api",
+  "cookie",
   "interno",
   "invito",
   "nuova",
   "password",
+  "privacy",
   "prenotazione",
   "registrati",
   "stato",
+  "trattamento-dati",
 ];
 
 export function slugValido(slug: string) {

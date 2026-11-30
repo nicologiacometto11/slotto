@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { SelettoreTema } from "./tema";
 
@@ -7,6 +8,7 @@ type Attivita = {
   logoUrl: string | null;
   indirizzo: string | null;
   telefono: string | null;
+  slug: string;
 };
 
 /** Banner blu con logo, nome e contatti di un'attività. */
@@ -61,6 +63,14 @@ export function PaginaCliente(props: { attivita: Attivita; children: ReactNode }
       </main>
       <footer className="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-5 pt-4 pb-8">
         <SelettoreTema />
+        <nav aria-label="Privacy" className="flex flex-wrap justify-center gap-x-5 text-sm">
+          <Link className="collegamento" href={`/${props.attivita.slug}/privacy`}>
+            Privacy
+          </Link>
+          <Link className="collegamento" href="/cookie">
+            Cookie
+          </Link>
+        </nav>
         <p className="text-xs text-tenue">Prenotazioni con Slotto</p>
       </footer>
     </>

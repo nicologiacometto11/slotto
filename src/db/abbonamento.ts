@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { GIORNI_PROVA, slugValido } from "../lib/abbonamento";
+import { VERSIONE_DOCUMENTI } from "../lib/legale";
 import { errore, idValido, NON_TROVATO, OK, type Risultato } from "./esito";
 import * as s from "./schema";
 import type { Db } from "./tipi";
@@ -11,7 +12,10 @@ export async function creaAttivita(
   nome: string,
   slug: string,
   adesso: Date,
+  accettaAccordo: boolean,
 ): Promise<Risultato> {
+  if (!accettaAccordo)
+    return errore("Per continuare devi accettare l'accordo sul trattamento dei dati.");
   const pulito = nome.trim().replace(/\s+/g, " ");
   if (pulito.length < 2 || pulito.length > 80)
     return errore("Scrivi il nome dell'attività (da 2 a 80 caratteri).");
@@ -35,6 +39,8 @@ export async function creaAttivita(
       .values({
         nome: pulito,
         slug,
+        accordoVersione: VERSIONE_DOCUMENTI,
+        accordoAccettatoIl: adesso,
         provaFinoAl: new Date(adesso.getTime() + GIORNI_PROVA * 86_400_000),
       })
       .onConflictDoNothing({ target: s.attivita.slug })

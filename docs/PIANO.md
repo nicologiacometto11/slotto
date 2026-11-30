@@ -133,6 +133,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Antispam**: limiti in database (`limiti`, chiavi non in chiaro): 5 prenotazioni online all'ora per connessione e 5 future per telefono per attività; 3 registrazioni e 3 recuperi password all'ora; 10 inviti al giorno per attività; campo trappola nei moduli pubblici. Nessun limite per ciò che inserisce chi gestisce. Niente captcha per ora.
 - 30/11/2026 — **Conferma email**: registrazione con la sola email; il link spedito da Slotto (Resend) conferma l'indirizzo e fa scegliere la password. Stesso meccanismo del recupero: risposta sempre uguale, nessun server di posta da configurare su Supabase. In Supabase la registrazione pubblica va **disattivata** (gli account li crea il server, con i limiti antispam). Sostituisce l'idea di usare l'SMTP in Supabase.
 - 30/11/2026 — **Aspetto delle email**: testata blu con nome e logo dell'attività, riquadro con i dati, pulsante; versione di solo testo sempre inclusa.
+- 30/11/2026 — **Privacy e cookie**: `/privacy` (Slotto, titolare Nicolò), `/[slug]/privacy` (l'attività è titolare, Slotto responsabile), `/trattamento-dati` (art. 28, accettato alla creazione dell'attività e registrato), `/cookie`. Solo strumenti tecnici: nessun banner. Dati in `src/lib/legale.ts`. **Sono bozze da far controllare** a un consulente.
+- 30/11/2026 — **Conservazione**: prenotazioni e clienti cancellati 24 mesi dopo l'appuntamento (con la chiamata periodica a `/api/email`). Impegni scritti nei documenti da rispettare a mano: chiusura account e consegna dati su richiesta entro 30 giorni, violazioni comunicate entro 48 ore, preavviso di 15 giorni per nuovi fornitori. Alla messa online: funzioni Vercel in regione UE (fra1); verificare DPA di Vercel per il piano scelto e scaricare quelli di Resend e Supabase.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -151,7 +153,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
 - [x] 13. Grafica: pagina del cliente e temi, agenda con barra in basso, pagine interne, accesso e home
-- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [ ] privacy, [ ] chiave nuova, [ ] online, [ ] promemoria automatici
+- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [x] privacy e cookie (bozze), [ ] chiave nuova, [ ] online, [ ] promemoria automatici
   - prima di andare online: sostituire la secret key di Supabase (è comparsa in screenshot durante lo sviluppo)
 
 Prima di ogni passo: piano breve e conferma di Nicolò.

@@ -148,6 +148,17 @@ export function Modulo(props: {
           Qualcosa è andato storto, riprova tra poco.
         </p>
       )}
+      <p className="text-sm text-tenue">
+        I tuoi dati servono a gestire la prenotazione.{" "}
+        <Link
+          className="font-semibold text-blu-testo underline"
+          href={`/${props.slug}/privacy`}
+          target="_blank"
+        >
+          Informativa privacy
+        </Link>
+        . Non scrivere dati sulla salute.
+      </p>
       <button disabled={inCorso} className="bottone mt-2">
         {inCorso ? "Prenoto…" : "Conferma prenotazione"}
       </button>

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
+import { VERSIONE_DOCUMENTI } from "../lib/legale";
 import { romaInUtc } from "../lib/tempo";
 import { attivitaSeAccessibile } from "./accesso";
 import {
@@ -46,7 +47,7 @@ describe("registrazione", () => {
     inProva(async (tx) => {
       const utente = crypto.randomUUID();
       const slug = nuovoSlug();
-      expect(await creaAttivita(tx, utente, " Maneggio Rossi ", slug, adesso)).toEqual(OK);
+      expect(await creaAttivita(tx, utente, " Maneggio Rossi ", slug, adesso, true)).toEqual(OK);
       expect(await attivitaSeAccessibile(tx, utente, slug)).toMatchObject({
         nome: "Maneggio Rossi",
         provaFinoAl: new Date("2027-01-24T12:00:00Z"),
@@ -54,15 +55,27 @@ describe("registrazione", () => {
       });
     }), 60_000);
 
+  it("richiede di accettare l'accordo sui dati e ricorda quale", () =>
+    inProva(async (tx) => {
+      const utente = crypto.randomUUID();
+      const slug = nuovoSlug();
+      expect(await creaAttivita(tx, utente, "Uno", slug, adesso, false)).toEqual(NO);
+      await creaAttivita(tx, utente, "Uno", slug, adesso, true);
+      expect(await attivitaSeAccessibile(tx, utente, slug)).toMatchObject({
+        accordoVersione: VERSIONE_DOCUMENTI,
+        accordoAccettatoIl: adesso,
+      });
+    }), 60_000);
+
   it("rifiuta indirizzi occupati o non validi e una seconda attività", () =>
     inProva(async (tx) => {
       const [primo, secondo] = [crypto.randomUUID(), crypto.randomUUID()];
       const slug = nuovoSlug();
-      await creaAttivita(tx, primo, "Uno", slug, adesso);
-      expect(await creaAttivita(tx, secondo, "Due", slug, adesso)).toEqual(NO);
-      expect(await creaAttivita(tx, secondo, "Due", "agenda", adesso)).toEqual(NO);
-      expect(await creaAttivita(tx, secondo, " ", nuovoSlug(), adesso)).toEqual(NO);
-      expect(await creaAttivita(tx, primo, "Altra", nuovoSlug(), adesso)).toEqual(NO);
+      await creaAttivita(tx, primo, "Uno", slug, adesso, true);
+      expect(await creaAttivita(tx, secondo, "Due", slug, adesso, true)).toEqual(NO);
+      expect(await creaAttivita(tx, secondo, "Due", "agenda", adesso, true)).toEqual(NO);
+      expect(await creaAttivita(tx, secondo, " ", nuovoSlug(), adesso, true)).toEqual(NO);
+      expect(await creaAttivita(tx, primo, "Altra", nuovoSlug(), adesso, true)).toEqual(NO);
       const righe = await tx.select().from(s.membri).where(eq(s.membri.utenteId, secondo));
       expect(righe).toEqual([]);
     }), 60_000);
@@ -71,7 +84,7 @@ describe("registrazione", () => {
     inProva(async (tx) => {
       const utente = crypto.randomUUID();
       const slug = nuovoSlug();
-      await creaAttivita(tx, utente, "Uno", slug, adesso);
+      await creaAttivita(tx, utente, "Uno", slug, adesso, true);
       const leggi = async () => (await attivitaSeAccessibile(tx, utente, slug))!;
       const { id } = await leggi();
       expect(await prolungaAbbonamento(tx, id, 1, adesso)).toEqual(OK);
