@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Senza connessione — Slotto</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+        box-sizing: border-box; font-family: system-ui, sans-serif; text-align: center;
+        background: #fff; color: #0f172a; }
+      h1 { font-size: 1.5rem; }
+      button { min-height: 48px; width: 100%; max-width: 320px; border: 0; border-radius: 16px;
+        background: #1d4ed8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #e8eefb; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sei senza connessione</h1>
+      <p>Per vedere l'agenda serve internet. Controlla la rete e riprova.</p>
+      <button type="button" onclick="location.reload()">Riprova</button>
+    </main>
+  </body>
+</html>

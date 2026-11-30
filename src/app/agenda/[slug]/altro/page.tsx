@@ -9,6 +9,7 @@ import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
 import { esci } from "../../../accedi/azioni";
 import { RiquadroAbbonamento } from "../../../riquadro-abbonamento";
+import { Installa } from "../../../installa";
 import { SelettoreTema } from "../../../tema";
 import { Modulo } from "../impostazioni/modulo";
 import { Intestazione } from "../intestazione";
@@ -36,6 +37,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
       <Intestazione titolo="Altro" attivita={a.nome} />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-4">
         <LinkPubblico indirizzo={`${origine}/${slug}`} nome={a.nome} />
+        <Installa />
 
         {titolare && (
           <>

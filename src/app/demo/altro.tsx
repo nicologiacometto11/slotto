@@ -61,6 +61,21 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
           </button>
         </section>
 
+        {/* nella demo si mostra soltanto: l'app si installa dalla propria agenda */}
+        <section className="carta flex flex-col gap-3">
+          <h2 className="text-lg font-bold">Installa l&apos;app</h2>
+          <p className="text-sm text-tenue">
+            L&apos;agenda con la sua icona sul telefono, a schermo intero.
+          </p>
+          <button
+            type="button"
+            className="bottone"
+            onClick={() => window.alert("Nella demo non si installa niente: si fa dalla propria agenda.")}
+          >
+            Installa Slotto
+          </button>
+        </section>
+
         <nav aria-label="Impostazioni" className="flex flex-col gap-2">
           {PAGINE.map(([pagina, nome, spiegazione]) => (
             <Link
