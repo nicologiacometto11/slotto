@@ -16,4 +16,4 @@ Leggi prima `CLAUDE.md` e `docs/PIANO.md` (decisioni e avanzamento). Rispondi in
 
 **Metodo**: passi piccoli con risvolto visibile; prima di ogni passo piano breve e conferma di Nicolò. Segreti solo in `.env` (mai committato), tieni aggiornato `.env.example`.
 
-**Avanzamento**: passi 1–13 fatti. Prossimo: 14 (protezioni, chiave segreta nuova e messa online su slotto.eu).
+**Avanzamento**: prima versione completa e online su https://slotto.eu. Restano: prova completa dal vero, `www`, sicurezza degli account, piani a pagamento prima dei clienti veri.

@@ -139,6 +139,8 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 30/11/2026 — **Pubblicazione**: Vercel (preferito a Hetzner e Aruba Cloud perché gestito), funzioni in `fra1` (`vercel.json`); dominio e posta restano su Aruba. Online `DATABASE_URL` usa il transaction pooler (6543, query preparate disattivate); migrazioni e test col session pooler dal Mac. Piano Hobby solo per le prove, Pro prima dei clienti paganti.
 - 30/11/2026 — **Logo**: la S a due frecce blu e arancione (`public/logo-slotto.png`, icone in `src/app/`), su riquadro bianco nei banner blu. Anteprime di condivisione: una di Slotto e una per attività.
 - 30/11/2026 — **Demo** (`/demo`, pulsante in home): nel browser, senza account né database; due esempi (maneggio, parrucchiere), vista cliente e attività collegate. Calcolo orari vero (`src/lib/slot.ts`), dati in `src/lib/demo.ts`. Mostra solo funzioni esistenti: da aggiornare quando cambia l'app.
+- 30/11/2026 — **Promemoria online**: cron di Supabase (`pg_cron` + `pg_net`) ogni 10 minuti su `https://slotto.eu/api/email`, segreto nel Vault; si configura con `npm run db:cron` (da rieseguire se cambiano `CRON_SECRET` o l'indirizzo). Sostituisce l'idea di Vercel Cron.
+- 30/11/2026 — **Online**: Slotto è pubblicato su https://slotto.eu.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento
@@ -157,6 +159,6 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - [x] 8. Email di conferma, aggiornamenti e promemoria 24h (promemoria automatici dalla messa online)
 - [x] 12. Collaboratori (inviti e permessi) e recupero password
 - [x] 13. Grafica: pagina del cliente e temi, agenda con barra in basso, pagine interne, accesso e home
-- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [x] privacy e cookie (bozze), [x] chiave nuova, [ ] online, [ ] promemoria automatici
+- [ ] 14. Protezioni e messa online: [x] antispam, [x] conferma email, [x] privacy e cookie (bozze), [x] chiave nuova, [x] online, [x] promemoria automatici
 
 Prima di ogni passo: piano breve e conferma di Nicolò.

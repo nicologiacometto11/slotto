@@ -32,6 +32,7 @@ npm run test:db    # vincoli sul database vero (transazioni annullate)
 npm run db:generate  # nuova migrazione da src/db/schema.ts
 npm run db:migrate   # applica le migrazioni a DATABASE_URL
 npm run email:invia  # spedisce le email in coda e i promemoria scaduti
+npm run db:cron      # programma su Supabase il richiamo di /api/email (usa .env.vercel)
 npm run db:seed      # attività demo (non sovrascrive quelle esistenti)
 npm run db:admin -- email  # rende super admin un utente creato in Supabase
 npm run db:membro -- email slug  # accesso all'agenda di un'attività
