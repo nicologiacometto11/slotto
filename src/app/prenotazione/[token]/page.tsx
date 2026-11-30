@@ -114,7 +114,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
   }
 
   const indietro = (
-    <Link className="collegamento self-start" href={base}>
+    <Link className="torna self-start" href={base}>
       ← Lascia com&apos;è
     </Link>
   );

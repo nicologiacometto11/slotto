@@ -71,7 +71,7 @@ async function Elenco() {
 export default function Abbonamenti() {
   return (
     <PaginaSemplice titolo="Abbonamenti">
-      <Link className="collegamento self-start" href="/agenda">
+      <Link className="torna self-start" href="/agenda">
         ← Le tue attività
       </Link>
       <Suspense fallback={<p className="text-tenue">Carico…</p>}>

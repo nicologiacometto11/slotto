@@ -77,8 +77,8 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
         <Link className="bottone" href={`/prenotazione/${fatta.id}`}>
           Gestisci la prenotazione
         </Link>
-        <Link className="collegamento self-center" href="/demo">
-          Torna all&apos;inizio
+        <Link className="torna self-center" href="/demo">
+          ← Torna all&apos;inizio
         </Link>
       </div>
     );
@@ -210,7 +210,7 @@ export function Cliente() {
       return (
         <Pagina>
           <Passi passo={3} />
-          <Link className="collegamento self-start" href={elenco}>
+          <Link className="torna self-start" href={elenco}>
             ← Cambia data
           </Link>
           <DatiCliente
@@ -225,7 +225,7 @@ export function Cliente() {
     return (
       <Pagina>
         <Passi passo={2} />
-        <Link className="collegamento self-start" href="/demo">
+        <Link className="torna self-start" href="/demo">
           ← Cambia servizio
         </Link>
         <h2 className={titoletto}>{servizio.nome}: scegli una data</h2>
@@ -271,7 +271,7 @@ export function Cliente() {
     return (
       <Pagina>
         <Passi passo={3} />
-        <Link className="collegamento self-start" href={ritorno}>
+        <Link className="torna self-start" href={ritorno}>
           ← Cambia orario
         </Link>
         <DatiCliente
@@ -292,7 +292,7 @@ export function Cliente() {
   return (
     <Pagina>
       <Passi passo={2} />
-      <Link className="collegamento self-start" href="/demo">
+      <Link className="torna self-start" href="/demo">
         ← Cambia servizio
       </Link>
       <div>
@@ -430,7 +430,7 @@ export function Prenotazione({ id }: { id: string }) {
     vai(`${base}?fatto=spostata`);
   };
   const indietro = (
-    <Link className="collegamento self-start" href={base}>
+    <Link className="torna self-start" href={base}>
       ← Lascia com&apos;è
     </Link>
   );
@@ -522,8 +522,8 @@ export function PrivacyDemo() {
         Nella pagina vera qui c&apos;è l&apos;informativa privacy dell&apos;attività. Questa è una
         demo: quello che scrivi resta sul tuo dispositivo e non viene salvato né inviato.
       </p>
-      <Link className="bottone" href="/demo">
-        Torna alla prenotazione
+      <Link className="torna self-start" href="/demo">
+        ← Torna alla prenotazione
       </Link>
     </Pagina>
   );

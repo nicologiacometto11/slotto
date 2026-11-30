@@ -155,6 +155,10 @@
   .azione {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-current px-4 text-sm font-semibold hover:bg-lieve disabled:opacity-60;
   }
+  /* tornare indietro: un bottone vero, con la freccia nel testo */
+  .torna {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-[1.5px] border-current px-4 text-sm font-semibold text-blu-testo hover:bg-lieve;
+  }
   .carta {
     @apply rounded-2xl border-[1.5px] border-linea bg-carta p-4;
   }

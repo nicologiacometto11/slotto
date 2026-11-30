@@ -8,7 +8,7 @@ export default function Dimenticata() {
   return (
     <PaginaSemplice titolo="Password dimenticata">
       <Richiesta />
-      <Link className="collegamento self-center" href="/accedi">
+      <Link className="torna self-center" href="/accedi">
         ← Torna all&apos;accesso
       </Link>
     </PaginaSemplice>

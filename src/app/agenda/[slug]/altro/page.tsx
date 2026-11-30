@@ -90,8 +90,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
           <h2 className="text-sm font-semibold text-tenue">Tema</h2>
           <SelettoreTema />
         </section>
-        <Link href="/agenda" className="collegamento self-center">
-          Le tue attività
+        <Link href="/agenda" className="torna self-center">
+          ← Le tue attività
         </Link>
         <form action={esci}>
           <button className="bottone-bordo">Esci</button>

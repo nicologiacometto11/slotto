@@ -63,8 +63,8 @@ export function Modulo(props: {
           testo="Copia il link"
           classe="bottone-bordo"
         />
-        <Link className="collegamento self-center" href={`/${props.slug}`}>
-          Torna all&apos;inizio
+        <Link className="torna self-center" href={`/${props.slug}`}>
+          ← Torna all&apos;inizio
         </Link>
       </div>
     );

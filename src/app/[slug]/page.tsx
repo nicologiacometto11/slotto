@@ -106,7 +106,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
       return (
         <PaginaCliente attivita={c.attivita}>
           <Passi passo={3} />
-          <Link className="collegamento self-start" href={elenco}>
+          <Link className="torna self-start" href={elenco}>
             ← Cambia data
           </Link>
           <Modulo
@@ -125,7 +125,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
     return (
       <PaginaCliente attivita={c.attivita}>
         <Passi passo={2} />
-        <Link className="collegamento self-start" href={`/${slug}`}>
+        <Link className="torna self-start" href={`/${slug}`}>
           ← Cambia servizio
         </Link>
         <h2 className={titoletto}>{servizio.nome}: scegli una data</h2>
@@ -178,7 +178,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
     return (
       <PaginaCliente attivita={c.attivita}>
         <Passi passo={3} />
-        <Link className="collegamento self-start" href={ritorno}>
+        <Link className="torna self-start" href={ritorno}>
           ← Cambia orario
         </Link>
         <Modulo
@@ -202,7 +202,7 @@ async function Prenotazione({ params, searchParams }: PageProps<"/[slug]">) {
   return (
     <PaginaCliente attivita={c.attivita}>
       <Passi passo={2} />
-      <Link className="collegamento self-start" href={`/${slug}`}>
+      <Link className="torna self-start" href={`/${slug}`}>
         ← Cambia servizio
       </Link>
       <div>

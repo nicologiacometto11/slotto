@@ -21,7 +21,7 @@ async function Contenuto({ params }: PageProps<"/[slug]/privacy">) {
 
   return (
     <PaginaCliente attivita={a}>
-      <Link className="collegamento self-start" href={`/${slug}`}>
+      <Link className="torna self-start" href={`/${slug}`}>
         ← Torna alla prenotazione
       </Link>
       <h2 className="text-2xl font-bold">Informativa privacy</h2>
