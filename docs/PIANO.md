@@ -94,7 +94,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
   - Notifiche: `notifiche` (conferma/promemoria/disdetta, programmata_per, inviata_il).
 - 30/11/2026 — **Caso maneggio**: lezione singola = requisiti Istruttore (1, per sessione) + Cavallo (1, per partecipante). Gruppo = stessi requisiti con `capienza_max` > 1: 1 occupazione istruttore per appuntamento, 1 occupazione cavallo per partecipante; capienza reale = min(capienza_max, cavalli liberi).
 - 30/11/2026 — **Prenotazione**: transazione con `SELECT … FOR UPDATE` sull'appuntamento, ricontrollo di capienza/chiusure/orari, poi insert; errore 23P01 dell'`EXCLUDE` = "slot appena occupato". Il calcolo slot è una funzione pura con test.
-- 30/11/2026 — **Cavalli nei gruppi**: li assegna il maneggio (o il sistema in automatico), il cliente non sceglie.
+- 30/11/2026 — **Cavalli nei gruppi**: li assegna il maneggio (o il sistema in automatico), il cliente non sceglie. Eventuali preferenze (cavallo, livello, ecc.) vanno nel campo note libero della prenotazione, visibile nell'agenda.
 - 30/11/2026 — **Lezioni**: i gruppi sono a calendario fisso creato dal titolare (con ripetizione settimanale); le lezioni singole sono generate dagli slot liberi.
 - 30/11/2026 — **Fuori dall'MVP**: livelli del cavaliere (cavalli adatti per livello), ore massime al giorno per cavallo, nomi dei singoli partecipanti (si salva solo il numero).
 
