@@ -18,6 +18,7 @@ import {
   validaGiorno,
 } from "@/lib/tempo";
 import { CopiaLink } from "../../copia-link";
+import { EsitoSpostamento } from "../../spostamento";
 import { annullaData, cambia } from "./azioni";
 import { Intestazione } from "./intestazione";
 import { Pulsante } from "./pulsante";
@@ -137,6 +138,11 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
             testo="Copia link"
             classe="azione text-blu-testo"
           />
+        )}
+        {v.stato === "confermata" && v.inizio > props.adesso && (
+          <Link className="azione text-blu-testo" href={`/agenda/${props.slug}/sposta/${v.id}`}>
+            Sposta
+          </Link>
         )}
         <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
       </div>
@@ -266,6 +272,8 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
     romaInUtc(aggiungiGiorni(da, quanti), "00:00")!,
   );
   const richieste = await leggiRichieste(db, c, adesso);
+  // appena spostata: si dice se il cliente è avvisato
+  const spostata = voci.find((v) => v.id === query.spostata && v.stato === "confermata");
   const giorni = Array.from({ length: quanti }, (_, i) => aggiungiGiorni(da, i));
   // prenotazioni singole e date di gruppo, in ordine di orario
   const righe = [
@@ -302,6 +310,15 @@ async function Contenuto({ params, searchParams }: PageProps<"/agenda/[slug]">) 
               ))}
             </ol>
           </div>
+        )}
+
+        {spostata && (
+          <EsitoSpostamento
+            cliente={spostata.cliente}
+            quando={quandoFu(spostata.inizio)}
+            email={spostata.email}
+            telefono={spostata.telefono}
+          />
         )}
 
         {/* in cima, di qualunque giorno: aspettano una risposta */}

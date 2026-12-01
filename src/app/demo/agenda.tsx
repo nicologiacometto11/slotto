@@ -18,11 +18,13 @@ import {
   rispondi,
   segnaPresenza,
   servizioDi,
+  spostaDaAttivita,
   type Sessione,
   sessioni,
 } from "@/lib/demo";
 import { candidate } from "@/lib/slot";
 import { aggiungiGiorni, lunedi, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "@/lib/tempo";
+import { EsitoSpostamento, RiepilogoDaSpostare, SceltePersone } from "../spostamento";
 import { Intestazione } from "../agenda/[slug]/intestazione";
 import { Pagina } from "../agenda/[slug]/pagina";
 import { Vuoto } from "../agenda/[slug]/vuoto";
@@ -103,6 +105,11 @@ function Prenotato({ voce: v, servizio = true }: { voce: Prenotazione; servizio?
             classe="text-blu-testo"
             fai={() => setCopiato(true)}
           />
+        )}
+        {v.stato === "confermata" && v.inizio > adesso && (
+          <Link className="azione text-blu-testo" href={`/agenda/demo/sposta/${v.id}`}>
+            Sposta
+          </Link>
         )}
         {v.stato === "no_show" && (
           <Azione
@@ -244,6 +251,7 @@ export function Agenda() {
       .map((voce) => ({ inizio: voce.inizio, fine: voce.fine, voce, data: null })),
     ...date.map((data) => ({ inizio: data.inizio, fine: data.fine, voce: null, data })),
   ].sort((a, b) => a.inizio.getTime() - b.inizio.getTime());
+  const spostata = voci.find((v) => v.id === query.get("spostata") && v.stato === "confermata");
   const link = (g: string, vista = settimana) =>
     `/agenda/demo?giorno=${g}${vista ? "&vista=settimana" : ""}`;
 
@@ -251,6 +259,14 @@ export function Agenda() {
     <>
       <Intestazione titolo="Agenda" attivita={stato.attivita.nome} />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-4">
+        {spostata && (
+          <EsitoSpostamento
+            cliente={spostata.nome}
+            quando={quando(spostata.inizio)}
+            email={spostata.email}
+            telefono={spostata.telefono}
+          />
+        )}
         {richieste(stato, adesso).length > 0 && (
           <section aria-label="Da confermare" className="flex flex-col gap-2">
             <h2 className="text-lg font-bold">Da confermare ({richieste(stato, adesso).length})</h2>
@@ -673,5 +689,128 @@ export function Gruppi() {
         </Vuoto>
       )}
     </Pagina>
+  );
+}
+
+export function Sposta({ id }: { id: string }) {
+  const { stato, cambia, adesso, query, vai } = useDemo();
+  const p = stato.prenotazioni.find((x) => x.id === id);
+  const oggi = oggiRoma(adesso);
+  const attuale = p ? oggiRoma(p.inizio) : oggi;
+  const cornice = (children: React.ReactNode) => (
+    <Pagina
+      titolo="Sposta"
+      attivita={stato.attivita.nome}
+      ritorno={{ href: `/agenda/demo?giorno=${attuale}`, testo: "Agenda" }}
+    >
+      {children}
+    </Pagina>
+  );
+  if (!p || p.stato !== "confermata" || p.inizio <= adesso)
+    return cornice(
+      <p>Questa prenotazione non si può spostare: è annullata, in attesa o già iniziata.</p>,
+    );
+  const servizio = servizioDi(stato, p.servizioId);
+  const riepilogo = (
+    <RiepilogoDaSpostare
+      cliente={p.nome}
+      partecipanti={p.partecipanti}
+      servizio={servizio.nome}
+      quando={quando(p.inizio)}
+    />
+  );
+  const fai = (nuovo: { inizio: Date } | { dataId: string }, verso: Date, scelte: string[] = []) => {
+    if (!window.confirm(`Spostare ${p.nome} a ${quando(verso)}?`)) return null;
+    const dopo = spostaDaAttivita(stato, id, nuovo, adesso, scelte);
+    if (!dopo) return "Orario o scelta non più disponibili: la prenotazione non è cambiata. Riprova.";
+    cambia(dopo);
+    vai(`/agenda/demo?giorno=${oggiRoma(verso)}&spostata=${id}`);
+    return null;
+  };
+
+  if (servizio.capienzaMax > 1) {
+    const date = sessioni(stato, adesso, new Date(adesso.getTime() + 200 * 86_400_000)).filter(
+      (d) => d.servizio.id === servizio.id && d.id !== p.dataId && d.inizio > adesso && d.posti >= p.partecipanti,
+    );
+    return cornice(
+      <>
+        {riepilogo}
+        <h2 className="font-semibold">Scegli la nuova data</h2>
+        {!date.length && (
+          <Vuoto titolo="Nessun'altra data con abbastanza posti" href="/agenda/demo/gruppi" azione="Programma delle date" />
+        )}
+        {date.slice(0, 20).map((d) => (
+          <button key={d.id} type="button" className="bottone-bordo" onClick={() => fai({ dataId: d.id }, d.inizio)}>
+            {quando(d.inizio)} · {d.posti} liberi
+          </button>
+        ))}
+      </>,
+    );
+  }
+
+  const chiesto = query.get("giorno");
+  const giorno = chiesto && validaGiorno(chiesto) && chiesto >= oggi ? chiesto : attuale;
+  const slot = orariLiberi(
+    { ...stato, servizi: stato.servizi.map((s) => ({ ...s, anticipoMinimoMinuti: 0 })) },
+    servizio.id,
+    giorno,
+    adesso,
+    id,
+  ).filter((s) => s.inizio.getTime() !== p.inizio.getTime());
+  const scelto = slot.find((s) => s.inizio.toISOString() === query.get("ora"));
+  const base = `/agenda/demo/sposta/${id}`;
+
+  return cornice(
+    <>
+      {riepilogo}
+      <Modulo
+        classe="flex flex-col gap-2 text-sm"
+        salva={(dati) => vai(`${base}?giorno=${testo(dati, "giorno")}`)}
+      >
+        <label className="flex flex-col gap-1">
+          Nuovo giorno
+          <input type="date" name="giorno" min={oggi} defaultValue={giorno} className="campo" />
+        </label>
+        <button className="bottone-bordo">Mostra orari</button>
+      </Modulo>
+      <h2 className="font-semibold first-letter:uppercase">{giornoLungo(giorno)}</h2>
+      {!slot.length ? (
+        <p>Nessun altro orario libero in questo giorno.</p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          {slot.map((s) => (
+            <Link
+              key={s.inizio.toISOString()}
+              href={`${base}?giorno=${giorno}&ora=${s.inizio.toISOString()}`}
+              aria-current={s === scelto ? "time" : undefined}
+              className={`scelta text-center text-lg font-semibold tabular-nums ${s === scelto ? "scelta-attiva" : ""}`}
+            >
+              {oraRoma(s.inizio)}
+            </Link>
+          ))}
+        </div>
+      )}
+      {scelto && (
+        <Modulo
+          key={scelto.inizio.toISOString()}
+          classe="flex flex-col gap-3"
+          salva={(dati) =>
+            fai({ inizio: scelto.inizio }, scelto.inizio, dati.getAll("scelta").map(String).filter(Boolean))
+          }
+        >
+          <SceltePersone
+            scelte={servizio.requisiti.flatMap((r) =>
+              Array.from({ length: r.quantita }, (_, i) => ({
+                etichetta:
+                  stato.tipi.find((t) => t.id === r.tipoId)!.nomeSingolare +
+                  (r.quantita > 1 ? ` ${i + 1}` : ""),
+                opzioni: scelto.libere[r.tipoId].map((x) => ({ id: x, nome: nomiRisorse(stato, [x])[0] })),
+              })),
+            )}
+          />
+          <button className="bottone">Sposta alle {oraRoma(scelto.inizio)}</button>
+        </Modulo>
+      )}
+    </>,
   );
 }

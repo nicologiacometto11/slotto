@@ -21,7 +21,7 @@ export function Barra() {
 
 /** La barra in basso, per l'agenda vera e per la demo. */
 export function BarraSezioni({ slug, qui }: { slug: string; qui: string }) {
-  const attiva = qui === "prenota" ? "" : ALTRO.includes(qui) ? "altro" : qui;
+  const attiva = qui === "prenota" || qui === "sposta" ? "" : ALTRO.includes(qui) ? "altro" : qui;
 
   return (
     <nav

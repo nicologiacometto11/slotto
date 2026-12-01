@@ -300,37 +300,74 @@ export const modificabile = (s: Stato, p: Prenotazione, adesso: Date) =>
 export function sposta(
   s: Stato,
   id: string,
-  nuovo: { inizio: Date } | { dataId: string },
+  nuovo: Verso,
   adesso: Date,
 ): Stato | null {
   const p = s.prenotazioni.find((x) => x.id === id)!;
   const stato =
     s.attivita.confermaManuale || p.stato === "in_attesa" ? "in_attesa" : "confermata";
+  return trasferisci(s, p, nuovo, adesso, { stato, spostataClienteIl: adesso }, []);
+}
+
+/** Spostamento dall'agenda: resta confermata, e si può scegliere con chi. */
+export function spostaDaAttivita(
+  s: Stato,
+  id: string,
+  nuovo: Verso,
+  adesso: Date,
+  preferite: string[] = [],
+): Stato | null {
+  const p = s.prenotazioni.find((x) => x.id === id);
+  if (!p || p.stato !== "confermata" || p.inizio <= adesso) return null;
+  const senzaAnticipo = {
+    ...s,
+    servizi: s.servizi.map((x) => ({ ...x, anticipoMinimoMinuti: 0 })),
+  };
+  const dopo = trasferisci(
+    senzaAnticipo,
+    p,
+    nuovo,
+    adesso,
+    { stato: "confermata", spostataClienteIl: undefined },
+    preferite,
+  );
+  return dopo && { ...dopo, servizi: s.servizi };
+}
+
+type Verso = { inizio: Date } | { dataId: string };
+
+function trasferisci(
+  s: Stato,
+  p: Prenotazione,
+  nuovo: Verso,
+  adesso: Date,
+  cambio: Partial<Prenotazione>,
+  scelte: string[],
+): Stato | null {
   if ("dataId" in nuovo) {
     const d = sessione(s, nuovo.dataId);
-    if (!d || d.posti < p.partecipanti) return null;
-    return cambia(s, id, {
-      stato,
+    if (!d || d.id === p.dataId || d.servizioId !== p.servizioId) return null;
+    if (d.posti < p.partecipanti || d.inizio <= adesso) return null;
+    return cambia(s, p.id, {
+      ...cambio,
       dataId: d.id,
       inizio: d.inizio,
       fine: d.fine,
       risorse: delPartecipante(d, p.partecipanti),
-      spostataClienteIl: adesso,
     });
   }
-  const slot = orariLiberi(s, p.servizioId, oggiRoma(nuovo.inizio), adesso, id).find(
+  const slot = orariLiberi(s, p.servizioId, oggiRoma(nuovo.inizio), adesso, p.id).find(
     (x) => x.inizio.getTime() === nuovo.inizio.getTime(),
   );
   if (!slot) return null;
-  return cambia(s, id, {
-    stato,
-    inizio: slot.inizio,
-    fine: slot.fine,
-    risorse: servizioDi(s, p.servizioId).requisiti.flatMap((r) =>
-      slot.libere[r.tipoId].slice(0, r.quantita),
-    ),
-    spostataClienteIl: adesso,
+  const libere = Object.values(slot.libere).flat();
+  if (!scelte.every((x) => libere.includes(x))) return null;
+  // prima chi è stato scelto, poi chi c'era già
+  const risorse = servizioDi(s, p.servizioId).requisiti.flatMap((r) => {
+    const ordine = (x: string) => (scelte.includes(x) ? 0 : p.risorse.includes(x) ? 1 : 2);
+    return [...slot.libere[r.tipoId]].sort((a, b) => ordine(a) - ordine(b)).slice(0, r.quantita);
   });
+  return cambia(s, p.id, { ...cambio, inizio: slot.inizio, fine: slot.fine, risorse });
 }
 
 export function creaSessioni(

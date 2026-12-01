@@ -14,6 +14,7 @@ import {
   rispondi,
   sessioni,
   sposta,
+  spostaDaAttivita,
   statoIniziale,
   type Stato,
 } from "./demo";
@@ -81,6 +82,16 @@ describe("demo", () => {
     s = annulla(spostata, id, ADESSO, true);
     expect(s.prenotazioni.find((p) => p.id === id)!.disdettaClienteIl).toEqual(ADESSO);
     expect(ore(s, "taglio")).toContain("12:30");
+  });
+
+  it("dall'agenda si sposta anche scegliendo con chi, e resta confermata", () => {
+    const { stato: s, id } = prenotato(statoIniziale(ADESSO), "12:00", ["sara"]);
+    const dopo = spostaDaAttivita(s, id, { inizio: alle("12:30") }, ADESSO, ["davide"])!;
+    const p = dopo.prenotazioni.find((x) => x.id === id)!;
+    expect(p).toMatchObject({ stato: "confermata", inizio: alle("12:30"), spostataClienteIl: undefined });
+    expect(p.risorse).toContain("davide");
+    expect(spostaDaAttivita(s, id, { inizio: alle("03:00") }, ADESSO)).toBeNull();
+    expect(spostaDaAttivita(annulla(s, id, ADESSO), id, { inizio: alle("12:30") }, ADESSO)).toBeNull();
   });
 
   it("si modifica solo entro il preavviso", () => {

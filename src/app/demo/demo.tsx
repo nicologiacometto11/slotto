@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { type MouseEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { statoIniziale } from "@/lib/demo";
-import { Agenda, Gruppi, NuovaPrenotazione } from "./agenda";
+import { Agenda, Gruppi, NuovaPrenotazione, Sposta } from "./agenda";
 import { Altro, Collaboratori, DatiAttivita, PersoneECose, Servizi, Sito } from "./altro";
 import { Cliente, Prenotazione, PrivacyDemo } from "./cliente";
 import { type Contesto, DemoContesto } from "./comuni";
@@ -66,7 +66,7 @@ function Interno() {
   };
 
   const { pathname, searchParams: query } = new URL(url, "http://demo");
-  const [, prima, seconda, terza = ""] = pathname.split("/");
+  const [, prima, seconda, terza = "", quarta = ""] = pathname.split("/");
   const gestione = prima === "agenda";
   const ctx: Contesto = { stato, cambia, adesso, vai, query };
 
@@ -76,6 +76,7 @@ function Interno() {
     const pagine: Record<string, React.ReactNode> = {
       "": <Agenda />,
       prenota: <NuovaPrenotazione />,
+      sposta: <Sposta id={quarta} />,
       gruppi: <Gruppi />,
       orari: <Orari />,
       altro: <Altro ricomincia={ricomincia} />,
