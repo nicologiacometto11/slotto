@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { utenteCollegato } from "@/lib/sessione";
-import { esci } from "../../accedi/azioni";
+import { Esci } from "../../esci";
 import { PaginaSemplice } from "../../semplice";
 import { Modulo } from "./modulo";
 
@@ -11,9 +11,9 @@ async function Contenuto() {
   return (
     <>
       <Modulo />
-      <form action={esci} className="self-center">
-        <button className="collegamento cursor-pointer">Esci</button>
-      </form>
+      <div className="self-center">
+        <Esci classe="collegamento cursor-pointer" />
+      </div>
     </>
   );
 }

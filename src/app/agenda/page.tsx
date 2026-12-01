@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { superAdmin } from "@/db/abbonamento";
 import { attivitaAccessibili } from "@/db/accesso";
 import { utenteCollegato } from "@/lib/sessione";
-import { esci } from "../accedi/azioni";
+import { Esci } from "../esci";
 import { PaginaSemplice } from "../semplice";
 
 export const metadata = { title: "Agenda — Slotto" };
@@ -44,9 +44,9 @@ async function Scelta() {
           Gestione abbonamenti
         </Link>
       )}
-      <form action={esci} className="self-center">
-        <button className="collegamento cursor-pointer">Esci</button>
-      </form>
+      <div className="self-center">
+        <Esci classe="collegamento cursor-pointer" />
+      </div>
     </>
   );
 }

@@ -8,6 +8,13 @@ import { romaInUtc } from "../lib/tempo";
 import { cambiaStato, leggiAgenda } from "./agenda";
 import { leggiConfigurazione } from "./configurazione";
 import { creaAttivitaDemo, DEMO } from "./demo";
+import {
+  dimenticaUtente,
+  dispositiviDi,
+  haDispositivo,
+  salvaDispositivo,
+  togliDispositivo,
+} from "./dispositivi";
 import { disdiciDaCliente, spostaDaCliente } from "./gestione";
 import { annullaSessione, creaSessioni, leggiSessioni, prenotaGruppo } from "./gruppi";
 import { inviaNotifiche, type Spedizione } from "./notifiche";
@@ -191,4 +198,106 @@ describe("email", () => {
       }
       expect(await x.spedisci(quando)).toEqual({ spedite: 0, fallite: 0 });
     }), 60_000);
+
+  const telefono = (endpoint: string) => ({
+    endpoint: `https://web.push.apple.com/${endpoint}`,
+    p256dh: "B".repeat(87),
+    auth: "a".repeat(22),
+  });
+
+  async function conTelefono(tx: Tx) {
+    const x = await prepara(tx);
+    const utenteId = crypto.randomUUID();
+    await tx.insert(s.membri).values({ attivitaId: x.id, utenteId, ruolo: "staff" });
+    expect(await salvaDispositivo(tx, x.id, utenteId, telefono("uno"))).toBe(true);
+    const arrivate: string[] = [];
+    const invia = (opzioni: { email?: boolean; esito?: "inviata" | "scaduta"; quando?: Date } = {}) =>
+      inviaNotifiche(tx, opzioni.quando ?? adesso, {
+        attivitaId: x.id,
+        sito: "https://slotto.eu",
+        titolari: async () => ["titolare@example.com"],
+        invia: async () => {
+          if (opzioni.email === false) throw new Error("posta giù");
+        },
+        telefono: async (d, m) => {
+          arrivate.push(`${d.endpoint.split("/").pop()} | ${m.titolo} | ${m.testo}`);
+          return opzioni.esito ?? "inviata";
+        },
+      });
+    return { ...x, utenteId, arrivate, invia };
+  }
+
+  it("avvisa sul telefono dell'attività, una volta sola", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      await x.prenota();
+      await x.invia();
+      await x.invia();
+      expect(x.arrivate).toHaveLength(1);
+      expect(x.arrivate[0]).toContain("uno | Nuova prenotazione | Mario Rossi · Lezione singola");
+    }));
+
+  it("ciò che inserisce chi gestisce non suona", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      await x.prenota("mario@example.com", true);
+      await x.invia();
+      expect(x.arrivate).toEqual([]);
+    }));
+
+  it("se l'email fallisce la notifica parte lo stesso e non si ripete", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      await x.prenota();
+      await x.invia({ email: false });
+      await x.invia({ quando: new Date(adesso.getTime() + 11 * 60_000) });
+      expect(x.arrivate).toHaveLength(1);
+    }));
+
+  it("un telefono che non risponde più si dimentica", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      await x.prenota();
+      await x.invia({ esito: "scaduta" });
+      expect(await dispositiviDi(tx, x.id)).toEqual([]);
+    }));
+
+  it("un telefono di un'altra attività non riceve niente", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      const altra = await prepara(tx);
+      const utenteId = crypto.randomUUID();
+      await tx.insert(s.membri).values({ attivitaId: altra.id, utenteId, ruolo: "titolare" });
+      await salvaDispositivo(tx, altra.id, utenteId, telefono("altrui"));
+      await x.prenota();
+      await x.invia();
+      expect(x.arrivate.map((r) => r.split(" | ")[0])).toEqual(["uno"]);
+    }));
+
+  it("chi non è più collaboratore non riceve più", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      await tx
+        .delete(s.membri)
+        .where(and(eq(s.membri.attivitaId, x.id), eq(s.membri.utenteId, x.utenteId)));
+      expect(await dispositiviDi(tx, x.id)).toEqual([]);
+    }));
+
+  it("accende, spegne e tiene al massimo dieci telefoni a persona", () =>
+    inProva(async (tx) => {
+      const x = await conTelefono(tx);
+      const uno = telefono("uno").endpoint;
+      expect(await haDispositivo(tx, x.id, x.utenteId, uno)).toBe(true);
+      expect(await haDispositivo(tx, x.id, crypto.randomUUID(), uno)).toBe(false);
+      await togliDispositivo(tx, x.id, crypto.randomUUID(), uno);
+      expect(await dispositiviDi(tx, x.id)).toHaveLength(1);
+      for (let i = 0; i < 12; i++) await salvaDispositivo(tx, x.id, x.utenteId, telefono(`n${i}`));
+      expect(await dispositiviDi(tx, x.id)).toHaveLength(10);
+      expect(await haDispositivo(tx, x.id, x.utenteId, telefono("n11").endpoint)).toBe(true);
+      await togliDispositivo(tx, x.id, x.utenteId, telefono("n11").endpoint);
+      expect(await dispositiviDi(tx, x.id)).toHaveLength(9);
+      await dimenticaUtente(tx, x.utenteId);
+      expect(await dispositiviDi(tx, x.id)).toEqual([]);
+    }));
 });
+

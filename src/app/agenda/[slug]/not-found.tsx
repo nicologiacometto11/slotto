@@ -1,7 +1,7 @@
 // Attività inesistente o di un altro account: la risposta è la stessa, per non
 // rivelare quali attività esistono.
 import Link from "next/link";
-import { esci } from "../../accedi/azioni";
+import { Esci } from "../../esci";
 import { PaginaSemplice } from "../../semplice";
 import { Account } from "./account";
 
@@ -15,9 +15,7 @@ export default function NonAccessibile() {
       <Link href="/agenda" className="bottone">
         Vai alle tue attività
       </Link>
-      <form action={esci}>
-        <button className="bottone-bordo">Esci e cambia account</button>
-      </form>
+      <Esci testo="Esci e cambia account" classe="bottone-bordo" />
     </PaginaSemplice>
   );
 }

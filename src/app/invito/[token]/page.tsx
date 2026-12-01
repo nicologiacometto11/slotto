@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { leggiInvito } from "@/db/accessi";
 import { utenteAttuale } from "@/lib/utente";
 import { Modulo } from "../../accedi/modulo";
+import { Esci } from "../../esci";
 import { PaginaSemplice } from "../../semplice";
 import { accetta, cambiaAccount } from "./azioni";
 
@@ -55,12 +56,19 @@ async function Contenuto({ params, searchParams }: PageProps<"/invito/[token]">)
           Sei collegato come {utente.email}: esci ed entra con l&apos;email invitata.
         </p>
       )}
-      <form action={giusto ? accetta : cambiaAccount}>
-        <input type="hidden" name="token" value={token} />
-        <button className="bottone">
-          {giusto ? "Accetta l'invito" : "Esci e cambia account"}
-        </button>
-      </form>
+      {giusto ? (
+        <form action={accetta}>
+          <input type="hidden" name="token" value={token} />
+          <button className="bottone">Accetta l&apos;invito</button>
+        </form>
+      ) : (
+        <Esci
+          testo="Esci e cambia account"
+          classe="bottone"
+          azione={cambiaAccount}
+          campi={{ token }}
+        />
+      )}
     </>
   );
 }

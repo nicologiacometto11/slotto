@@ -377,6 +377,29 @@ export const occupazioni = pgTable(
 
 // --- Notifiche ---
 
+// Telefoni di chi gestisce che hanno acceso le notifiche. Se la persona non è
+// più membro dell'attività, spariscono con lei.
+export const dispositivi = pgTable(
+  "dispositivi",
+  {
+    id: id(),
+    attivitaId: attivitaId(),
+    utenteId: uuid("utente_id").notNull(),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    creatoIl: istante("creato_il").notNull().defaultNow(),
+  },
+  (t) => [
+    unique().on(t.attivitaId, t.endpoint),
+    foreignKey({
+      columns: [t.attivitaId, t.utenteId],
+      foreignColumns: [membri.attivitaId, membri.utenteId],
+    }).onDelete("cascade"),
+    index().on(t.utenteId),
+  ],
+).enableRLS();
+
 export const notifiche = pgTable(
   "notifiche",
   {

@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { getDb } from "@/db";
+import { dimenticaUtente } from "@/db/dispositivi";
 import {
   connessioneAttuale,
   permesso,
@@ -56,5 +58,7 @@ export async function cambia(_precedente: Stato, form: FormData): Promise<Stato>
   }
   // chi era collegato altrove deve rientrare
   await supabase.auth.signOut({ scope: "others" });
+  // e i loro telefoni smettono di ricevere le notifiche
+  if (verifica.data.user) await dimenticaUtente(getDb(), verifica.data.user.id);
   redirect(ritornoValido(form.get("ritorno")) ?? "/agenda");
 }

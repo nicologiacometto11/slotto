@@ -75,7 +75,9 @@ async function Contenuto({ params }: PageProps<"/[slug]/privacy">) {
       <Parte titolo="Chi può riceverli">
         <p>
           L&apos;attività e i suoi collaboratori; Slotto e i suoi fornitori (Supabase,
-          Vercel, Resend, Aruba) per far funzionare il servizio. Alcuni conservano o trattano
+          Vercel, Resend, Aruba) per far funzionare il servizio; i servizi di notifica dei
+          telefoni (Apple, Google, Mozilla o Microsoft), che consegnano cifrati gli avvisi
+          all&apos;attività. Alcuni conservano o trattano
           dati fuori dall&apos;Unione europea, in particolare negli Stati Uniti, con le
           garanzie previste dagli artt. 45 e 46 GDPR (Data Privacy Framework o clausole
           contrattuali standard). Dettagli nell&apos;

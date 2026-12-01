@@ -14,7 +14,7 @@ export type DatiMessaggio = {
   servizio: string;
   inizio: Date;
   partecipanti: number;
-  cliente: { nome: string; telefono: string | null; note: string | null };
+  cliente: { nome: string; telefono: string | null; note: string | null; email?: string | null };
   token: string;
   /** Per le disdette: l'ha chiesta il cliente. */
   dalCliente: boolean;
@@ -152,6 +152,19 @@ export const componiRegistrazione = (url: string) =>
     nota: "Il link vale per poco tempo e una volta sola. Se non sei stato tu, ignora questa email.",
   });
 
+const titoloAttivita = (d: DatiMessaggio) =>
+  ({
+    conferma: "Nuova prenotazione",
+    promemoria: "Promemoria",
+    spostamento: "Prenotazione spostata",
+    disdetta: "Disdetta",
+    richiesta: d.spostata ? "Spostamento da confermare" : "Richiesta da confermare",
+    rifiuto: "Richiesta non accettata",
+  })[d.tipo];
+
+const giornoInAgenda = (d: DatiMessaggio) =>
+  `/agenda/${d.attivita.slug}?giorno=${oggiRoma(d.inizio)}`;
+
 export function componi(d: DatiMessaggio) {
   const quando = `${lunga.format(d.inizio)} alle ${oraRoma(d.inizio)}`;
   const nome = d.attivita.nome;
@@ -208,14 +221,7 @@ export function componi(d: DatiMessaggio) {
     });
   }
 
-  const titolo = {
-    conferma: "Nuova prenotazione",
-    promemoria: "Promemoria",
-    spostamento: "Prenotazione spostata",
-    disdetta: "Disdetta",
-    richiesta: d.spostata ? "Spostamento da confermare" : "Richiesta da confermare",
-    rifiuto: "Richiesta non accettata",
-  }[d.tipo];
+  const titolo = titoloAttivita(d);
   return email({
     oggetto: `${titolo}: ${d.cliente.nome}, ${breve.format(d.inizio)} ${oraRoma(d.inizio)}`,
     testata: nome,
@@ -230,7 +236,24 @@ export function componi(d: DatiMessaggio) {
     ]),
     link: {
       testo: "Apri l'agenda",
-      url: `${d.sito}/agenda/${d.attivita.slug}?giorno=${oggiRoma(d.inizio)}`,
+      url: `${d.sito}${giornoInAgenda(d)}`,
     },
   });
+}
+
+/** La notifica sul telefono di chi gestisce: corta, si legge a schermo bloccato. */
+export function componiNotifica(d: DatiMessaggio) {
+  return {
+    titolo: titoloAttivita(d),
+    testo: [
+      unaRiga(d.cliente.nome),
+      d.servizio,
+      `${breve.format(d.inizio)}, ${oraRoma(d.inizio)}`,
+      d.partecipanti > 1 && `${d.partecipanti} persone`,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    // relativo: si apre nell'app, qualunque sia l'indirizzo con cui è installata
+    url: giornoInAgenda(d),
+  };
 }

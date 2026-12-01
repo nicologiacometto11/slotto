@@ -1,6 +1,7 @@
 // Spedizione con Resend. La chiave sta solo sul server.
 import type { Postino } from "../db/notifiche";
 import { mittente } from "./messaggi";
+import { spinta } from "./spinta";
 
 /** `null` se le email non sono configurate. */
 export function postino(): Postino | null {
@@ -12,6 +13,7 @@ export function postino(): Postino | null {
 
   return {
     sito,
+    telefono: spinta(indirizzo),
     invia: async (m) => {
       const risposta = await fetch("https://api.resend.com/emails", {
         method: "POST",

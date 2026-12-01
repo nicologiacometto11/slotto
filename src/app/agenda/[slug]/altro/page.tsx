@@ -7,7 +7,8 @@ import { getDb } from "@/db";
 import { attivitaSeAccessibile } from "@/db/accesso";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { utenteCollegato } from "@/lib/sessione";
-import { esci } from "../../../accedi/azioni";
+import { Esci } from "../../../esci";
+import { Notifiche } from "../../../notifiche";
 import { RiquadroAbbonamento } from "../../../riquadro-abbonamento";
 import { Installa } from "../../../installa";
 import { SceltaConferma } from "../../../richieste";
@@ -30,6 +31,8 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
   const a = await attivitaSeAccessibile(getDb(), utente, slug);
   if (!a) notFound();
   const titolare = a.ruolo === "titolare";
+  // senza chiavi le notifiche non si possono spedire: il riquadro non compare
+  const chiave = process.env.VAPID_PRIVATE_KEY && process.env.VAPID_PUBLIC_KEY?.trim();
   // l'indirizzo con cui è stato raggiunto Slotto (computer o dominio online)
   const richiesta = await headers();
   const origine = `${richiesta.get("x-forwarded-proto") ?? "http"}://${richiesta.get("host")}`;
@@ -39,6 +42,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
       <Intestazione titolo="Altro" attivita={a.nome} />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-4">
         <LinkPubblico indirizzo={`${origine}/${slug}`} nome={a.nome} />
+        {chiave && <Notifiche slug={slug} chiave={chiave} />}
         <Installa />
 
         <Link
@@ -118,9 +122,7 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
         <Link href="/agenda" className="torna self-center">
           ← Le tue attività
         </Link>
-        <form action={esci}>
-          <button className="bottone-bordo">Esci</button>
-        </form>
+        <Esci classe="bottone-bordo" />
       </main>
     </>
   );

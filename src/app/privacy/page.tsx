@@ -45,6 +45,13 @@ export default function Privacy() {
             inviti, avvisi sulle prenotazioni. Stessa base.
           </li>
           <li>
+            <strong>Notifiche sul telefono</strong>, solo se le attivi: l&apos;indirizzo
+            tecnico e le chiavi del dispositivo, usati per avvisarti delle prenotazioni. La
+            notifica contiene nome del cliente, servizio, giorno e ora e passa, cifrata, dal
+            servizio di notifiche del dispositivo o del browser. Stessa base; le disattivi
+            quando vuoi.
+          </li>
+          <li>
             <strong>Sicurezza e antispam</strong>: l&apos;indirizzo IP e l&apos;email vengono
             trasformati in codici non leggibili per limitare gli abusi; i registri tecnici
             dei fornitori possono contenere l&apos;indirizzo IP. Legittimo interesse a
@@ -76,6 +83,11 @@ export default function Privacy() {
             Prenotazioni e relativi clienti: {MESI_CONSERVAZIONE} mesi dalla data
             dell&apos;appuntamento, salvo cancellazione precedente.
           </li>
+          <li>
+            Dati per le notifiche: finché non le disattivi, esci, cambi password o perdi
+            l&apos;accesso all&apos;attività; quelli non più validi si cancellano al primo invio
+            non riuscito.
+          </li>
           <li>Codici antispam: circa 2 giorni. Inviti non accettati: fino a 37 giorni.</li>
           <li>
             Dati richiesti da obblighi di legge: per il tempo previsto dalla legge. I
@@ -95,6 +107,11 @@ export default function Privacy() {
           <li>Aruba: dominio e casella di posta (Italia).</li>
           <li>Google: applicazione con cui leggiamo la posta di assistenza.</li>
         </ul>
+        <p>
+          Se attivi le notifiche, per consegnarle intervengono anche i servizi di notifica del
+          tuo dispositivo o browser (Apple, Google, Mozilla o Microsoft), che non possono
+          leggerne il contenuto.
+        </p>
         <p>
           I dati possono anche essere comunicati alle autorità quando la legge lo richiede.
         </p>

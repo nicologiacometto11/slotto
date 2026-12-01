@@ -32,6 +32,7 @@ e prenotazioni esistenti, ed evitare doppie prenotazioni concorrenti (lock/trans
 
 ## Notifiche
 - MVP: email
+- Fatto: notifiche sul telefono per chi gestisce
 - Poi: Telegram (gratis), WhatsApp (API ufficiale Meta, a pagamento per messaggio)
 
 ## Distribuzione ai clienti
@@ -150,6 +151,7 @@ Partire da un cliente reale tra quelli che seguo già, costruire sulle sue esige
 - 01/12/2026 — **Aggiungi al calendario**: per le prenotazioni confermate, nella conferma, nel link personale e nelle email di conferma e spostamento: file `.ics` (`/prenotazione/[token]/calendario`) o Google Calendar (`?google`). L'evento salvato non si aggiorna se la prenotazione viene spostata o annullata.
 - 01/12/2026 — **Sposta dall'agenda** (`/agenda/[slug]/sposta/[id]`, titolare e collaboratori): prenotazioni confermate non ancora iniziate, stesso servizio e stesso link; nessun preavviso né anticipo minimo; si può scegliere con chi (altrimenti le stesse risorse, se libere); per i gruppi si sposta l'iscritto in un'altra data. Resta confermata anche con la conferma a mano; il cliente riceve l'email, altrimenti l'agenda invita a chiamarlo.
 - 01/12/2026 — **Clienti e note private**: "Altro → Clienti" (titolare e collaboratori) con ricerca per nome o telefono; scheda con contatti, storico, assenze e disdette. Stessa persona = stesso nome e stesso telefono (ultime 9 cifre); le righe `clienti` restano separate per email, la nota (`nota_privata`, massimo 1000 caratteri) si scrive su tutte. La nota si vede in agenda, mai al cliente né nelle email; entra nell'esportazione e segue la conservazione di 24 mesi. Documenti privacy aggiornati (versione 2026-12-01).
+- 01/12/2026 — **Notifiche sul telefono (PWA, passo 2)**: Web Push (`web-push`, chiavi `VAPID_*`). Le attivano titolare e collaboratori in "Altro", telefono per telefono (tabella `dispositivi`, per attività, legata ai `membri`). Suonano per ciò che fa il cliente (prenotazione, richiesta, spostamento, disdetta), con nome del cliente, servizio e orario; toccandole si apre il giorno in agenda. Partono dalla stessa coda delle email, al primo giro, una volta sola; le email restano. Uscendo o cambiando password si spengono. Si accettano solo i servizi di notifica di Apple, Google, Mozilla e Microsoft. Su iPhone servono l'app installata e iOS 16.4.
 - 30/11/2026 — **Metodo**: si procede a passi piccoli, ognuno con un risvolto visibile nel browser; Claude può committare e pushare.
 
 ## Avanzamento

@@ -26,8 +26,8 @@ export default function TrattamentoDati() {
             l&apos;email.
           </li>
           <li>
-            Operazioni: raccolta, conservazione, consultazione, invio di email,
-            cancellazione.
+            Operazioni: raccolta, conservazione, consultazione, invio di email e di
+            notifiche, cancellazione.
           </li>
         </ul>
         <p>
@@ -84,7 +84,9 @@ export default function TrattamentoDati() {
         <p>
           Il titolare autorizza in via generale l&apos;uso di: Supabase (database, accesso e
           file, server in Germania), Vercel (pubblicazione del sito), Resend (invio email,
-          dati conservati negli Stati Uniti), Aruba (dominio e posta, Italia). Il
+          dati conservati negli Stati Uniti), Aruba (dominio e posta, Italia) e, se qualcuno
+          attiva le notifiche sul telefono, i servizi di notifica di Apple, Google, Mozilla o
+          Microsoft, che consegnano i messaggi cifrati. Il
           responsabile impone loro obblighi di protezione equivalenti e ne risponde. Avvisa
           per email di nuovi fornitori o sostituzioni almeno 15 giorni prima; il titolare può
           opporsi e, se non si trova una soluzione, smettere di usare il servizio. I

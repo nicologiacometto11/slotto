@@ -9,6 +9,7 @@ import { nuovoId, type Servizio, type Stato } from "@/lib/demo";
 import { Intestazione } from "../agenda/[slug]/intestazione";
 import { Pagina } from "../agenda/[slug]/pagina";
 import { RiquadroAbbonamento } from "../riquadro-abbonamento";
+import { RiquadroNotifiche } from "../riquadro-notifiche";
 import { SceltaConferma } from "../richieste";
 import { SelettoreTema } from "../tema";
 import { SitoEQr } from "../sito";
@@ -48,6 +49,7 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
   const [copiato, setCopiato] = useState(false);
   const [salvato, setSalvato] = useState(false);
   const [confermaSalvata, setConferma] = useState(false);
+  const [notifiche, setNotifiche] = useState(false);
   return (
     <>
       <Intestazione titolo="Altro" attivita={stato.attivita.nome} />
@@ -64,6 +66,17 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
             Apri
           </button>
         </section>
+
+        <RiquadroNotifiche
+          stato={notifiche ? "accese" : "spente"}
+          accendi={() => setNotifiche(true)}
+          spegni={() => setNotifiche(false)}
+          prova={() =>
+            window.alert(
+              `Nella demo non arriva niente. Nella tua agenda vedresti:\n\nNuova prenotazione\nMario Rossi · Taglio · mar 12 gen, 10:00`,
+            )
+          }
+        />
 
         {/* nella demo si mostra soltanto: l'app si installa dalla propria agenda */}
         <section className="carta flex flex-col gap-3">

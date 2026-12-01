@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   componi,
+  componiNotifica,
   componiPassword,
   componiRegistrazione,
   type DatiMessaggio,
@@ -101,5 +102,32 @@ describe("aspetto delle email", () => {
     expect(nuovo.testo).toContain("token=a&b=1");
     expect(componiPassword("https://x").oggetto).toBe("Scegli una nuova password");
     expect(nuovo.html).toContain('src="https://slotto.eu/logo-slotto.png"');
+  });
+});
+
+describe("notifica sul telefono", () => {
+  const per = (altro: Partial<DatiMessaggio> = {}) =>
+    componiNotifica({ ...dati, destinatario: "attivita", ...altro });
+
+  it("dice cosa è successo, chi, cosa e quando, e apre quel giorno", () => {
+    expect(per()).toEqual({
+      titolo: "Nuova prenotazione",
+      testo: "Mario Rossi · Lezione singola · mar 12 gen, 10:00",
+      url: "/agenda/ladearanch?giorno=2027-01-12",
+    });
+  });
+
+  it("cambia titolo con ciò che ha fatto il cliente", () => {
+    expect(per({ tipo: "disdetta" }).titolo).toBe("Disdetta");
+    expect(per({ tipo: "spostamento" }).titolo).toBe("Prenotazione spostata");
+    expect(per({ tipo: "richiesta" }).titolo).toBe("Richiesta da confermare");
+    expect(per({ tipo: "richiesta", spostata: true }).titolo).toBe("Spostamento da confermare");
+  });
+
+  it("dice quante persone, non telefono né note", () => {
+    const { testo } = per({ partecipanti: 3 });
+    expect(testo).toContain("3 persone");
+    expect(testo).not.toContain("3331234567");
+    expect(testo).not.toContain("Luna");
   });
 });

@@ -1,7 +1,9 @@
-// Coda delle email. Si accoda nella stessa transazione della prenotazione; la
+// Coda delle email e delle notifiche sul telefono. Si accoda nella stessa transazione della prenotazione; la
 // spedizione avviene dopo, e si può ripetere senza doppioni.
 import { and, eq, inArray, isNull, lt, lte, sql } from "drizzle-orm";
-import { componi } from "../lib/messaggi";
+import { componi, componiNotifica, type DatiMessaggio } from "../lib/messaggi";
+import type { Iscrizione, Notifica } from "../lib/push";
+import { dimenticaDispositivo, dispositiviDi } from "./dispositivi";
 import * as s from "./schema";
 import type { Db } from "./tipi";
 
@@ -67,6 +69,11 @@ export type Postino = {
   invia: (m: Spedizione) => Promise<void>;
   sito: string;
   titolari?: (attivitaId: string) => Promise<string[]>;
+  /** Notifica sul telefono; se manca si mandano solo le email. */
+  telefono?: (
+    a: Iscrizione,
+    m: Notifica & { id: string },
+  ) => Promise<"inviata" | "scaduta">;
   /** Limita a un'attività (nei test). */
   attivitaId?: string;
 };
@@ -111,7 +118,11 @@ export async function inviaNotifiche(db: Db, adesso: Date, postino: Postino) {
   for (const riga of prese) {
     const questa = and(eq(n.attivitaId, riga.attivitaId), eq(n.id, riga.id));
     try {
-      const messaggio = await prepara(db, riga, adesso, postino);
+      const dati = await leggiDati(db, riga, adesso, postino.sito);
+      // una volta sola, al primo giro, e senza dipendere dall'email
+      if (dati && riga.destinatario === "attivita" && riga.tentativi === 1)
+        await suiTelefoni(db, riga, dati, postino);
+      const messaggio = dati && (await prepara(db, riga, dati, postino));
       if (!messaggio) {
         await db.delete(n).where(questa); // non ha più senso o nessuno a cui scrivere
         continue;
@@ -127,12 +138,41 @@ export async function inviaNotifiche(db: Db, adesso: Date, postino: Postino) {
   return { spedite, fallite };
 }
 
-async function prepara(
+/** Non fallisce mai: un telefono irraggiungibile non deve fermare le email. */
+async function suiTelefoni(
+  db: Db,
+  riga: typeof s.notifiche.$inferSelect,
+  dati: DatiMessaggio,
+  { telefono }: Postino,
+) {
+  if (!telefono) return;
+  try {
+    const notifica = { id: riga.id, ...componiNotifica(dati) };
+    const esiti = await Promise.all(
+      (await dispositiviDi(db, riga.attivitaId)).map(async (a) => {
+        try {
+          return { a, esito: await telefono(a, notifica) };
+        } catch (errore) {
+          console.error(`Notifica ${riga.id} non arrivata:`, errore);
+          return null;
+        }
+      }),
+    );
+    for (const x of esiti)
+      if (x?.esito === "scaduta")
+        await dimenticaDispositivo(db, riga.attivitaId, x.a.endpoint);
+  } catch (errore) {
+    console.error(`Notifica ${riga.id} non spedita:`, errore);
+  }
+}
+
+/** Cosa raccontare, o `null` se il messaggio non ha più senso. */
+async function leggiDati(
   db: Db,
   riga: typeof s.notifiche.$inferSelect,
   adesso: Date,
-  postino: Postino,
-): Promise<Spedizione | null> {
+  sito: string,
+): Promise<DatiMessaggio | null> {
   const [d] = await db
     .select({
       stato: s.prenotazioni.stato,
@@ -166,31 +206,40 @@ async function prepara(
     if ((riga.tipo === "richiesta") !== (d.stato === "in_attesa") && !chiusa) return null;
     if (riga.tipo === "promemoria" && d.inizio <= adesso) return null;
   }
+  return {
+    tipo: riga.tipo,
+    destinatario: riga.destinatario,
+    attivita: d.attivita,
+    servizio: d.servizio,
+    inizio: d.inizio,
+    partecipanti: d.partecipanti,
+    cliente: {
+      nome: d.cliente.nome,
+      telefono: d.cliente.telefono,
+      email: d.cliente.email,
+      note: d.note,
+    },
+    token: d.token,
+    dalCliente: d.disdettaClienteIl !== null,
+    spostata: d.spostataClienteIl !== null,
+    scaduta: d.scadutaIl !== null,
+    sito,
+  };
+}
+
+/** L'email da spedire, o `null` se non c'è nessuno a cui scrivere. */
+async function prepara(
+  db: Db,
+  riga: typeof s.notifiche.$inferSelect,
+  dati: DatiMessaggio,
+  postino: Postino,
+): Promise<Spedizione | null> {
   const a =
     riga.destinatario === "cliente"
-      ? d.cliente.email
-        ? [d.cliente.email]
+      ? dati.cliente.email
+        ? [dati.cliente.email]
         : []
       : await (postino.titolari ?? ((id) => emailTitolari(db, id)))(riga.attivitaId);
   if (!a.length) return null;
-
-  return {
-    id: riga.id,
-    a,
-    nomeMittente: d.attivita.nome,
-    ...componi({
-      tipo: riga.tipo,
-      destinatario: riga.destinatario,
-      attivita: d.attivita,
-      servizio: d.servizio,
-      inizio: d.inizio,
-      partecipanti: d.partecipanti,
-      cliente: { nome: d.cliente.nome, telefono: d.cliente.telefono, note: d.note },
-      token: d.token,
-      dalCliente: d.disdettaClienteIl !== null,
-      spostata: d.spostataClienteIl !== null,
-      scaduta: d.scadutaIl !== null,
-      sito: postino.sito,
-    }),
-  };
+  return { id: riga.id, a, nomeMittente: dati.attivita.nome, ...componi(dati) };
 }
