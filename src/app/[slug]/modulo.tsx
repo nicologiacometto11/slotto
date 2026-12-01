@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { AggiungiAlCalendario } from "../calendario";
 import { CopiaLink } from "../copia-link";
 import { Esito } from "../richieste";
 import { Trappola } from "../trappola";
@@ -48,6 +49,12 @@ export function Modulo(props: {
             {persone > 1 && `, per ${persone} persone`}
           </p>
         </div>
+        {!esito.inAttesa && (
+          <AggiungiAlCalendario
+            file={`/prenotazione/${esito.token}/calendario`}
+            google={`/prenotazione/${esito.token}/calendario?google`}
+          />
+        )}
         <p className="text-sm text-tenue">
           Per spostare o disdire usa il tuo link personale. Conservalo.
         </p>

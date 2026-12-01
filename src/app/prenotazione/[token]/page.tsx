@@ -9,6 +9,7 @@ import { leggiSessioni } from "@/db/gruppi";
 import { leggiSlot } from "@/db/slot";
 import { statoAbbonamento } from "@/lib/abbonamento";
 import { giornoSettimana, oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { AggiungiAlCalendario } from "../../calendario";
 import { InAttesa } from "../../richieste";
 import { PaginaCliente } from "../../testata";
 import { Modulo } from "./modulo";
@@ -60,6 +61,9 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
       </div>
     </>
   );
+  const calendario = p.stato === "confermata" && p.fine > adesso && (
+    <AggiungiAlCalendario file={`${base}/calendario`} google={`${base}/calendario?google`} />
+  );
   const prenotaAncora = (
     <Link className="bottone" href={`/${c.attivita.slug}`}>
       Prenota di nuovo
@@ -81,6 +85,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
               ? "Questa prenotazione è già passata."
               : `Non si può più modificare online (serve un preavviso di ${c.attivita.preavvisoOre} ore). Contatta ${c.attivita.nome}${c.attivita.telefono ? ` al ${c.attivita.telefono}` : ""}.`}
         </p>
+        {calendario}
         {prenotaAncora}
       </PaginaCliente>
     );
@@ -99,6 +104,7 @@ async function Contenuto({ params, searchParams }: PageProps<"/prenotazione/[tok
     return (
       <PaginaCliente attivita={c.attivita}>
         {riepilogo}
+        {calendario}
         {puoSpostare && (
           <Link
             href={`${base}?sposta=1`}

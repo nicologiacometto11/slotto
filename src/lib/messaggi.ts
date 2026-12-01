@@ -58,6 +58,8 @@ type Contenuto = {
   /** Le righe del riquadro; la prima in evidenza. */
   dettagli?: string[];
   link: { testo: string; url: string };
+  /** Collegamenti in più, meno in vista del bottone. */
+  altri?: { testo: string; url: string }[];
   nota?: string;
 };
 
@@ -91,6 +93,12 @@ function html(c: Contenuto) {
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px"><tr><td style="background:#1d4ed8;border-radius:14px">` +
     `<a href="${proteggi(c.link.url)}" style="display:inline-block;padding:15px 26px;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">${proteggi(c.link.testo)}</a>` +
     `</td></tr></table>` +
+    (c.altri ?? [])
+      .map(
+        (l) =>
+          `<p style="margin:14px 0 0;font-size:15px"><a href="${proteggi(l.url)}" style="color:#1d4ed8;font-weight:700">${proteggi(l.testo)}</a></p>`,
+      )
+      .join("") +
     (c.nota ? p(c.nota, "margin-top:16px;font-size:13px;line-height:1.5;color:#475569") : "") +
     `</td></tr></table>` +
     `<p style="margin:16px 0 0;font-size:12px;color:#64748b">Inviata con Slotto</p>` +
@@ -102,7 +110,9 @@ function email(c: Contenuto) {
   const righe = [c.titolo, ...c.frasi, ...(c.dettagli ?? []), c.nota].filter(Boolean);
   return {
     oggetto: unaRiga(c.oggetto),
-    testo: `${righe.join("\n")}\n\n${c.link.testo}: ${c.link.url}\n`,
+    testo: `${righe.join("\n")}\n\n${[c.link, ...(c.altri ?? [])]
+      .map((l) => `${l.testo}: ${l.url}`)
+      .join("\n")}\n`,
     html: html(c),
   };
 }
@@ -187,6 +197,14 @@ export function componi(d: DatiMessaggio) {
               testo: d.tipo === "richiesta" ? "Controlla la richiesta" : "Sposta o disdici",
               url: `${d.sito}/prenotazione/${d.token}`,
             },
+      // da salvare solo quando c'è un orario confermato e nuovo
+      altri:
+        d.tipo === "conferma" || d.tipo === "spostamento"
+          ? [
+              { testo: "Aggiungi al calendario (iPhone, Outlook)", url: `${d.sito}/prenotazione/${d.token}/calendario` },
+              { testo: "Aggiungi a Google Calendar", url: `${d.sito}/prenotazione/${d.token}/calendario?google` },
+            ]
+          : undefined,
     });
   }
 

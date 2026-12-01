@@ -14,8 +14,11 @@ import {
   sessioni,
   sposta,
 } from "@/lib/demo";
+import { fileIcs, linkGoogle } from "@/lib/calendario";
+import { eventoPrenotazione } from "@/lib/calendario-prenotazione";
 import type { Errori } from "@/lib/prenotazione";
 import { oggiRoma, oraRoma, validaGiorno } from "@/lib/tempo";
+import { AggiungiAlCalendario } from "../calendario";
 import { Passi } from "../passi";
 import { Esito, InAttesa } from "../richieste";
 import { PaginaCliente } from "../testata";
@@ -36,6 +39,28 @@ const GIORNO_MS = 86_400_000;
 function Pagina({ children }: { children: React.ReactNode }) {
   const { stato } = useDemo();
   return <PaginaCliente attivita={stato.attivita}>{children}</PaginaCliente>;
+}
+
+/** Come nell'app vera, ma il file si crea nel browser. */
+function CalendarioDemo({ id }: { id: string }) {
+  const { stato, adesso } = useDemo();
+  const p = stato.prenotazioni.find((x) => x.id === id);
+  if (!p || p.stato !== "confermata" || p.fine <= adesso) return null;
+  const evento = eventoPrenotazione({
+    id: `demo-${p.id}`,
+    servizio: servizioDi(stato, p.servizioId).nome,
+    attivita: stato.attivita,
+    inizio: p.inizio,
+    fine: p.fine,
+    link: "https://slotto.eu/demo",
+  });
+  return (
+    <AggiungiAlCalendario
+      file={`data:text/calendar;charset=utf-8,${encodeURIComponent(fileIcs(evento, adesso))}`}
+      google={linkGoogle(evento)}
+      scarica
+    />
+  );
 }
 
 const CAMPI = [
@@ -67,6 +92,7 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
             {fatta.persone > 1 && `, per ${fatta.persone} persone`}
           </p>
         </div>
+        <CalendarioDemo id={fatta.id} />
         <p className="text-sm text-tenue">
           Per spostare o disdire usa il tuo link personale. Conservalo.
         </p>
@@ -387,6 +413,7 @@ export function Prenotazione({ id }: { id: string }) {
               ? "Questa prenotazione è già passata."
               : `Non si può più modificare online (serve un preavviso di ${stato.attivita.preavvisoOre} ore). Contatta ${stato.attivita.nome}.`}
         </p>
+        <CalendarioDemo id={id} />
         <Link className="bottone" href="/demo">
           Prenota di nuovo
         </Link>
@@ -411,6 +438,7 @@ export function Prenotazione({ id }: { id: string }) {
     return (
       <Pagina>
         {riepilogo}
+        <CalendarioDemo id={id} />
         {servizio.attivo && (
           <Link href={`${base}?sposta=1`} className="bottone">
             Sposta in un altro orario

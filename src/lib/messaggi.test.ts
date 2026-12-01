@@ -39,6 +39,17 @@ describe("testi delle email", () => {
     expect(dallAttivita.testo).not.toContain("/prenotazione/abc");
   });
 
+  it("nella conferma e nello spostamento si può salvare nel calendario", () => {
+    for (const tipo of ["conferma", "spostamento"] as const) {
+      const m = componi({ ...dati, tipo });
+      expect(m.testo).toContain("https://slotto.eu/prenotazione/abc/calendario");
+      expect(m.html).toContain("https://slotto.eu/prenotazione/abc/calendario?google");
+    }
+    for (const tipo of ["promemoria", "disdetta", "richiesta", "rifiuto"] as const)
+      expect(componi({ ...dati, tipo }).testo).not.toContain("/calendario");
+    expect(componi({ ...dati, destinatario: "attivita" }).testo).not.toContain("/calendario");
+  });
+
   it("avviso all'attività: dati del cliente e link all'agenda, non quello personale", () => {
     const m = componi({ ...dati, destinatario: "attivita", partecipanti: 3 });
     expect(m.oggetto).toBe("Nuova prenotazione: Mario Rossi, mar 12 gen 10:00");
