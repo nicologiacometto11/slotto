@@ -4,11 +4,37 @@ import { PiedeLegale } from "./documento";
 import { Marchio } from "./semplice";
 import { SelettoreTema } from "./tema";
 
-const PUNTI = [
-  ["Un link per i tuoi clienti", "Scelgono servizio e orario dal telefono, senza registrarsi."],
-  ["Tutto in agenda", "Prenotazioni, telefonate e lezioni di gruppo in un posto solo."],
-  ["Niente doppioni", "Un orario già preso non si può prenotare due volte."],
-] as const;
+const SENZA = [
+  "Rispondi al telefono mentre lavori",
+  "Messaggi la sera per fissare un orario",
+  "Agenda di carta, che è sempre da un'altra parte",
+  "Due persone alla stessa ora",
+];
+
+const CON = [
+  "Il cliente sceglie l'orario libero da solo, senza registrarsi",
+  "Prenota quando vuole, anche di notte",
+  "L'agenda è sul tuo telefono e sul computer, con telefonate e lezioni di gruppo",
+  "Un orario già preso non si può riprendere",
+];
+
+function Confronto(props: { titolo: string; voci: string[]; con?: boolean }) {
+  return (
+    <section className={`carta !p-5 ${props.con ? "!border-2 !border-blu" : ""}`}>
+      <h3 className="text-lg font-bold">{props.titolo}</h3>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {props.voci.map((voce) => (
+          <li key={voce} className={`flex gap-2.5 ${props.con ? "" : "text-tenue"}`}>
+            <span aria-hidden className={`font-bold ${props.con ? "text-blu-testo" : ""}`}>
+              {props.con ? "✓" : "✕"}
+            </span>
+            {voce}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -48,12 +74,14 @@ export default function Home() {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-5 py-8">
-        {PUNTI.map(([titolo, spiegazione]) => (
-          <section key={titolo} className="carta border-l-6 !border-l-arancio">
-            <h2 className="text-lg font-bold">{titolo}</h2>
-            <p className="text-tenue">{spiegazione}</p>
-          </section>
-        ))}
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Cosa cambia da domani
+        </h2>
+        <p className="mb-2 text-tenue">Il telefono smette di interromperti.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Confronto titolo="Senza Slotto" voci={SENZA} />
+          <Confronto titolo="Con Slotto" voci={CON} con />
+        </div>
         <section className="carta mt-5 flex flex-col items-center gap-3 !border-blu text-center">
           <h2 className="text-xl font-bold">
             Vuoi aggiungerlo al tuo sito e non sai come fare?
