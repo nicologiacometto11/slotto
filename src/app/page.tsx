@@ -37,7 +37,7 @@ export default function Home() {
           </h1>
           <p className="text-lg text-banner-tenue">
             Maneggi, parrucchieri, personal trainer, circoli sportivi: un solo link, i tuoi
-            clienti prenotano, tu vedi tutto in agenda.
+            clienti prenotano, tu vedi tutto in un&apos;agenda gestibile ovunque.
           </p>
           <Link
             href="/registrati"
