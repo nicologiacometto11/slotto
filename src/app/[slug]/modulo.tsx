@@ -39,7 +39,7 @@ export function Modulo(props: {
 
   if (esito?.ok) {
     return (
-      <div role="status" className="flex flex-col gap-4">
+      <div role="status" data-fatta className="flex flex-col gap-4">
         <Esito inAttesa={Boolean(esito.inAttesa)} attivita={props.attivita} />
         <div className="carta">
           <p className="text-lg font-semibold">{props.riepilogo}</p>

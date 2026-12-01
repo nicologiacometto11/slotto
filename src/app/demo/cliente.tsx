@@ -55,7 +55,7 @@ function DatiCliente(props: { riepilogo: string; ritorno: string } & (
 
   if (fatta) {
     return (
-      <div role="status" className="flex flex-col gap-4">
+      <div role="status" data-fatta className="flex flex-col gap-4">
         <Esito
           inAttesa={stato.attivita.confermaManuale}
           attivita={stato.attivita.nome}

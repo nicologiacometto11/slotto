@@ -164,6 +164,11 @@
   }
 }
 
+/* A prenotazione fatta non si torna a scegliere: si rischierebbe di farne un'altra. */
+main:has([data-fatta]) > .torna {
+  display: none;
+}
+
 /* La prenotazione inserita nel sito di un'attività: solo il contenuto, alto
    quanto serve (così il riquadro si può adattare). */
 html[data-riquadro],
