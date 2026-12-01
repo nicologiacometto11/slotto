@@ -77,7 +77,7 @@ export default function Home() {
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-5 pt-2 pb-8">
         <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Cosa cambia da domani
+          Cosa cambia
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Confronto titolo="Senza Slotto" voci={SENZA} />
