@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Riquadro } from "./riquadro";
 import { SelettoreTema } from "./tema";
 
 type Attivita = {
@@ -14,7 +15,7 @@ type Attivita = {
 /** Banner blu con logo, nome e contatti di un'attività. */
 export function Testata({ attivita }: { attivita: Attivita }) {
   return (
-    <header className="bg-banner text-su-banner">
+    <header data-testata className="bg-banner text-su-banner">
       <div className="mx-auto flex w-full max-w-md items-center gap-4 px-5 py-5">
         {attivita.logoUrl ? (
           <Image
@@ -57,12 +58,15 @@ export function Testata({ attivita }: { attivita: Attivita }) {
 export function PaginaCliente(props: { attivita: Attivita; children: ReactNode }) {
   return (
     <>
+      <Riquadro slug={props.attivita.slug} />
       <Testata attivita={props.attivita} />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 py-5">
         {props.children}
       </main>
       <footer className="mx-auto flex w-full max-w-md flex-col items-center gap-3 px-5 pt-4 pb-8">
-        <SelettoreTema />
+        <div data-testata>
+          <SelettoreTema />
+        </div>
         <nav aria-label="Privacy" className="flex flex-wrap justify-center gap-x-5 text-sm">
           <Link className="collegamento" href={`/${props.attivita.slug}/privacy`}>
             Privacy

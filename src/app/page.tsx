@@ -54,6 +54,17 @@ export default function Home() {
             <p className="text-tenue">{spiegazione}</p>
           </section>
         ))}
+        <section className="carta mt-5 flex flex-col items-center gap-3 !border-blu text-center">
+          <h2 className="text-xl font-bold">
+            Vuoi aggiungerlo al tuo sito e non sai come fare?
+          </h2>
+          <a
+            className="bottone sm:!w-auto"
+            href={`mailto:${GESTORE.email}?subject=${encodeURIComponent("Slotto sul mio sito")}`}
+          >
+            Contattami
+          </a>
+        </section>
         <section className="mt-5 flex flex-col items-center gap-3 text-center">
           <h2 className="text-xl font-bold">Hai altre domande?</h2>
           <a className="bottone-bordo break-all sm:!w-auto" href={`mailto:${GESTORE.email}`}>

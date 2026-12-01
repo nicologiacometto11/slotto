@@ -163,3 +163,32 @@
     @apply rounded-2xl border-[1.5px] border-linea bg-carta p-4;
   }
 }
+
+/* La prenotazione inserita nel sito di un'attività: solo il contenuto, alto
+   quanto serve (così il riquadro si può adattare). */
+html[data-riquadro],
+html[data-riquadro] body {
+  height: auto;
+  min-height: 0;
+}
+html[data-riquadro] [data-testata] {
+  display: none;
+}
+
+/* Stampa del QR code: sul foglio resta solo quello. */
+@media print {
+  body:has(.foglio) * {
+    visibility: hidden;
+  }
+  body:has(.foglio) .foglio,
+  body:has(.foglio) .foglio * {
+    visibility: visible;
+  }
+  body:has(.foglio) .foglio {
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    background: #ffffff;
+    color: #000000;
+  }
+}

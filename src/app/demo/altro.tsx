@@ -11,6 +11,7 @@ import { Pagina } from "../agenda/[slug]/pagina";
 import { RiquadroAbbonamento } from "../riquadro-abbonamento";
 import { SceltaConferma } from "../richieste";
 import { SelettoreTema } from "../tema";
+import { SitoEQr } from "../sito";
 import { Testata } from "../testata";
 import { Modulo, testo, useDemo } from "./comuni";
 
@@ -21,6 +22,7 @@ const virgola = (n: number) => String(n).replace(".", ",");
 const numero = (valore: string) => Number(valore.replace(",", ".") || 0);
 
 const PAGINE = [
+  ["sito", "Sito e QR code", "Pulsante per il tuo sito e codice da stampare"],
   ["dati", "Dati attività", "Nome, contatti e logo"],
   ["impostazioni", "Persone e cose", "Chi o cosa si prenota"],
   ["servizi", "Servizi", "Durata, prezzo e cosa serve"],
@@ -174,6 +176,16 @@ export function Altro({ ricomincia }: { ricomincia: () => void }) {
         </Link>
       </main>
     </>
+  );
+}
+
+export function Sito() {
+  const { stato } = useDemo();
+  return (
+    <Pagina titolo="Sito e QR code" attivita={stato.attivita.nome} ritorno={ritorno}>
+      {/* il codice QR porta alla demo, così inquadrandolo si apre qualcosa di vero */}
+      <SitoEQr nome={stato.attivita.nome} indirizzo="https://slotto.eu/demo" demo />
+    </Pagina>
   );
 }
 

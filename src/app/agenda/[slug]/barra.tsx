@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 
 // pagine raggiunte da "Altro"
-const ALTRO = ["altro", "dati", "impostazioni", "servizi", "accessi"];
+const ALTRO = ["altro", "sito", "dati", "impostazioni", "servizi", "accessi"];
 
 const VOCI = [
   { pagina: "", nome: "Agenda", disegno: "M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" },

@@ -8,10 +8,13 @@ const EVENTO = "tema-cambiato";
 /** Va eseguito prima di disegnare la pagina, per non vedere lampi di colore. */
 export const SCRIPT_TEMA = `(function(){
   var buio = window.matchMedia("(prefers-color-scheme: dark)");
+  // dentro il sito di un'attività: senza banner, e chiaro come la maggior parte dei siti
+  var dentro = window.self !== window.top;
+  if (dentro) document.documentElement.setAttribute("data-riquadro", "");
   function applica() {
     var scelto;
     try { scelto = localStorage.getItem("tema"); } catch (e) {}
-    if (scelto !== "chiaro" && scelto !== "scuro") scelto = buio.matches ? "scuro" : "chiaro";
+    if (scelto !== "chiaro" && scelto !== "scuro") scelto = buio.matches && !dentro ? "scuro" : "chiaro";
     document.documentElement.setAttribute("data-tema", scelto);
   }
   applica();

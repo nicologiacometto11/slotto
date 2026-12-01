@@ -17,6 +17,7 @@ import { Intestazione } from "../intestazione";
 import { LinkPubblico } from "../link-pubblico";
 
 const PAGINE = [
+  ["sito", "Sito e QR code", "Pulsante per il tuo sito e codice da stampare"],
   ["dati", "Dati attività", "Nome, contatti e logo"],
   ["impostazioni", "Persone e cose", "Chi o cosa si prenota"],
   ["servizi", "Servizi", "Durata, prezzo e cosa serve"],

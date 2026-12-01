@@ -6,7 +6,7 @@ import Link from "next/link";
 import { type MouseEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { statoIniziale } from "@/lib/demo";
 import { Agenda, Gruppi, NuovaPrenotazione } from "./agenda";
-import { Altro, Collaboratori, DatiAttivita, PersoneECose, Servizi } from "./altro";
+import { Altro, Collaboratori, DatiAttivita, PersoneECose, Servizi, Sito } from "./altro";
 import { Cliente, Prenotazione, PrivacyDemo } from "./cliente";
 import { type Contesto, DemoContesto } from "./comuni";
 import { Orari } from "./orari";
@@ -79,6 +79,7 @@ function Interno() {
       gruppi: <Gruppi />,
       orari: <Orari />,
       altro: <Altro ricomincia={ricomincia} />,
+      sito: <Sito />,
       dati: <DatiAttivita />,
       impostazioni: <PersoneECose />,
       servizi: <Servizi />,
