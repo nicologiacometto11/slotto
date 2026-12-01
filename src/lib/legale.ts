@@ -1,7 +1,7 @@
 // Dati usati nei documenti sulla privacy. Se un testo cambia nella sostanza,
 // aggiornare versione e data.
-export const VERSIONE_DOCUMENTI = "2026-11-30";
-export const DATA_DOCUMENTI = "30 novembre 2026";
+export const VERSIONE_DOCUMENTI = "2026-12-01";
+export const DATA_DOCUMENTI = "1 dicembre 2026";
 
 export const GESTORE = {
   nome: "Nicolò Silvio Giacometto",

@@ -8,7 +8,10 @@ import {
   modificabile,
   orariLiberi,
   prenota,
+  notaDi,
+  persone,
   prenotaGruppo,
+  salvaNota,
   prenotazioniNelPeriodo,
   richieste,
   rispondi,
@@ -92,6 +95,19 @@ describe("demo", () => {
     expect(p.risorse).toContain("davide");
     expect(spostaDaAttivita(s, id, { inizio: alle("03:00") }, ADESSO)).toBeNull();
     expect(spostaDaAttivita(annulla(s, id, ADESSO), id, { inizio: alle("12:30") }, ADESSO)).toBeNull();
+  });
+
+  it("la nota privata segue la persona", () => {
+    let s = prenotato(statoIniziale(ADESSO), "12:00").stato;
+    const mario = () => persone(s).find((p) => p.nome === "Mario Rossi")!;
+    expect(mario().nota).toBeNull();
+    s = salvaNota(s, mario(), "  Preferisce Sara ");
+    s = prenotato(s, "12:30").stato;
+    expect(mario()).toMatchObject({ nota: "Preferisce Sara" });
+    expect(mario().ids).toHaveLength(2);
+    expect(notaDi(s, s.prenotazioni.at(-1)!)).toBe("Preferisce Sara");
+    expect(salvaNota(s, mario(), "").note).not.toHaveProperty("mario rossi|331112222");
+    expect(persone(salvaNota(s, mario(), "")).find((p) => p.nome === "Mario Rossi")!.nota).toBeNull();
   });
 
   it("si modifica solo entro il preavviso", () => {

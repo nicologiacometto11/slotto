@@ -10,6 +10,7 @@ import {
   creaSessioni,
   MAX_SETTIMANE,
   nomiRisorse,
+  notaDi,
   orariLiberi,
   type Prenotazione,
   prenota,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/demo";
 import { candidate } from "@/lib/slot";
 import { aggiungiGiorni, lunedi, oggiRoma, oraRoma, romaInUtc, validaGiorno } from "@/lib/tempo";
+import { NotaInAgenda } from "../clienti";
 import { EsitoSpostamento, RiepilogoDaSpostare, SceltePersone } from "../spostamento";
 import { Intestazione } from "../agenda/[slug]/intestazione";
 import { Pagina } from "../agenda/[slug]/pagina";
@@ -80,6 +82,7 @@ function Prenotato({ voce: v, servizio = true }: { voce: Prenotazione; servizio?
           {[v.telefono, v.email].filter(Boolean).join(" · ")}
         </p>
         {v.note && <p className="mt-1 rounded-lg bg-lieve px-3 py-1.5 text-sm">“{v.note}”</p>}
+        {notaDi(stato, v) && <NotaInAgenda testo={notaDi(stato, v)!} />}
       </div>
       {v.stato === "annullata" && (
         <Etichetta tono="errore">
@@ -111,6 +114,9 @@ function Prenotato({ voce: v, servizio = true }: { voce: Prenotazione; servizio?
             Sposta
           </Link>
         )}
+        <Link className="azione text-blu-testo" href={`/agenda/demo/clienti/${v.id}`}>
+          Scheda
+        </Link>
         {v.stato === "no_show" && (
           <Azione
             testo="Correggi: era presente"
@@ -740,7 +746,15 @@ export function Sposta({ id }: { id: string }) {
           <Vuoto titolo="Nessun'altra data con abbastanza posti" href="/agenda/demo/gruppi" azione="Programma delle date" />
         )}
         {date.slice(0, 20).map((d) => (
-          <button key={d.id} type="button" className="bottone-bordo" onClick={() => fai({ dataId: d.id }, d.inizio)}>
+          <button
+            key={d.id}
+            type="button"
+            className="bottone-bordo"
+            onClick={() => {
+              const errore = fai({ dataId: d.id }, d.inizio);
+              if (errore) window.alert(errore);
+            }}
+          >
             {quando(d.inizio)} · {d.posti} liberi
           </button>
         ))}

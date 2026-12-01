@@ -1,5 +1,6 @@
 // Dimostrazione: un parrucchiere inventato che vive solo nel browser. Orari liberi,
 // posti dei gruppi e controlli usano le stesse funzioni dell'app vera. Funzioni pure.
+import { chiavePersona, raggruppa } from "./clienti";
 import { postiLiberi } from "./gruppi";
 import { controllaCliente, type DatiCliente, type Errori } from "./prenotazione";
 import { calcolaSlot, candidate, sovrapposti } from "./slot";
@@ -79,6 +80,8 @@ export type Stato = {
   chiusure: Chiusura[];
   date: DataGruppo[];
   prenotazioni: Prenotazione[];
+  /** Note private per persona (vedi `chiavePersona`). */
+  note: Record<string, string>;
   collaboratori: { id: string; email: string; invitato: boolean }[];
   /** Per dare un id nuovo a ciò che si aggiunge. */
   contatore: number;
@@ -289,6 +292,34 @@ export const richieste = (s: Stato, adesso: Date) =>
 
 export const segnaPresenza = (s: Stato, id: string, presente: boolean) =>
   cambia(s, id, { stato: presente ? "confermata" : "no_show" });
+
+export const notaDi = (s: Stato, p: Prenotazione) =>
+  s.note[chiavePersona(p.nome, p.telefono)] ?? null;
+
+/** Le persone che hanno prenotato; l'id è quello di una loro prenotazione. */
+export function persone(s: Stato) {
+  const righe = s.prenotazioni.map((p) => ({
+    id: p.id,
+    nome: p.nome,
+    telefono: p.telefono,
+    email: p.email,
+    notaPrivata: notaDi(s, p),
+    // le più recenti sono quelle aggiunte per ultime
+    creatoIl: new Date(Number(p.id.slice(1))),
+  }));
+  return raggruppa(righe).map((x) => ({
+    ...x,
+    assenze: s.prenotazioni.filter((p) => x.ids.includes(p.id) && p.stato === "no_show").length,
+  }));
+}
+
+export function salvaNota(s: Stato, p: { nome: string; telefono: string | null }, nota: string): Stato {
+  const note = { ...s.note };
+  const chiave = chiavePersona(p.nome, p.telefono);
+  if (nota.trim()) note[chiave] = nota.trim();
+  else delete note[chiave];
+  return { ...s, note };
+}
 
 export const modificabile = (s: Stato, p: Prenotazione, adesso: Date) =>
   p.inizio > adesso &&
@@ -600,6 +631,7 @@ export function statoIniziale(adesso: Date): Stato {
     chiusure: [],
     date: [],
     prenotazioni: [],
+    note: { [chiavePersona("Elena Fontana", "3330000011")]: "Colore 6.3, come l'ultima volta." },
     collaboratori: [{ id: "c1", email: "sara@example.com", invitato: false }],
     contatore: 100,
   };

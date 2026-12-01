@@ -46,6 +46,8 @@ async function leggiVoci(db: Db, c: Configurazione, quali: SQL) {
       note: s.prenotazioni.note,
       nPartecipanti: s.prenotazioni.nPartecipanti,
       cliente: s.clienti.nome,
+      clienteId: s.clienti.id,
+      notaPrivata: s.clienti.notaPrivata,
       telefono: s.clienti.telefono,
       email: s.clienti.email,
       servizio: s.servizi.nome,

@@ -17,6 +17,7 @@ import {
   romaInUtc,
   validaGiorno,
 } from "@/lib/tempo";
+import { NotaInAgenda } from "../../clienti";
 import { CopiaLink } from "../../copia-link";
 import { EsitoSpostamento } from "../../spostamento";
 import { annullaData, cambia } from "./azioni";
@@ -107,6 +108,7 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
           </p>
         )}
         {v.note && <p className="mt-1 rounded-lg bg-lieve px-3 py-1.5 text-sm">“{v.note}”</p>}
+        {v.notaPrivata && <NotaInAgenda testo={v.notaPrivata} />}
       </div>
       {v.stato === "annullata" && (
         <Etichetta tono="errore">
@@ -144,6 +146,9 @@ function Prenotato(props: { slug: string; voce: Voce; adesso: Date; servizio?: b
             Sposta
           </Link>
         )}
+        <Link className="azione text-blu-testo" href={`/agenda/${props.slug}/clienti/${v.clienteId}`}>
+          Scheda
+        </Link>
         <Azioni slug={props.slug} voce={v} adesso={props.adesso} />
       </div>
     </div>

@@ -41,6 +41,19 @@ async function Contenuto({ params }: PageProps<"/agenda/[slug]/altro">) {
         <LinkPubblico indirizzo={`${origine}/${slug}`} nome={a.nome} />
         <Installa />
 
+        <Link
+          href={`/agenda/${slug}/clienti`}
+          className="scelta flex items-center justify-between gap-3"
+        >
+          <span>
+            <span className="block text-lg font-semibold">Clienti</span>
+            <span className="text-sm text-tenue">Contatti, storico e note private</span>
+          </span>
+          <span aria-hidden className="text-2xl text-arancio">
+            ›
+          </span>
+        </Link>
+
         {titolare && (
           <>
             <nav aria-label="Impostazioni" className="flex flex-col gap-2">

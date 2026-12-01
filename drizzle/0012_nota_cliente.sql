@@ -1,0 +1,1 @@
+ALTER TABLE "clienti" ADD COLUMN "nota_privata" text;

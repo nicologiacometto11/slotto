@@ -21,8 +21,9 @@ export default function TrattamentoDati() {
           <li>Scopo: gestire prenotazioni, agenda e comunicazioni ai clienti.</li>
           <li>Interessati: clienti dell&apos;attività, anche minorenni, e collaboratori.</li>
           <li>
-            Dati: nome, telefono, email, note, appuntamenti, partecipanti, disdette e
-            spostamenti, assenze; per i collaboratori l&apos;email.
+            Dati: nome, telefono, email, note (anche quelle interne del titolare),
+            appuntamenti, partecipanti, disdette e spostamenti, assenze; per i collaboratori
+            l&apos;email.
           </li>
           <li>
             Operazioni: raccolta, conservazione, consultazione, invio di email,

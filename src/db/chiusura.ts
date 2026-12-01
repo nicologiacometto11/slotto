@@ -71,8 +71,8 @@ export async function esportaAttivita(db: Db, slug: string) {
         (await membri(db, a.id)).map((m) => [m.email, m.ruolo]),
       ),
       "clienti.csv": csv(
-        ["Nome", "Telefono", "Email", "Registrato il"],
-        clienti.map((x) => [x.nome, x.telefono, x.email, quando(x.creatoIl)]),
+        ["Nome", "Telefono", "Email", "Registrato il", "Nota privata"],
+        clienti.map((x) => [x.nome, x.telefono, x.email, quando(x.creatoIl), x.notaPrivata]),
       ),
       "prenotazioni.csv": csv(
         ["Giorno", "Dalle", "Alle", "Servizio", "Cliente", "Telefono", "Email", "Persone", "Stato", "Con", "Note"],

@@ -44,7 +44,8 @@ async function Contenuto({ params }: PageProps<"/[slug]/privacy">) {
         <ul>
           <li>
             Nome, telefono, email e note che inserisci, con servizio, data, ora e numero di
-            partecipanti.
+            partecipanti. L&apos;attività può aggiungere sue note interne, per gestire meglio
+            gli appuntamenti: puoi chiedere di vederle o cancellarle.
           </li>
           <li>
             Per registrare e gestire la prenotazione, contattarti se serve e mandarti

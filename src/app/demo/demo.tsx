@@ -8,6 +8,7 @@ import { statoIniziale } from "@/lib/demo";
 import { Agenda, Gruppi, NuovaPrenotazione, Sposta } from "./agenda";
 import { Altro, Collaboratori, DatiAttivita, PersoneECose, Servizi, Sito } from "./altro";
 import { Cliente, Prenotazione, PrivacyDemo } from "./cliente";
+import { Clienti, Scheda } from "./clienti";
 import { type Contesto, DemoContesto } from "./comuni";
 import { Orari } from "./orari";
 import { BarraSezioni } from "../agenda/[slug]/barra";
@@ -77,6 +78,7 @@ function Interno() {
       "": <Agenda />,
       prenota: <NuovaPrenotazione />,
       sposta: <Sposta id={quarta} />,
+      clienti: quarta ? <Scheda key={quarta} id={quarta} /> : <Clienti />,
       gruppi: <Gruppi />,
       orari: <Orari />,
       altro: <Altro ricomincia={ricomincia} />,

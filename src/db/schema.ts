@@ -282,6 +282,8 @@ export const clienti = pgTable(
     nome: text("nome").notNull(),
     telefono: text("telefono"),
     email: text("email"),
+    // appunti di chi gestisce: il cliente non li vede
+    notaPrivata: text("nota_privata"),
     creatoIl: istante("creato_il").notNull().defaultNow(),
   },
   (t) => [unique().on(t.attivitaId, t.id)],
