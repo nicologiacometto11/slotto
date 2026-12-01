@@ -40,8 +40,9 @@ function Confronto(props: { titolo: string; voci: string[]; con?: boolean }) {
 export default function Home() {
   return (
     <>
-      <header className="bg-banner text-su-banner">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-5 pb-10">
+      {/* in fondo il blu sfuma nello sfondo; il testo resta tutto sul pieno */}
+      <header className="bg-[linear-gradient(to_bottom,var(--banner)_calc(100%-6rem),var(--sfondo))] text-su-banner">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-5 pb-24">
           <div className="flex items-center justify-between gap-4">
             <Marchio />
             <div className="flex gap-2">
@@ -74,7 +75,7 @@ export default function Home() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-5 py-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-5 pt-2 pb-8">
         <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Cosa cambia da domani
         </h2>
