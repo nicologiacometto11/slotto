@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { GESTORE } from "@/lib/legale";
 import { PiedeLegale } from "./documento";
+import { Funzioni } from "./funzioni";
 import { Marchio } from "./semplice";
 import { SelettoreTema } from "./tema";
 
@@ -14,7 +15,7 @@ const SENZA = [
 const CON = [
   "Il cliente sceglie l'orario libero da solo, senza registrarsi",
   "Prenota quando vuole, anche di notte",
-  "L'agenda è sul tuo telefono e sul computer, con telefonate e lezioni di gruppo",
+  "L'agenda è sul tuo telefono e sul computer",
   "Un orario già preso non si può riprendere",
 ];
 
@@ -40,7 +41,7 @@ export default function Home() {
   return (
     <>
       <header className="bg-banner text-su-banner">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pt-5 pb-10">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-5 pb-10">
           <div className="flex items-center justify-between gap-4">
             <Marchio />
             <div className="flex gap-2">
@@ -73,7 +74,7 @@ export default function Home() {
           </Link>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-5 py-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-5 py-8">
         <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           Cosa cambia da domani
         </h2>
@@ -82,6 +83,11 @@ export default function Home() {
           <Confronto titolo="Senza Slotto" voci={SENZA} />
           <Confronto titolo="Con Slotto" voci={CON} con />
         </div>
+        <h2 className="mt-8 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          Tutto quello che ti serve
+        </h2>
+        <p className="mb-2 text-tenue">Per chi lavora da solo e per chi ha collaboratori.</p>
+        <Funzioni />
         <section className="carta mt-5 flex flex-col items-center gap-3 !border-blu text-center">
           <h2 className="text-xl font-bold">
             Vuoi aggiungerlo al tuo sito e non sai come fare?
