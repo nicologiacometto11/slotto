@@ -75,10 +75,9 @@ export default function Home() {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-5 py-8">
-        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+        <h2 className="mb-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
           Cosa cambia da domani
         </h2>
-        <p className="mb-2 text-tenue">Il telefono smette di interromperti.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Confronto titolo="Senza Slotto" voci={SENZA} />
           <Confronto titolo="Con Slotto" voci={CON} con />
