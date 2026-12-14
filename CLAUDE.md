@@ -40,4 +40,10 @@ npm run db:admin -- email  # rende super admin un utente creato in Supabase
 npm run db:membro -- email slug  # accesso all'agenda di un'attività
 ```
 
+## Messa online e dati veri
+- Online su https://slotto.eu (Vercel, Francoforte): ogni push su `main` va in produzione.
+- Le migrazioni non partono da sole: `npm run db:migrate` prima del push.
+- I comandi `db:*`, `email:invia` e `test:db` usano il database di `.env`: se è quello di produzione, toccano dati veri.
+- Il repository è pubblico: niente dati di clienti né segreti nei file committati.
+
 Nota: Next.js è una versione recente con differenze rispetto al passato; prima di scrivere codice Next consulta `node_modules/next/dist/docs/` (vedi `AGENTS.md`).
